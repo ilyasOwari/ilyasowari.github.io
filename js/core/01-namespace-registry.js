@@ -82,7 +82,7 @@
       version: "1.0",
       platform: "Web App • Tarayıcı Tabanlı",
       description: "Kurulum gerektirmeden tarayıcıda PDF düzenleme, metin/görsel ekleme ve sayfa yönetimi sunan modüler PDF editörü.",
-      url: "./apps/modupdf/index.html",
+      url: "./apps/ModuPDF/index.html",
       fileName: "",
       fileData: "",
       createdAt: isoNow
