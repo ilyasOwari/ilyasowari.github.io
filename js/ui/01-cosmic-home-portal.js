@@ -17,15 +17,11 @@
           '<div class="brand-text-stack"><span class="brand-title">ELT OWARI</span><span class="brand-subtitle">by İlyas Owari</span></div>' +
         '</div>' +
         '<div class="header-right-controls">' +
-          '<button type="button" class="header-icon-btn" id="hdr-search-btn" title="Hızlı Ara">🔍</button>' +
-          '<button type="button" class="header-icon-btn" id="hdr-backup-btn" title="Portal Yedeği (.json)">💾</button>' +
           '<button type="button" class="header-icon-btn" id="hdr-fullscreen-btn" title="Tam Ekran">⛶</button>' +
           '<button type="button" class="teacher-avatar-btn" id="hdr-profile-btn" title="İlyas Owari — ELT Portalı"><svg><use href="#svg-teacher-avatar"></use></svg></button>' +
         '</div>';
 
       document.getElementById("hdr-brand-home").onclick = function () { navigate("HOME_BENTO"); };
-      document.getElementById("hdr-search-btn").onclick = openQuickSearchModal;
-      document.getElementById("hdr-backup-btn").onclick = openBackupModal;
       document.getElementById("hdr-profile-btn").onclick = function () { navigate("PROGRAMS_HUB"); };
       document.getElementById("hdr-fullscreen-btn").onclick = function () {
         if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
@@ -295,59 +291,31 @@
     }
 
     function renderProgramsHub(vp) {
-      var db = app.Storage.getDB(), filter = app.State.programFilter || "ALL";
-      var items = (db.programs || []).filter(function (p) {
-        return filter === "ALL" || p.platform.indexOf(filter) !== -1;
-      });
+      var db = app.Storage.getDB();
+      var items = db.programs || [];
       vp.innerHTML =
         '<section class="explorer-workspace">' +
           '<div class="explorer-toolbar">' +
-            '<div class="explorer-left-nav"><button type="button" class="btn-glass" id="prog-back-home">← Ana Sayfaya Dön</button><h2 style="font-size:20px;font-weight:800">PROGRAMLAR &amp; CHROME EKLENTİLERİ</h2></div>' +
-            '<div class="explorer-actions">' +
-              '<select class="form-select" id="prog-filter" style="width:auto">' +
-                '<option value="ALL"' + (filter === "ALL" ? " selected" : "") + '>Tüm Platformlar</option>' +
-                '<option value="Web App"' + (filter === "Web App" ? " selected" : "") + '>Web App</option>' +
-                '<option value="Offline App"' + (filter === "Offline App" ? " selected" : "") + '>Offline Smartboard App</option>' +
-                '<option value="Chrome Extension"' + (filter === "Chrome Extension" ? " selected" : "") + '>Chrome Extension</option>' +
-                '<option value="Pardus Linux"' + (filter === "Pardus Linux" ? " selected" : "") + '>Pardus Linux</option>' +
-                '<option value="Windows"' + (filter === "Windows" ? " selected" : "") + '>Windows</option>' +
-              '</select>' +
-              '<button type="button" class="btn-primary" id="prog-add-btn">+ Program / Eklenti Ekle</button>' +
-            '</div>' +
+            '<div class="explorer-left-nav"><button type="button" class="btn-glass" id="prog-back-home">← Ana Sayfaya Dön</button><h2 style="font-size:20px;font-weight:800">PROGRAMLAR</h2></div>' +
           '</div>' +
           '<div class="explorer-grid">' +
             items.map(function (p) {
               var featCls = p.featured ? " featured-flagship" : "";
               return '<div class="program-card' + featCls + '">' +
                 '<div class="card-badge-row">' +
-                  '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-                    (p.featured ? '<span class="pill-tag flagship-badge">⭐ #1 ÖNE ÇIKAN UYGULAMA</span>' : '') +
-                    '<span class="pill-tag">' + esc(p.platform) + '</span>' +
-                  '</div>' +
+                  '<span class="pill-tag">' + esc(p.platform) + '</span>' +
                   '<span style="font-size:12px;color:#cbd5e1">v' + esc(p.version) + '</span>' +
                 '</div>' +
-                (p.screenshot ? '<img src="' + p.screenshot + '" alt="" style="width:100%;height:120px;object-fit:cover;border-radius:10px">' : '') +
-                '<strong style="font-size:' + (p.featured ? "22px" : "17px") + '">' + esc(p.title) + '</strong>' +
+                '<strong style="font-size:22px">' + esc(p.title) + '</strong>' +
                 '<p style="font-size:13.5px;color:#e2e8f0;line-height:1.5">' + esc(p.description) + '</p>' +
                 '<div class="card-footer-btns">' +
-                  (p.fileData ? '<a class="btn-primary" style="text-decoration:none;padding:8px 14px;font-size:13px" download="' + esc(p.fileName || "package") + '" href="' + p.fileData + '">⬇ İndir</a>'
-                    : (p.url ? '<a class="btn-primary" style="text-decoration:none;padding:8px 16px;font-size:13px" target="_blank" rel="noopener" href="' + esc(p.url) + '">' + (p.featured ? "🚀 Vocab Galaxy'yi Başlat / İncele" : (p.url.indexOf("./apps/") === 0 ? "🚀 Uygulamayı Aç" : "🔗 Bağlantıya Git")) + '</a>' : '<span></span>')) +
-                  (p.featured ? '' : '<button type="button" class="icon-mini-btn btn-danger" data-del-prog="' + esc(p.id) + '">🗑️</button>') +
+                  '<a class="btn-primary" style="text-decoration:none;padding:8px 16px;font-size:13px" target="_blank" rel="noopener" href="' + esc(p.url) + '">🚀 Uygulamayı Aç</a>' +
                 '</div></div>';
             }).join("") +
           '</div>' +
         '</section>';
 
       document.getElementById("prog-back-home").onclick = function () { navigate("HOME_BENTO"); };
-      document.getElementById("prog-filter").onchange = function (e) { app.State.programFilter = e.target.value; renderProgramsHub(vp); };
-      document.getElementById("prog-add-btn").onclick = openAddProgramModal;
-      document.querySelectorAll("[data-del-prog]").forEach(function (btn) {
-        btn.onclick = function () {
-          var db2 = app.Storage.getDB(), pid = btn.getAttribute("data-del-prog");
-          db2.programs = db2.programs.filter(function (x) { return x.id !== pid; });
-          app.Storage.saveDB(db2); renderProgramsHub(vp);
-        };
-      });
     }
 
     function openAddProgramModal() {

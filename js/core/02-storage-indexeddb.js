@@ -2,7 +2,7 @@
   "use strict";
 
   window.ELTOwari.Registry.registerModule("core-storage", function (app) {
-    var LS_PORTAL_KEY = "ELTOwari_Portal_v2";
+    var LS_PORTAL_KEY = "ELTOwari_Portal_v3";
     var IDB_NAME = "ELTOwariPortalDB";
     var IDB_STORE = "kvstore";
     var dbCache = null;

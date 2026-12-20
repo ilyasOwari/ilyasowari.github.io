@@ -76,61 +76,13 @@
 
   var SEED_PROGRAMS = [
     {
-      id: "prog-vocab-galaxy",
+      id: "prog-modupdf",
       featured: true,
-      title: "Vocab Galaxy (by İlyas Owari)",
-      version: "1.0.0",
-      platform: "Windows & Pardus Smartboard • Offline App",
-      description: "Öğrenci yoklaması, kırmızı çerçeveli isim listesi, doğum günü kutlaması, Gemini AI etkinlik üreticisi, tam ekran öğrenci Spotlight şovu, çift sütunlu liderlik tablosu, 6 görsel tema, 15 oyun motoru, tekil HTML dışa aktarma ve A4 PDF çalışma kağıdı motorunu içeren bağımsız sınıf oyun stüdyosu.",
-      url: "file:///D:/Owari%20Apps/Vocab%20Galaxy/index.html",
-      fileName: "",
-      fileData: "",
-      createdAt: isoNow
-    },
-    {
-      id: "prog-pdf-editor",
-      featured: false,
-      title: "PDF Editor",
-      version: "5.2",
+      title: "ModuPDF",
+      version: "1.0",
       platform: "Web App • Tarayıcı Tabanlı",
-      description: "PDF Flow by Owari — Kurulum gerektirmeden tarayıcıda PDF düzenleme, metin/görsel ekleme, sayfa birleştirme ve Türkçe/İngilizce OCR desteği sunan web uygulaması.",
-      url: "./apps/pdf-editor/index.html",
-      fileName: "",
-      fileData: "",
-      createdAt: isoNow
-    },
-    {
-      id: "prog-1",
-      featured: false,
-      title: "OWARI Vocab Clipper",
-      version: "1.4.2",
-      platform: "Chrome Extension",
-      description: "İngilizce metinlerden tek tıkla kelime kartı ve sesli telaffuz listesi çıkaran tarayıcı eklentisi.",
-      url: "https://ilyasowari.pages.dev",
-      fileName: "",
-      fileData: "",
-      createdAt: isoNow
-    },
-    {
-      id: "prog-2",
-      featured: false,
-      title: "ETAP Akıllı Tahta Kısayol Çubuğu",
-      version: "2.1.0",
-      platform: "Pardus Linux",
-      description: "Pardus ETAP akıllı tahtalarda ders esnasında kronometre, yazı tahtası ve hızlı ekran kalemi sunar.",
-      url: "https://ilyasowari.pages.dev",
-      fileName: "",
-      fileData: "",
-      createdAt: isoNow
-    },
-    {
-      id: "prog-3",
-      featured: false,
-      title: "ELT Worksheet Studio Desktop",
-      version: "1.0.8",
-      platform: "Windows",
-      description: "İnternetsiz ortamda toplu kelime bulmacası ve çalışma kağıdı oluşturan taşınabilir masaüstü aracı.",
-      url: "https://ilyasowari.pages.dev",
+      description: "Kurulum gerektirmeden tarayıcıda PDF düzenleme, metin/görsel ekleme ve sayfa yönetimi sunan modüler PDF editörü.",
+      url: "./apps/modupdf/index.html",
       fileName: "",
       fileData: "",
       createdAt: isoNow
@@ -154,7 +106,7 @@
       searchQuery: "",
       sortBy: "NAME_ASC",
       programFilter: "ALL",
-      settings: { soundVolume: 0.7, muted: false }
+      settings: { soundVolume: 0.7, muted: true }
     },
     SeedData: {
       folders: SEED_FOLDERS,
