@@ -1,6 +1,6 @@
 // Continuous vertical scroll of all pages, lazy rendering, zoom.
 import { h, clear } from '../common/dom.js';
-import { PageView } from './pageView.js';
+import { PageView } from './pdfPageView.js';
 import { attachInteractions } from './interactions.js';
 import { attachPinchZoom } from './pinchZoom.js';
 import { blockRect } from '../../model/blockOps.js';

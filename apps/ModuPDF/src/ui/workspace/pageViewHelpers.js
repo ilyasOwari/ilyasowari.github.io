@@ -1,4 +1,4 @@
-// Pure helpers extracted from PageView to keep pageView.js concise and <700 lines:
+// Pure helpers extracted from PageView to keep pdfPageView.js concise and <700 lines:
 // blank-canvas pruning, zero-raster Story base painting, and sidebar thumbnail snapshots.
 import { isForeign } from '../../model/blockState.js';
 import { coverBands } from '../../engines/export/coverOps.js';
