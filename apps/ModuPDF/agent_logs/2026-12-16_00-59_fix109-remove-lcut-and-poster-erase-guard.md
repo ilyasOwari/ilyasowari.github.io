@@ -1,0 +1,11 @@
+# fix109 — L-Kesim removed, poster text/art erase guard
+- **Time:** 2026-12-16 00:59, single agent session.
+- **Goal:** (1) delete L-Kesim from split toolbar; (2) Page 13 of "MEB İNGİLİZCE SORULAR.pdf": signboard poster lost right half of text and artwork.
+- **Root cause:** `separateIllustratedTableBlocks` (irregularTable.js) extracted a vector region `[144,103,257,124]` that slices across 5 text lines and punched a `natural` (white) erase hole over them.
+- **Changes:**
+  - `src/ui/workspace/splitToolbar.js`: L-Kesim button removed; `tests/fix63SplitFixedToolbarAndBoxLock.test.mjs` updated.
+  - `src/engines/text/irregularTable.js`: universal guard `hitsRealText` — skip extraction/erase when region bbox overlaps long text lines or one that crosses its edge.
+  - `src/engines/segmentation/diagramIslands.js`: skip island whose boundary slices across 2+ text lines.
+  - New `tests/fix109RemoveLcutAndPosterEraseGuard.test.mjs`.
+- **Verification:** Page 13 re-analysis: signboard stays a single `group` block with 3 parts and no erase rects. Full suite run after the fix (see INDEX).
+- **Remaining:** visually confirm Page 13 in the browser.

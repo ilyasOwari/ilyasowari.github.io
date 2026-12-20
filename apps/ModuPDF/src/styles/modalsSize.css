@@ -1,0 +1,30 @@
+﻿/* Huge PDF lightweight open modal & Export page size modal (fix131) */
+.huge-modal { width: min(490px, 94vw); }
+.huge-body { display: flex; flex-direction: column; gap: 10px; }
+.huge-fname { font-size: 12px; font-weight: 600; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.huge-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.huge-meta-size { font-size: 13px; font-weight: 700; color: #1d4ed8; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 3px 8px; }
+.huge-meta-pt, .huge-meta-pages { font-size: 11.5px; color: #64748b; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 3px 8px; }
+.huge-desc { margin: 0; font-size: 12.5px; line-height: 1.45; color: #334155; }
+.huge-choices { display: flex; flex-direction: column; gap: 8px; }
+.huge-choice-card { text-align: left; padding: 11px 13px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #fff; cursor: pointer; display: flex; flex-direction: column; gap: 4px; transition: border-color .12s, background .12s; }
+.huge-choice-card:hover { border-color: #60a5fa; background: #f8fafc; }
+.huge-choice-card.is-primary { border-color: #3b82f6; background: #eff6ff; }
+.huge-choice-card.is-primary:hover { background: #dbeafe; }
+.huge-choice-head { display: flex; align-items: center; gap: 8px; }
+.huge-choice-title { font-size: 13.5px; font-weight: 700; color: #0f172a; }
+.huge-badge { font-size: 10.5px; font-weight: 700; color: #fff; background: #2563eb; border-radius: 999px; padding: 2px 7px; }
+.huge-choice-desc { font-size: 11.5px; line-height: 1.4; color: #475569; }
+.exp-size-modal { width: min(500px, 94vw); }
+.exp-size-body { display: flex; flex-direction: column; gap: 11px; }
+.exp-size-lead { font-size: 12px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: .03em; }
+.exp-size-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.exp-size-card { text-align: left; padding: 10px 11px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #fff; cursor: pointer; display: flex; flex-direction: column; gap: 5px; transition: border-color .12s, background .12s, box-shadow .12s; }
+.exp-size-card:hover { border-color: #93c5fd; background: #f8fafc; }
+.exp-size-card.on { border-color: #2563eb; background: #eff6ff; box-shadow: 0 0 0 2px rgba(37, 99, 235, .14); }
+.exp-size-top { display: flex; flex-direction: column; gap: 2px; }
+.exp-size-name { font-size: 14px; font-weight: 700; color: #0f172a; }
+.exp-size-dim { font-size: 11px; font-weight: 600; color: #2563eb; }
+.exp-size-desc { font-size: 11px; line-height: 1.38; color: #475569; }
+.exp-size-note { font-size: 11.5px; line-height: 1.42; color: #334155; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; }
+.exp-size-hint { font-size: 11px; color: #1d4ed8; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 7px; padding: 6px 9px; }

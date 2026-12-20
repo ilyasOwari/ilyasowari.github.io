@@ -1,0 +1,19 @@
+# fix79 — Story Pixel Worker `ownOpBuf` Kök Neden Düzeltmesi, Bekleyen Story Sayfalarının Modüler Sızıntısının Önlenmesi ve `"Düzenlenebilir"` Sınıflandırılmamış Sayfa Takibi
+- **Timestamp:** 2026-12-13 22:28 (local time)
+- **Agent / Session:** Antigravity
+- **User Goal:**
+  1. Faz 2 sonrası Story Mod belgelerinde görsellerin gizlenmesi/kaybolması, konuşma balonlarının arkasında beyaz dikdörtgenler çıkması, normalde parça parça ayrılan sahnelerin tek blokta birleşmesi ve canlı SVG metinlerin bozulması sorununun kök nedenini bulup kalıcı olarak çözmek.
+  2. `"Düzenlenebilir"` çubuğunun 2 sayfa dönüşünce bitmiş sanıp kaybolması, sonra PDF içinde dolaşırken tekrar ortaya çıkması sorununu kalıcı olarak çözmek.
+- **Root Cause:**
+  1. **Worker `ownOpBuf` eksikliği (ana kırılma):** `fix78` ile eklenen `storyPixelWorker.js`, `splitPieces()` sonucundan yalnızca `seg.labels.buffer` (`labelsBuf`) döndürüp `seg.ownOp.buffer` (`ownOpBuf`) alanını transfer etmeyi unuttu. Bu yüzden çerçeveli/balonlu (`plan.frames.objs.length > 0`) her Story sayfasında `storyConvert.js` `stackPieces(segA, workerFrames.seg, ...)` çağrısında `segA.ownOp[i]` üzerinden `TypeError` fırlattı; `storyQueue.js` hatayı yakalayıp sayfayı `_storyNoop = true` işaretleyerek kalıcı olarak kırık **Modüler Mod**'a düşürdü.
+  2. **Bekleyen Story sayfalarının Modüler Mod'da çizilmesi:** `PageView.render()` henüz `storyPending === true` veya sınıflandırılmamış Story sayfalarında `s.ensurePage(page)` + `renderCleanPage()` + `promoteOrphanInkBlocks()` çalıştırarak sayfa dönüşene kadar kırık modüler bloklar üretiyordu; `interactions.js` de sınıflandırılmamış Story sayfasına tıklandığında `convertOnDemand` tetiklemiyordu.
+  3. **`"Düzenlenebilir"` erken gizlenme:** `storyQueue.getState()` yalnız o ana kadar sınıflandırılmış `flatBg` sayfalarını sayıyordu; 10 sayfalık bir PDF'te ilk 2 sayfa sınıflandırılıp dönüşünce kalan 8 sayfa henüz taranmadığı için (`unclassifiedCount = 8`) `storyRemaining === 0` sanıp çubuğu gizliyor, kullanıcı kaydırdıkça yeni sayfalar sınıflandırılınca tekrar açılıyordu.
+- **Changes Made:**
+  - `src/engines/story/storyPixelWorker.js` — `packSegForTransfer(seg)` ile hem `labelsBuf` hem `ownOpBuf` zero-copy transfer edilir; çekirdek `processPixelWorkerTask(msg, env)` dışa aktarıldı (Node.js testleri artık birebir aynı Worker kod yolunu çalıştırıyor).
+  - `src/engines/story/storyPixelBridge.js` — `reconstructWorkerSeg(rawSeg)` ile `labels` ve `ownOp` (`Int32Array`) birlikte yeniden kurulur.
+  - `src/ui/workspace/pageViewHelpers.js`, `src/ui/workspace/pageView.js`, `src/ui/workspace/interactions.js` — `isPendingStoryPage(session, page)` bekleyen veya Story belgesindeki henüz sınıflandırılmamış sayfaları anında sınıflandırıp yalnız temiz orijinal PDF görüntüsüyle çizer (sıfır kırık modüler sızıntı, sıfır gereksiz `renderCleanPage` CPU/RAM harcaması); tıklamada `convertOnDemand` tetiklenir.
+  - `src/app/storyQueue.js`, `src/ui/modals/storyConvertBar.js`, `src/engines/story/pageModes.js`, `src/core/session.js` — `unclassifiedCount` eklendi; `showable = storyTotal >= 2 && (storyRemaining > 0 || unclassified > 0)` ve toplam gösterim `storyTotal + unclassified` olarak güncellendi; arka plan tarama adımı hızlandırıldı (`24ms` / `220ms` kaydırma duraklatması).
+  - `tests/fix79WorkerOwnOpAndPendingStoryRender.test.mjs`, `tests/fix77PdfWorkerSidebarAndHideSingleBar.test.mjs`, `tests/fix78Faz2PixelWorkerAndAutoHideBar.test.mjs` — Uçtan uca Worker → Bridge → `stackPieces` parite testi ve regresyon testleri eklendi.
+- **Verification & Results:**
+  - `fix79` + `fix78` + `fix77` + `fix76` + `fix75` + `fix73` + `storyQueue` testleri + `OVER700: []`.
+- **Next / Open Items:** Kullanıcı tarayıcıda aynı Canva/Story PDF'lerinde (çizgi roman baloncukları, Messi/Rihanna/Let's Speak, STORY TIME) doğrulama yapacak; ardından onaylanırsa önceki mesajdaki tablo `T.rowCount` düzeltmesi + Mıknatıs varsayılan açık + `Ctrl + Sürükle` uygulanacak.
