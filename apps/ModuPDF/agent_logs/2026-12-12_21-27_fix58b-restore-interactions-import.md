@@ -1,0 +1,12 @@
+# fix58b: Restore `isFullPageScanBlock` Import in `interactions.js`
+- **Timestamp:** 2026-12-12 21:27 (local time, UTC+03:00)
+- **Agent / Session:** Antigravity
+- **User Goal:** Fix immediate browser regression after `fix58` where left-clicking or dragging any block on a page threw a runtime error and ignored clicks.
+- **Root Cause:** During `fix58` cleanup of `src/ui/workspace/interactions.js`, `isFullPageScanBlock` was accidentally removed from the import list on line 11 even though `pointerdown` at line 82 still invokes `isFullPageScanBlock(app.session, page, hitBlk)`. Every left-click on a block threw `ReferenceError: isFullPageScanBlock is not defined`.
+- **Changes Made:**
+  - `src/ui/workspace/interactions.js` — restored `isFullPageScanBlock` import from `../../engines/image/scanRegionOps.js` (line 11). Audited all other removed import symbols across `fix58` modified files (zero other dangling references).
+  - `tests/fix58Polish.test.mjs` — added `fix58.7` regression guard verifying `interactions.js` imports every `scanRegionOps` helper it calls.
+- **Verification & Results:**
+  - `node --test tests/fix58Polish.test.mjs` — `7/7` passed.
+  - `node --test tests/*.test.mjs` — `483` total (`476` pass, `0` fail, `7` skipped).
+- **Next / Open Items:** Ready for user's browser verification of `fix58`.

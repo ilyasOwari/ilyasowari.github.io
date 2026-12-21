@@ -1,0 +1,12 @@
+# fix153 — Düzenle'de Yetim Görsel (`orphanInk`) ve Kesim (`_scanCutout`) Bloklarının Bembeyaz Açılması
+- **Timestamp:** 2026-12-20 17:42 (local time)
+- **Agent / Session:** Antigravity (`fix153`)
+- **User Goal:** `5.2 Worksheets.pdf` S1'deki saat görselleri (ve tüm yetim/kesim görsel blokları) üzerinde `"Düzenle"` açıldığında görselin bembeyaz çıkmasını kökten düzeltmek.
+- **Root Cause:** `promoteOrphanInkBlocks` (`src/engines/segmentation/orphanInk.js` satır 209) — ve Görsel Modu kesimleri (`_scanCutout`) — sayfa zeminindeki orijinal pikselleri gizlemek için bloğun tam koordinatında `page.erase.push({ x, y, w, h, mode: 'auto' })` ekliyordu. Ancak `"Düzenle"` açılırken çağrılan `normalizeInsertedForEdit` (`src/core/insertedBlocks.js` satır 153–162), ön plan `inserted: { type: 'image' }` bloklarına sadece kendi `b.erase` listelerini değil, sayfa zeminindeki `page.erase` deliklerini de `bakeImageEraseUrl` ile boyayıp bloğun kendi görselini tamamen beyazla örtüyordu! Oysa `areaOps.eraseArea` gerçek silme/gizleme işlemlerini zaten doğrudan `b.erase` üzerine yazıyor (`pageView.paintInserted` da yalnızca `b.erase` çizer).
+- **Changes Made:**
+  - `src/core/insertedBlocks.js` — `normalizeInsertedForEdit` artık ön plan `inserted.type === 'image'` blokları için yalnızca bloğun kendi `b.erase` listesini işler; sayfa tabanındaki `page.erase` deliklerini görselin üstüne basmaz.
+  - `src/engines/segmentation/orphanInk.js` — Taban deliğine `_orphanBaseHole: true` işareti eklendi.
+  - `tests/fix151.test.mjs` — `fix153` regresyon testi eklendi (`orphanInk` / `_scanCutout` + `page.erase` taban deliği senaryosu).
+- **Verification & Results:**
+  - `node --test tests/fix151.test.mjs tests/storyAndCropFixes.test.mjs tests/stabilization7Tasks.test.mjs tests/pageDigitize.test.mjs` — tümü geçti.
+- **Next / Open Items:** Yok.

@@ -1,0 +1,17 @@
+# fix59b — Remove Extra Eyedropper Button from Paint Fill Bar
+- **Timestamp:** 2026-12-12 22:01 (local time)
+- **Agent / Session:** Antigravity (fix59b)
+- **User Goal:** Keep the Paint Mode color bar minimal — remove the separate "Sayfadan renk al" eyedropper button since the user prefers using the built-in eyedropper inside the existing `+` ("Diğer renk…") native color picker.
+- **Root Cause & Design Note:**
+  - The original native `<input type="color">` eyedropper failure in `fix58` had two concrete causes: (1) missing `onchange` listener (only `oninput` was wired), and (2) `customInp.value` was initialized to `swatchesData[1]` (surrounding dominant color) instead of the current white hole fill (`#ffffff`), so picking the surrounding color with the eyedropper produced no value change event at all.
+  - Keeping `oninput` + `onchange`, `parseHexRgb`, same-RGB dedup, and syncing `customInp.value = toHex(cur)` fixes the native `+` picker without adding extra UI chrome.
+- **Changes Made:**
+  - `src/ui/workspace/scanFillBar.js` — removed the separate `.sfb-dropper` button and `samplePixelRgbFromCanvas`/`samplePagePixelAt`; initialized `customInp.value` to `currentHoleFill(page, holeId) || [255, 255, 255]` and kept `oninput` + `onchange` + `sync()` value update.
+  - `src/styles/workspace.css` — removed `.sfb-dropper` and `.sfb-picking` rules.
+  - `src/i18n/tr.js`, `src/i18n/en.js` — removed unused `scanFillEyedropper` key (`599/599` synced).
+  - `tests/fix59FontAndDropper.test.mjs` — updated `fix59.3` to assert `oninput` + `onchange`, `customInp.value = toHex(cur)`, and absence of redundant separate eyedropper button.
+- **Verification & Results:**
+  - `node --test tests/fix59FontAndDropper.test.mjs` — `3/3` passed.
+  - `node --test tests/*.test.mjs` — `486` tests (`479` pass, `0` fail, `7` skipped).
+  - `OVER700: []`, `I18N_SYNC: true 599 599`.
+- **Next / Open Items:** User to verify `+` → built-in eyedropper in browser on Windows Chromium/Edge.
