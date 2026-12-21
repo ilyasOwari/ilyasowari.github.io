@@ -1,7 +1,0 @@
-# fix123 — Card background PDF paint-order guard in Düzenle
-
-- **Date:** 2026-12-18 01:10 (UTC+3)
-- **Trigger:** Live check follow-up on `8.2 Worksheet.pdf` Page 4 card A — after fix122 moved Lisa's text in front of the dark-purple bottom band, the dark-purple bottom band still painted over the white inner panel behind the last two lines of text inside Düzenle.
-- **Root cause:** In `src/core/areaObjects.js` (`splitPart`), the inset-panel splitter selected the dark-purple bottom band (`gfx[17]`) as a standalone `inset` object while leaving the white inner panel (`gfx[18..19]`, painted *after* `gfx[17]` in the PDF) inside `outerItems` (`keep: [14,15,16,18,19,52]`). Because `outerItems` sorted by `minKeep = 14` before `inset` (`minKeep = 17`), `gfx[17]` rendered on top of `gfx[18..19]`, inverting original PDF paint order.
-- **Fix (100% universal):** Added `hasLaterOverlappingFill(cand, rest)` in `src/core/areaObjects.js` (700 lines) and gated the `inset` split with `!hasLaterOverlappingFill(x, rest)`. Any filled graphic overlapped by a later filled graphic that stays outside `insetSet` cannot be split out after `outerItems`, preserving exact original PDF paint order for multi-layer cards/frames while still allowing true foreground inset panels.
-- **Tests:** Added `tests/fix123CardPaintOrder.test.mjs` (3 behavioral tests); verified visually in headless Chromium (both Düzenle modal and post-Uygula canvas) on `8.2 Worksheet.pdf` Page 4 card A.
