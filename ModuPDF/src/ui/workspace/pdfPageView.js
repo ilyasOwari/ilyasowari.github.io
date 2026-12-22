@@ -26,6 +26,7 @@ import { syncBgLockBadge, pruneBgLockBadges } from './bgLockBadge.js';
 import { storyFootClearsFor, clearStoryFootprints } from '../../model/deletedFootprints.js';
 import { shouldDropBlankCanvas, dropIfBlank, isWipedStoryPage, paintWipedStoryBase, snapshotPageView, isPendingStoryPage, runOrDebouncePreview, rescalePageVisuals, canSkipZoomRepaint, ensureViewVisibleIfOnScreen, cleanBaseRasterMode, isHiddenWatermarkBlock, makeHiddenGlyphTest } from './pageViewHelpers.js';
 import { resolvePendingRasterPad } from '../../engines/pdf/autoPadFill.js';
+import { CANVA_TEXT_WIDTH_HANDLES_ENABLED } from './textWidthResize.js';
 
 export { shouldDropBlankCanvas };
 
@@ -384,6 +385,7 @@ export class PageView {
       rec.el.classList.toggle('behind', !!b.behind);
       rec.el.classList.toggle('ghost-bg', isGhost);
       rec.el.classList.toggle('is-text-block', !isGhost && blockContainsText(b));
+      rec.el.classList.toggle('canva-text-w', CANVA_TEXT_WIDTH_HANDLES_ENABLED && !isGhost && !!(b.inserted && b.inserted.type === 'text' && !b._link && !b.bgLocked));
       rec.el.classList.toggle('scan-cutout', !!b._scanCutout);
       rec.el.classList.toggle('thin-block', !isGhost && ((b.bw * b.s) < 10 || (b.bh * b.s) < 10));
       rec.el.classList.toggle('bg-locked', !!b.bgLocked && !isGhost); // fix130 workspace-only lock badge

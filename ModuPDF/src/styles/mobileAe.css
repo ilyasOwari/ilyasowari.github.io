@@ -729,22 +729,28 @@ body.mobile-ui .modal.ae .te-row {
   gap: 6px;
   align-items: stretch;
 }
-/* Mobile Düzenle: maximum 2 cells side-by-side; 3rd+ cells flow cleanly onto rows below */
-body.mobile-ui .modal.ae .te-row.te-cells,
+/* Mobile Düzenle: PC-consistent true table grid with smooth horizontal scroll (min 128px columns) */
+body.mobile-ui .modal.ae .te-doc:has(.te-row.te-cells) {
+  width: max-content !important;
+  min-width: 100% !important;
+  max-width: none !important;
+}
+body.mobile-ui .modal.ae .te-row.te-cells {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+  min-width: 100%;
+  width: max-content !important;
+}
 body.mobile-ui .modal.ae .te-row.te-cells.te-grid-span {
   display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 8px !important;
-  width: 100% !important;
-  min-width: 0 !important;
+  gap: 6px !important;
+  min-width: 100%;
+  width: max-content !important;
 }
 body.mobile-ui .modal.ae .te-row.te-cells > .te-cell {
-  grid-column: auto !important;
-  grid-row: auto !important;
-  flex: none !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  max-width: none !important;
+  min-width: 128px !important;
+  flex: 1 0 128px;
 }
 body.mobile-ui .modal.ae .te-row.te-cells > .te-cell .te-paper {
   padding: 10px 10px 10px 24px !important;

@@ -1,0 +1,18 @@
+# fix76 (Faz 1 — Seviye 1): Story Mod Anında Orijinal Açılış, Asenkron toBlob, Faz Arası Nefes ve Kaydırma/RAM Duyarlı Yavaş Arka Plan
+- **Timestamp:** 2026-12-13 21:50 (local time)
+- **Agent / Session:** Antigravity
+- **User Goal:** Story Mod'da PDF açılırken ve sayfalar hazırlanırken oluşan arayüz kasma/donmalarını azaltmak:
+  - PDF anında orijinal hâliyle açılıp kilitlenmeden gezilebilsin,
+  - Açık sayfa + sonraki 1 sayfa öncelikli dönüşsün,
+  - Kullanıcı kaydırırken/tıklarken arka plan anında duraklasın,
+  - Sakin anlarda cihazın RAM/CPU kapasitesine ve anlık heap tavanına göre 3., 4., 5. sayfalar bölüm bölüm yavaş yavaş arkadan hazırlansın.
+- **Changes Made:**
+  - `src/engines/story/storyScheduler.js` — Yeni modül: `yieldToUi()` (`requestAnimationFrame` nefesi), `detectDeviceBudget()` (high/mid/low RAM+CPU profili), `isHeapWithinBudget()` (`performance.memory` tavan bekçisi), `InteractionGate` (kaydırma/tıklama duraklatma kapısı), `canvasToDataUrlAsync()` (C++ arka plan thread'de asenkron `canvas.toBlob`).
+  - `src/engines/story/storyPixels.js` — `cropIslandPngDataUrlAsync()` eklendi (asenkron `toBlob` + geçici tuval sıfırlama).
+  - `src/engines/story/storyConvert.js` — `convertStoryPage` içine `onYield` faz arası nefes noktaları (flood-fill, `keepShapesOpaque`, `splitPieces`, her 2 ada arası) ve asenkron `cropIslandPngDataUrlAsync` / `canvasToDataUrlAsync` bağlandı.
+  - `src/app/storyQueue.js`, `src/main.js` — `noteActivity()` scroll/wheel/pointerdown olaylarına bağlandı; `StoryQueue` öncelikli sayfalar bittikten sonra kullanıcı boştayken ve RAM bütçesi izin verdiği sürece sıradaki Story sayfalarını yavaş yavaş hazırlayan adaptif `_scheduleSlowTrickle()` akışına kavuşturuldu.
+  - `src/engines/story/pageModes.js` — `initDocumentCorridors` içinde `app.showEditor()` artık ilk Story sayfasının dönüşmesini beklemeden hemen çalışır (0 ms açılış kilidi); ilk sayfa ve komşusu öncelikli kuyrukla arka planda hazırlanır.
+  - `tests/fix76StoryPhase1SchedulerAndSmoothQueue.test.mjs` — 5 yeni test eklendi.
+- **Verification & Results:**
+  - `node --test tests/fix76... tests/fix73... tests/storyQueue... tests/storyAndCropFixes... tests/auditAndNewFixes...` — `38/38` passed, `OVER700: []`, `I18N_SYNC: true 514 514`.
+- **Next / Open Items:** Gerçek ağır Story PDF'lerinde akıcılık geri bildirimi alındıktan sonra gerekirse Faz 2 (Seviye 1.5 — saf piksel Web Worker) uygulanabilir.

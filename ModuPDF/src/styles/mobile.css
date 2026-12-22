@@ -382,6 +382,7 @@ body.text-only-mode .block:not(.is-text-block):not(.scan-cutout) {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
+.m-tools.is-contextual { touch-action: manipulation; }
 .m-tools.is-contextual .m-tool { flex: 1 1 0; max-width: 110px; }
 .m-tool .m-tool-ic { display: inline-flex; align-items: center; justify-content: center; }
 .m-tool .icon { width: 19px; height: 19px; }
@@ -453,6 +454,22 @@ body.mobile-ui .multi-bounds .handle.s,
 body.mobile-ui .multi-bounds .handle.e,
 body.mobile-ui .multi-bounds .handle.w {
   display: none !important;
+}
+body.mobile-ui .block.canva-text-w.selected.single > .handle.e,
+body.mobile-ui .block.canva-text-w.selected.single > .handle.w {
+  display: block !important;
+  width: 7px;
+  height: clamp(14px, 50%, 24px);
+  top: 50%;
+  margin: 0;
+  transform: translateY(-50%);
+  border-radius: 999px;
+}
+body.mobile-ui .block.canva-text-w.selected.single > .handle.w { left: -4.5px; right: auto; }
+body.mobile-ui .block.canva-text-w.selected.single > .handle.e { right: -4.5px; left: auto; }
+body.mobile-ui .block.canva-text-w.selected.single > .handle.e::after,
+body.mobile-ui .block.canva-text-w.selected.single > .handle.w::after {
+  inset: -10px -14px;
 }
 body.mobile-ui .block .handle.nw,
 body.mobile-ui .block .handle.ne,

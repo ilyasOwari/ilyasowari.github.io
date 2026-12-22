@@ -131,8 +131,8 @@ test('fix163.3: Indented first line never swaps below flush-left 2nd line; edite
   assert.ok(modalsCss.includes('min-width: 68px') && modalsCss.includes('width: max-content'),
     'PC table cells enforce >=68px minimum width with clean horizontal scroll instead of overlapping');
   const mobAeCss = fs.readFileSync(path.join(repoRoot, 'src/styles/mobileAe.css'), 'utf8');
-  assert.ok(mobAeCss.includes('grid-template-columns: repeat(2, minmax(0, 1fr)) !important'),
-    'mobile Düzenle caps side-by-side cells at 2 columns and wraps remaining cells below');
+  assert.ok(mobAeCss.includes('min-width: 128px !important') && mobAeCss.includes('width: max-content !important'),
+    'mobile Düzenle uses PC-consistent table grid with horizontal scroll and >=128px columns');
 
   // File line limits <= 750 and TR/EN 1:1 i18n parity
   for (const rel of [

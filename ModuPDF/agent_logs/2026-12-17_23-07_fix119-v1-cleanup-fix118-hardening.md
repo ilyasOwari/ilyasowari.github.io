@@ -1,0 +1,19 @@
+# fix119 – v1.0 cleanup + fix118 hardening (Adım 1)
+- Time: 2026-12-17 23:07 (Europe/Istanbul). Agent: Grok Bot.
+- Goal: show ModuPDF / v1.0 in the UI, repair agent_logs/INDEX.md, close the four fix118 risks with general rules and real behavioural tests.
+
+## Changes
+- **Name / version (UI only):** `src/core/version.js` APP_VERSION '1.0' (ver-tag renders `v${APP_VERSION}` -> "v1.0"; Settings shows "Sürüm 1.0"). `launch.mjs` VERSION '1.0' and console texts "ModuPDF". `index.html` / `ModuPDF by Owari.bat` now point to "ModuPDF by Owari.bat". `Read me.txt` header, `server/saasServer.mjs` log line. **Not renamed:** `pdfflow.*` localStorage keys, the `pdfflow` IndexedDB, `/__pdfflow/*` routes, `X-PDFFlow-*` headers and the identity JSON `app: 'pdfflow'` (old/new launchers keep recognising each other; settings + autosaves preserved).
+- **INDEX.md:** fix118 row rewritten in the same link/description format as fix114-117; stray Latin-1 byte (0xFC) removed, file is valid UTF-8 again. Same fix for "Biçimi" (0xE7) in the fix118 log.
+- **A) storyConvert.js:** new `isHangingLabelBlock(ls, size)`. Needs 2+ lines, a "Label: " first line, continuation lines sharing one left edge (≤ max(3, 0.6·size)) and not left of line 1; with only ONE continuation line it must also start under the text after the label (glyph after ':'; char-ratio fallback). A centred 2-line "Reading: …" heading whose shorter 2nd line just starts further right stays centred. (Single lines were already never in this path: `isCentered` is only computed for ls.length >= 2.)
+- **B) applyEdit.js:** `nh` ("Biçimi temizle") is now per character. A highlight band is rebuilt only from its non-cleared glyphs and split into runs wherever a cleared non-space char sits between them; clamping to neighbours keeps it off the cleared word. Whole phrase cleared -> no rects, original vector dropped (Akademik.pdf behaviour kept). `sectionEditorOps.js` unchanged on purpose: editor chars carry no glyph index, so it still sets `nh` on every cleared char of a block that has marks; that is harmless now because applyEdit only reads `nh` on glyphs that belong to a mark set.
+- **C) storyTextEntries.js:** `resolveVerticalTextOverlaps` remembers each entry's start y; the glyph-box skip test compares `group.b + dy` of both lines, so a line pushed down drags its letters with it and the next line of a cascade is checked against the moved letters. 4 pt-gap lines are still not pushed.
+- **D) aeOcr.js + aeBgPick.js:** soft-masked fills are no longer all skipped. New `softMaskedFillShowsBehind(g, pts, M, dom)`: kept only when its own path covers the text points (fillCovers yes ≥ no; rings / edge strips fail) AND the rendered page colour at the text points (`sampleDominantBgFromCanvas`) is not paper white and matches the fill or a lighter blend of it (RGB distance ≤ 48 or same direction from white, cos ≥ 0.9). When picked, the box uses the rendered blended colour. No rendered canvas -> not used (fix118 behaviour). The dominant canvas colour is computed once and reused by the old fallback.
+
+## Tests
+- New `tests/fix119V1CleanupAndFix118Hardening.test.mjs` (13 behavioural tests: version/name, isHangingLabelBlock + extractStoryTextGroups alignment, computeEdit highlight rects with nh ranges, resolveVerticalTextOverlaps gap + 3-line cascade, softMaskedFillShowsBehind + pickBgShape).
+- Mutation check: reverting applyEdit / storyTextEntries / the old hangLabel expression each makes the matching new test fail.
+- `tests/fix118Paket2FinalFixes.test.mjs`: three source-regex guards updated to the new code.
+- Box full suite: 682 tests, 670 pass, 1 fail, 11 skipped. The 1 failure (fix58.1 Tinos-Regular.ttf in standard_fonts) is the box's vendor copy only; it fails identically on the untouched pre-fix119 copy.
+- Line counts ≤ 750; i18n tr/en 722/722.
+- Not tested in a live browser.

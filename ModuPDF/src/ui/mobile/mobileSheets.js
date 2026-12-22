@@ -17,20 +17,76 @@ export function closeMobileSheet() {
 function mountSheet(titleText, contentNodes) {
   closeMobileSheet();
   const bd = h('div', { class: 'm-sheet-backdrop', 'data-testid': 'm-sheet-backdrop' });
+  const grab = h('div', { class: 'm-sheet-grab' });
+  const head = h('div', { class: 'm-sheet-head' },
+    h('span', { class: 'm-sheet-title' }, titleText),
+    h('button', { type: 'button', class: 'm-sheet-close', 'aria-label': t('close'), onclick: () => closeMobileSheet(), html: icon('close', 'icon icon-sm') }),
+  );
   const sheet = h('div', { class: 'm-sheet', 'data-testid': 'm-sheet' },
-    h('div', { class: 'm-sheet-grab' }),
-    h('div', { class: 'm-sheet-head' },
-      h('span', { class: 'm-sheet-title' }, titleText),
-      h('button', { type: 'button', class: 'm-sheet-close', 'aria-label': t('close'), onclick: () => closeMobileSheet(), html: icon('close', 'icon icon-sm') }),
-    ),
+    grab,
+    head,
     h('div', { class: 'm-sheet-body' }, ...contentNodes),
   );
   bd.append(sheet);
+  grab.style.touchAction = 'none';
+  head.style.touchAction = 'none';
+
+  let dragPid = null, startY = 0, startAt = 0, lastDy = 0, closingTimer = 0;
+  const detachDrag = () => {
+    window.removeEventListener('pointermove', onDragMove, true);
+    window.removeEventListener('pointerup', onDragEnd, true);
+    window.removeEventListener('pointercancel', onDragEnd, true);
+    dragPid = null;
+  };
+  const onDragMove = (ev) => {
+    if (dragPid === null || (ev.pointerId !== undefined && ev.pointerId !== dragPid)) return;
+    const dy = Math.max(0, ev.clientY - startY);
+    lastDy = dy;
+    sheet.style.transition = 'none';
+    sheet.style.transform = `translateY(${dy}px)`;
+    const fade = Math.max(0.25, 1 - dy / 320);
+    bd.style.opacity = String(fade);
+  };
+  const onDragEnd = (ev) => {
+    if (dragPid === null || (ev && ev.pointerId !== undefined && ev.pointerId !== dragPid)) return;
+    const dy = lastDy;
+    const elapsed = Math.max(1, Date.now() - startAt);
+    const vel = dy / elapsed;
+    detachDrag();
+    if (dy >= 65 || (dy >= 28 && vel >= 0.45)) {
+      sheet.style.transition = 'transform .16s ease-out';
+      sheet.style.transform = 'translateY(100%)';
+      bd.style.transition = 'opacity .16s ease-out';
+      bd.style.opacity = '0';
+      closingTimer = setTimeout(() => closeMobileSheet(), 160);
+    } else {
+      sheet.style.transition = 'transform .18s cubic-bezier(.16,1,.3,1)';
+      sheet.style.transform = '';
+      bd.style.transition = 'opacity .18s ease';
+      bd.style.opacity = '';
+    }
+  };
+  const onDragStart = (ev) => {
+    if (ev.target && ev.target.closest && ev.target.closest('.m-sheet-close')) return;
+    if (ev.button !== undefined && ev.button !== 0 && ev.pointerType === 'mouse') return;
+    dragPid = ev.pointerId !== undefined ? ev.pointerId : 0;
+    startY = ev.clientY;
+    startAt = Date.now();
+    lastDy = 0;
+    window.addEventListener('pointermove', onDragMove, true);
+    window.addEventListener('pointerup', onDragEnd, true);
+    window.addEventListener('pointercancel', onDragEnd, true);
+  };
+  grab.addEventListener('pointerdown', onDragStart);
+  head.addEventListener('pointerdown', onDragStart);
+
   const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); closeMobileSheet(); } };
   bd.addEventListener('pointerdown', (e) => { if (e.target === bd) closeMobileSheet(); });
   document.addEventListener('keydown', onKey, true);
   document.body.append(bd);
   activeSheet = () => {
+    if (closingTimer) { clearTimeout(closingTimer); closingTimer = 0; }
+    detachDrag();
     document.removeEventListener('keydown', onKey, true);
     bd.remove();
   };

@@ -44,7 +44,7 @@ export const MOBILE_TABS = [
     id: 'page',
     label: 'mTabPage',
     icon: 'pageSetup',
-    color: '#0d9488',
+    color: '#e11d48',
     items: [
       { cmd: 'pageSetup', icon: 'pageSetup', label: 'pageSetup' },
       { cmd: 'pageNums', icon: 'pageNum', label: 'pageNums' },

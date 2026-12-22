@@ -2,6 +2,7 @@
 // marquee (select / split / erase), double-click edit, context menu.
 import { h } from '../common/dom.js';
 import { startShapePointDrag, startClosedShapeResize } from './shapeInteractions.js';
+import { startTextWidthResize } from './textWidthResize.js';
 import { handleCurvedArrowBendEvent } from './shapeBendActions.js';
 import { findBlock, blockRect, topBlockAt, isHollowFrameInterior, blockHasPartAt } from '../../model/blockOps.js';
 import { Scissors } from './scissors.js';
@@ -121,6 +122,7 @@ export function attachInteractions(view, app) {
     }
     if (handle && sel.pageId === page.id && sel.ids.size === 1 && sel.ids.has(id)) {
       if (startClosedShapeResize(e, view, app, id, handle.dataset.handle)) return;
+      if (startTextWidthResize(e, view, app, id, handle.dataset.handle)) return;
       startResize(e, id, handle.dataset.handle);
       return;
     }

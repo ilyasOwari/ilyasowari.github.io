@@ -31,18 +31,21 @@ export const editCommands = {
 
   // ---------- Word-like area editor ----------
   async editArea(page, ids, opts = {}) {
-    try { await normalizeInsertedForEdit(this.session, page, ids, this.controller.s.avail); } catch (e) { console.warn(e); }
-    let ctx;
-    try { ctx = decomposeBlocks(this.session, page, ids); } catch (e) { clearPreparedInserted(page, ids); console.error(e); toast(t('errGeneric'), { error: true }); return; }
-    clearPreparedInserted(page, ids);
-    if (ctx.error) { toast(t(ctx.error === 'mixed' ? 'aeMixed' : 'notEditable')); return; }
-    let fonts = null, man = null;
+    if (this._openingAreaEditor) return;
+    this._openingAreaEditor = true;
+    let ctx, fonts = null, man = null;
     try {
-      man = await getManifest();
-      fonts = ctx.an
-        ? await fontChoices(ctx.an, this.controller.s.avail)
-        : { orig: [], lib: [...new Set((man || []).map((m) => m.family))].map((f) => ({ id: 'lib:' + f, name: f.replace(/([a-z])([A-Z])/g, '$1 $2'), family: f })) };
-    } catch (e) { console.warn(e); }
+      try { await normalizeInsertedForEdit(this.session, page, ids, this.controller.s.avail); } catch (e) { console.warn(e); }
+      try { ctx = decomposeBlocks(this.session, page, ids); } catch (e) { clearPreparedInserted(page, ids); console.error(e); toast(t('errGeneric'), { error: true }); return; }
+      clearPreparedInserted(page, ids);
+      if (ctx.error) { toast(t(ctx.error === 'mixed' ? 'aeMixed' : 'notEditable')); return; }
+      try {
+        man = await getManifest();
+        fonts = ctx.an
+          ? await fontChoices(ctx.an, this.controller.s.avail)
+          : { orig: [], lib: [...new Set((man || []).map((m) => m.family))].map((f) => ({ id: 'lib:' + f, name: f.replace(/([a-z])([A-Z])/g, '$1 $2'), family: f })) };
+      } catch (e) { console.warn(e); }
+    } finally { this._openingAreaEditor = false; }
     const orig = ids.map((id) => findBlock(page, id)).filter(Boolean);
     const box = orig.length === 1 ? (orig[0].box || (orig[0].inserted && orig[0].inserted.box) || null) : null;
     if (orig.length === 1 && orig[0].inserted && orig[0].inserted.type === 'text' && orig[0].inserted.box) ctx.exactSlotBox = true;

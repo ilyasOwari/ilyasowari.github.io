@@ -1,0 +1,13 @@
+# fix152 — Yüzer Araç Çubuğu Sadeleştirmesi: Oklar Kaldırıldı, Böl Eklendi, Butonlar Genişletildi
+- **Timestamp:** 2026-12-20 17:26 (local time)
+- **Agent / Session:** Antigravity (`fix152`)
+- **User Goal:** Tekil blok yüzer araç çubuğundaki gereksiz `↑ ↓ ← →` blok yer değiştirme oklarını kaldırmak, `Ortala / Çöz` alt-alta yapısının sağına yaygın kullanılan `Böl` butonunu eklemek ve dar kalan butonları hafifçe genişletmek.
+- **Root Cause:** `floatingToolbar.js` içindeki 4 yönlü `swap` okları `Serbest Akış` / `Mıknatıs` sürüklemesine kıyasla gereksiz görsel gürültü yaratıyordu; `.ftb-card` (`49px`), `.ftb-depot` (`43px`) ve `.ftb-stack` (`53px`) etiketleri kenarlıklara sıkıştırıyordu.
+- **Changes Made:**
+  - `src/ui/workspace/floatingToolbar.js` — `ftb-arrow-grid` (`swap:up/down/left/right`) kaldırıldı, `Ortala / Çöz` grubunun sağına `Böl` (`tool:split`) kart butonu eklendi (`Düzenle | Ortala/Çöz | Böl | Depola | Sil`), pasif durumu `link || _cleanBg || _ghostBg` ile senkronlandı.
+  - `src/styles/blocks.css` — Buton genişlikleri ferahlatıldı (`.ftb-card` `54×52px`, `.ftb-depot` `52px`, `.ftb-multi .ftb-card` `56px`, `.ftb-stack` `62×52px`, `.ftb-mini` `25px` + `padding: 0 5px`), kullanılmayan `.ftb-arrow*` kuralları kaldırıldı.
+  - `tests/fix151.test.mjs` — Yüzer araç çubuğu (`tool:split`, okların kaldırılması, yeni buton genişlikleri) kontrolleri eklendi.
+- **Verification & Results:**
+  - `node --test tests/fix151.test.mjs tests/fix142UxAndDashedSplit.test.mjs tests/fix127RibbonShapes.test.mjs` — **16/16 passed**.
+- **Next / Open Items:**
+  - Kullanıcının görsel kontrolü bekleniyor.

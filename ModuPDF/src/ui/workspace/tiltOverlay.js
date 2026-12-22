@@ -43,7 +43,14 @@ export class TiltOverlay {
     this.sync();
 
     window.addEventListener('keydown', this._onKey, true);
-    window.addEventListener('pointerdown', this._onDown, true);
+    if (typeof requestAnimationFrame === 'function') {
+      this._openRaf = requestAnimationFrame(() => {
+        this._openRaf = 0;
+        if (this.el) window.addEventListener('pointerdown', this._onDown, true);
+      });
+    } else {
+      window.addEventListener('pointerdown', this._onDown, true);
+    }
 
     rst.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
@@ -129,6 +136,10 @@ export class TiltOverlay {
     this._degEl = null;
     this.pageId = null;
     this.blockId = null;
+    if (this._openRaf && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(this._openRaf);
+      this._openRaf = 0;
+    }
     window.removeEventListener('keydown', this._onKey, true);
     window.removeEventListener('pointerdown', this._onDown, true);
     if (wasOpen && restoreFloat && this.app.floating) this.app.floating.show();

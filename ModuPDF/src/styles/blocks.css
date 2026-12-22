@@ -74,6 +74,25 @@
 .ctx .item:hover > .submenu { display: block; }
 .block.resizing .handle { display: none !important; }
 .block.resizing { z-index: 20; }
+/* Canva-style side '|' text-width bars (live wrap/reflow without changing font size) */
+.block.canva-text-w > .handle.e,
+.block.canva-text-w > .handle.w {
+  width: 6px;
+  height: clamp(12px, 50%, 20px);
+  top: 50%;
+  margin: 0;
+  transform: translateY(-50%);
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: #fff;
+  border: 1.8px solid #2563eb;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, .24);
+  cursor: ew-resize;
+}
+.block.canva-text-w > .handle.w { left: -4px; right: auto; }
+.block.canva-text-w > .handle.e { right: -4px; left: auto; }
+.block.resizing-text-w { z-index: 20; }
+.block.resizing-text-w > .handle:not(.e):not(.w) { display: none !important; }
 .page { touch-action: none; }
 
 /* ---- v5 ---- */
