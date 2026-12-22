@@ -66,7 +66,7 @@
 .text-only-banner .tob-msg { flex: 1; min-width: 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.mobile-ui .text-only-banner {
   position: fixed;
-  top: calc(env(safe-area-inset-top, 0px) + 52px);
+  top: calc(env(safe-area-inset-top, 0px) + 64px);
   left: 0;
   right: 0;
   width: 100%;

@@ -27,14 +27,14 @@ test('fix178.1: mobile dock has 5 balanced tabs (blocks, insert, page, bg, view)
   assert.equal(restoreItem.requireRestoreArea, true);
 
   const view = MOBILE_TABS[4].items;
-  assert.deepEqual(view.map((i) => i.cmd), ['fitWidth', 'zoomOut', 'zoomIn', 'settings', 'uiMode:pc']);
+  assert.deepEqual(view.map((i) => i.cmd), ['fitWidth', 'zoomOut', 'zoomIn', 'beforeAfter', 'settings', 'uiMode:pc']);
   assert.equal(view.some((i) => i.cmd === 'findText'), false, 'duplicate Ara removed from Görünüm');
   assert.equal(page.some((i) => i.cmd === 'alignCenter') || bg.some((i) => i.cmd === 'alignCenter'), false, 'alignCenter moved to Gelişmiş');
 });
 
-test('fix178.2: mobile top bar groups mode toggles (Çoklu · Metin) and inspect tools (Ara · Karşılaştır)', () => {
+test('fix178.2: mobile top bar groups mode toggles (Çoklu · Metin) + Ara and drops stuck Compare button', () => {
   const shell = fs.readFileSync('src/ui/mobile/mobileShell.js', 'utf8');
-  assert.match(shell, /this\.topEl\.append\(undoBtn,\s*redoBtn,\s*multiBtn,\s*textBtn,\s*findBtn,\s*compareBtn,\s*openBtn,\s*saveBtn\);/);
+  assert.match(shell, /this\.topEl\.append\(undoBtn,\s*redoBtn,\s*multiBtn,\s*textBtn,\s*findBtn,\s*openBtn,\s*saveBtn\);/);
   assert.match(shell, /!\s*it\.requireClip\s*\|\|\s*hasClip/);
   assert.match(shell, /!\s*it\.requireRestoreArea\s*\|\|\s*canRestoreArea/);
   assert.match(shell, /syncTextOnlyBanner/);
@@ -61,7 +61,7 @@ test('fix178.4: left-edge Pages & Depo handles centered symmetrically, mobile Te
   assert.match(mobCss, /\.m-tabs\.has-pc-tab\s*\{\s*grid-template-columns:\s*repeat\(6,\s*1fr\);/);
 
   const wsCss = fs.readFileSync('src/styles/workspace.css', 'utf8');
-  assert.match(wsCss, /body\.mobile-ui \.text-only-banner\s*\{[^}]*position:\s*fixed;[^}]*top:\s*calc\(env\(safe-area-inset-top,\s*0px\)\s*\+\s*52px\);/);
+  assert.match(wsCss, /body\.mobile-ui \.text-only-banner\s*\{[^}]*position:\s*fixed;[^}]*top:\s*calc\(env\(safe-area-inset-top,\s*0px\)\s*\+\s*64px\);/);
 
   const misc = fs.readFileSync('src/app/appMisc.js', 'utf8');
   assert.match(misc, /textOnlyBannerMobile/);
@@ -80,4 +80,25 @@ test('fix178.4: left-edge Pages & Depo handles centered symmetrically, mobile Te
     const n = fs.readFileSync(f, 'utf8').split(/\r?\n/).length;
     assert.ok(n <= 750, `${f} exceeded 750 lines (${n})`);
   }
+});
+
+test('fix179: mobile beforeAfter uses pointer capture & auto-reset, Depo ink matches dark arrow, Text-Only banner clears topbar', () => {
+  const shell = fs.readFileSync('src/ui/mobile/mobileShell.js', 'utf8');
+  assert.doesNotMatch(shell, /m-top-compare/);
+  assert.match(shell, /_resetBeforeAfter\(\)/);
+  assert.match(shell, /setPointerCapture/);
+  assert.match(shell, /window\.addEventListener\('pointerup',\s*release,\s*true\)/);
+  assert.match(shell, /window\.addEventListener\('pointercancel',\s*release,\s*true\)/);
+  assert.match(shell, /window\.addEventListener\('blur',\s*onBlur\)/);
+
+  const mobCss = fs.readFileSync('src/styles/mobile.css', 'utf8');
+  assert.doesNotMatch(mobCss, /\.m-top-btn\.m-top-compare/);
+  assert.match(mobCss, /body\.mobile-ui \.sidebar\.collapsed \.sb-expand-strip\s*\{[^}]*color:\s*#0f172a;/);
+  assert.match(mobCss, /\.m-edge-depot\s*\{[^}]*color:\s*#0f172a;/);
+
+  const wsCss = fs.readFileSync('src/styles/workspace.css', 'utf8');
+  assert.match(wsCss, /body\.mobile-ui \.text-only-banner\s*\{[^}]*top:\s*calc\(env\(safe-area-inset-top,\s*0px\)\s*\+\s*64px\);/);
+
+  assert.equal(TR.beforeAfter, 'Öncesi / Sonrası');
+  assert.equal(EN.beforeAfter, 'Before / After');
 });

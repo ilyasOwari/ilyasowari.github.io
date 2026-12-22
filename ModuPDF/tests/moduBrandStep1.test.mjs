@@ -32,5 +32,24 @@ test('ModuPDF Step 1: welcome screen & index.html preserve boot selector guards'
   assert.ok(welcomeJs.includes("class: 'dropzone'"));
   assert.ok(welcomeJs.includes("id: 'add-pdf'"));
   assert.ok(welcomeJs.includes("'data-testid': 'resume'"));
+  assert.ok(welcomeJs.includes("'data-testid': 'sample-pdf'"));
   assert.ok(welcomeJs.includes("'data-testid': 'app-version'"));
+});
+
+test('fix180: welcome screen adds Örnek PDF (Deneme.pdf) under Hızlı Başlat and updates pill to Hızlı ve Pratik', () => {
+  const sampleBuf = fs.readFileSync(new URL('../assets/samples/Deneme.pdf', import.meta.url));
+  assert.equal(sampleBuf.subarray(0, 5).toString('ascii'), '%PDF-', 'Deneme.pdf must be a valid PDF');
+  assert.equal(tr.featOcr, 'Hızlı ve Pratik');
+  assert.equal(en.featOcr, 'Fast & Practical');
+  assert.equal(tr.samplePdf, 'Örnek PDF');
+  assert.equal(en.samplePdf, 'Sample PDF');
+
+  const welcomeJs = fs.readFileSync(new URL('../src/ui/welcome.js', import.meta.url), 'utf8');
+  assert.match(welcomeJs, /zone,\s*resumeBlock,\s*sampleBlock/);
+
+  const fiJs = fs.readFileSync(new URL('../src/app/fileImport.js', import.meta.url), 'utf8');
+  assert.match(fiJs, /async openSamplePdf\(url = '\.\/assets\/samples\/Deneme\.pdf'/);
+
+  const mainLines = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8').split(/\r?\n/).length;
+  assert.ok(mainLines <= 750, `src/main.js exceeded 750 lines (${mainLines})`);
 });

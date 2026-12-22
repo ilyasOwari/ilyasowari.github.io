@@ -40,14 +40,14 @@ test('fix175.2 (#6): normFontFamily & canMergeLines split distinct font families
   assert.match(sc, /\(a\.item\?\.nCurves \|\| 0\) >= 2 && isPureBubbleShape/);
 });
 
-test('fix175.3 (#8 #9 #11): left-edge vertical Depo tab, 5-tab dock, 4 corner handles only, and Karşılaştır top button', () => {
+test('fix175.3 (#8 #9 #11): left-edge vertical Depo tab, 5-tab dock, 4 corner handles only, and no legacy mode pill', () => {
   assert.deepEqual(MOBILE_TABS.map((t) => t.id), ['blocks', 'insert', 'page', 'bg', 'view']);
   assert.equal(MOBILE_PC_TAB.id, 'pcMode');
 
   const shellSrc = fs.readFileSync('src/ui/mobile/mobileShell.js', 'utf8');
   assert.match(shellSrc, /m-edge-depot/);
   assert.match(shellSrc, /toggleDepot\(\)/);
-  assert.match(shellSrc, /m-top-compare/);
+  assert.doesNotMatch(shellSrc, /m-top-compare/);
   assert.doesNotMatch(shellSrc, /'m-mode-pill'/);
 
   const sbSrc = fs.readFileSync('src/ui/sidebar/sidebar.js', 'utf8');

@@ -73,6 +73,7 @@ export const MOBILE_TABS = [
       { cmd: 'fitWidth', icon: 'fitWidth', label: 'fitWidth' },
       { cmd: 'zoomOut', icon: 'zoomOut', label: 'zoomOut' },
       { cmd: 'zoomIn', icon: 'zoomIn', label: 'zoomIn' },
+      { cmd: 'beforeAfter', icon: 'beforeAfter', label: 'beforeAfter', hold: true },
       { cmd: 'settings', icon: 'settings', label: 'settings' },
       { cmd: 'uiMode:pc', icon: 'desktop', label: 'mPcViewBtn' },
     ],

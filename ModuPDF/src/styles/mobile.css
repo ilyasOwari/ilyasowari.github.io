@@ -58,7 +58,6 @@ body.mobile-ui .app {
 }
 .m-top-btn .icon { width: 16px; height: 16px; }
 .m-top-btn.m-top-ic { flex: 0 0 36px; min-width: 36px; padding: 2px 4px; }
-.m-top-btn.m-top-compare { flex: 1.35 1 0; min-width: 52px; }
 .m-top-btn:active:not(:disabled) { background: #e2e8f0; }
 .m-top-btn:disabled { opacity: .34; pointer-events: none; }
 .m-top-btn.m-top-toggle.active {
@@ -228,7 +227,7 @@ body.mobile-ui .sidebar.collapsed .sb-expand-strip {
   align-items: center;
   justify-content: center;
   padding: 0;
-  color: #1e293b;
+  color: #0f172a;
 }
 /* Invisible 44x100px touch cushion around the left-edge Pages handle */
 body.mobile-ui .sidebar.collapsed .sb-expand-strip::after {
@@ -411,7 +410,7 @@ body.text-only-mode .block:not(.is-text-block):not(.scan-cutout) {
   border-left: none;
   border-radius: 0 12px 12px 0;
   background: rgba(255, 255, 255, .96);
-  color: #b45309;
+  color: #0f172a;
   box-shadow: 3px 2px 12px rgba(15, 23, 42, .16);
   cursor: pointer;
   touch-action: none;
@@ -421,7 +420,7 @@ body.text-only-mode .block:not(.is-text-block):not(.scan-cutout) {
 }
 .m-edge-depot[hidden] { display: none !important; }
 .m-edge-depot::after { content: ""; position: absolute; inset: -8px -14px -8px 0; pointer-events: auto; }
-.m-edge-depot.active { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+.m-edge-depot.active { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
 .m-edge-depot-lbl {
   writing-mode: vertical-rl;
   transform: rotate(180deg);

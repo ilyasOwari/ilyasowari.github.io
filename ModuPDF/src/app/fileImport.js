@@ -28,6 +28,20 @@ async function createBlankA4PdfBytes() {
 }
 
 export const fileImport = {
+  async openSamplePdf(url = './assets/samples/Deneme.pdf', name = 'Deneme.pdf') {
+    showLoading(t('opening'));
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      await this.openBytes(bytes, name);
+    } catch (e) {
+      console.error(e);
+      hideLoading();
+      toast(t('errGeneric'), { error: true });
+    }
+  },
+
   async openFile(file) {
     return this.openFiles(file ? [file] : []);
   },

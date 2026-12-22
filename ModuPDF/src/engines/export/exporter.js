@@ -47,7 +47,10 @@ export async function buildOutput(session, { skipUntouchedStory = false } = {}) 
   const todo = order.filter((p) => p.blocks && (isPageChanged(p, { skipUntouchedStory }) || (numbered && pageNumberFor(session, order.indexOf(p)))));
   for (const p of todo) {
     analysisOf(p.srcIndex !== null ? p.srcIndex : blankIdx.get(p.id));
-    for (const b of p.blocks) if (b.from !== undefined && b.from !== null) analysisOf(b.from);
+    for (const b of p.blocks) {
+      if (b.from !== undefined && b.from !== null) analysisOf(b.from);
+      if (b.inserted && b.inserted.origPdf && b.inserted.origPdf.srcIndex != null) analysisOf(b.inserted.origPdf.srcIndex);
+    }
   }
   const srcPages = order.filter((p) => p.srcIndex !== null);
   const safeWmSigs = session._safeWmSigs || (todo.some((p) => p.hideWatermark) && srcPages.length >= 2

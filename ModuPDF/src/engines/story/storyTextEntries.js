@@ -224,6 +224,20 @@ export async function buildTextEntry(group, enc, page, hasVisuals) {
     parts: [], free: !!group.rot || hasVisuals || !!enc, rot: enc ? 0 : (group.rot || 0), _storyText: true, inserted: ins,
   };
   fitBlockToOrig(block, page.w || Infinity, page.h || Infinity);
+  const origGlyphIds = Array.isArray(group.glyphs)
+    ? [...new Set(group.glyphs.map((g) => g && (g.idx ?? (g.raw && g.raw.idx))).filter((id) => id != null))]
+    : [];
+  if (origGlyphIds.length && page && page.srcIndex != null) {
+    ins.origPdf = {
+      srcIndex: page.srcIndex,
+      glyphs: origGlyphIds,
+      x: block.x,
+      y: block.y,
+      bw: block.bw,
+      bh: block.bh,
+      rot: block.rot || 0,
+    };
+  }
   if (Array.isArray(group.rawLines) && Array.isArray(ins.paras) && group.rawLines.length === ins.paras.length) {
     ins.paraYs = group.rawLines.map((l) => {
       const bl = Number.isFinite(l.baselineUi)

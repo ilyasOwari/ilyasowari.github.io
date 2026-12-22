@@ -63,7 +63,7 @@ test('fix148.2: mobile dock has 5 phone tabs (+6th PC Modu on tablets; Depo on l
   assert.deepEqual(ocrItems.map((i) => i.cmd), ['scanMenu', 'tool:restoreArea'], 'OCR tools live conditionally inside Zemin');
 
   const viewCmds = MOBILE_TABS.find((t) => t.id === 'view').items.map((i) => i.cmd);
-  assert.equal(viewCmds.includes('beforeAfter'), false, 'duplicate beforeAfter removed from Görünüm tab in fix177 (lives in top bar)');
+  assert.equal(viewCmds.includes('beforeAfter'), true, 'beforeAfter restored inside Görünüm tab in fix179');
   assert.ok(viewCmds.includes('settings'), 'Ayarlar lives inside Görünüm tab');
   assert.ok(viewCmds.includes('uiMode:pc'), 'PC view switch lives inside Görünüm tab for <540px phones');
 

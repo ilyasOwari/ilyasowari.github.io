@@ -38,7 +38,7 @@ const MODULAR_PAGE_SVG = `<svg viewBox="0 0 116 96" fill="none" aria-hidden="tru
 const GLOBE_SVG = `<svg viewBox="0 0 16 16" class="icon icon-xs" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><ellipse cx="8" cy="8" rx="2.8" ry="6.2"/><path d="M2 8h12"/></svg>`;
 const CHECK_SVG = `<svg viewBox="0 0 14 14" class="wl-chk" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.3 5.7 10 11 4.3"/></svg>`;
 
-export function renderWelcome(el, { onFile, onResume, hasResume, resumeName = '' }) {
+export function renderWelcome(el, { onFile, onResume, hasResume, resumeName = '', onSample = null, sampleName = 'Deneme.pdf' }) {
   clear(el);
   const input = document.getElementById('file-input');
   const zone = h('div', { class: 'dropzone', tabindex: '0', role: 'button', 'aria-label': t('addPdf') },
@@ -57,6 +57,15 @@ export function renderWelcome(el, { onFile, onResume, hasResume, resumeName = ''
         resumeName ? h('span', { class: 'resume-name' }, resumeName) : null),
       h('span', { class: 'resume-go' }, `${t('resumeAction')} →`))) : null;
 
+  const sampleBlock = onSample ? h('div', { class: 'welcome-quick sample' },
+    h('div', { class: 'welcome-quick-head' }, t('samplePdf')),
+    h('button', { class: 'resume-card', 'data-testid': 'sample-pdf', onclick: onSample, title: sampleName },
+      h('span', { class: 'resume-ico', html: icon('pdf', 'icon icon-sm') }),
+      h('span', { class: 'resume-meta' },
+        h('span', { class: 'resume-lab' }, t('sampleOpenHint')),
+        h('span', { class: 'resume-name' }, sampleName)),
+      h('span', { class: 'resume-go' }, `${t('open')} →`))) : null;
+
   const lang = getLang();
   const card = h('div', { class: 'welcome-card' },
     h('div', { class: 'welcome-brand' },
@@ -64,7 +73,7 @@ export function renderWelcome(el, { onFile, onResume, hasResume, resumeName = ''
       h('div', { class: 'welcome-brand-text' },
         h('span', { class: 'welcome-title' }, t('appName')),
         h('span', { class: 'welcome-sub' }, t('appBrandSub')))),
-    h('div', { class: 'welcome-shell' }, zone, resumeBlock),
+    h('div', { class: 'welcome-shell' }, zone, resumeBlock, sampleBlock),
     h('div', { class: 'welcome-foot' },
       h('div', { class: 'lang' },
         h('span', { class: 'lang-ico', html: GLOBE_SVG }),

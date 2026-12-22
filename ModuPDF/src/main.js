@@ -163,7 +163,7 @@ class App {
     this.resetDepot();
     $('welcome').hidden = false;
     if (this.mobileShell) { if (this.mobileShell.dismissPastePill) this.mobileShell.dismissPastePill(); this.mobileShell.sync(); }
-    renderWelcome($('welcome'), { onFile: (fs) => (Array.isArray(fs) ? this.openFiles(fs) : this.openFile(fs)), hasResume: !!saved, resumeName: saved ? saved.name + '.pdf' : '', onResume: () => this.resume(saved) });
+    renderWelcome($('welcome'), { onFile: (fs) => (Array.isArray(fs) ? this.openFiles(fs) : this.openFile(fs)), hasResume: !!saved, resumeName: saved ? saved.name + '.pdf' : '', onResume: () => this.resume(saved), onSample: () => this.openSamplePdf() });
   }
   relabel() {
     if (!this.session) { this.start(); return; }

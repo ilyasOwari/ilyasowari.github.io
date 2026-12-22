@@ -77,9 +77,9 @@ test('fix177.4: mobile tabs cleaned, PC beforeAfter renamed to Karşılaştır/C
   const bg = MOBILE_TABS.find((t) => t.id === 'bg').items.map((i) => i.cmd);
   const view = MOBILE_TABS.find((t) => t.id === 'view').items.map((i) => i.cmd);
   assert.equal(page.includes('bgLock') || bg.includes('bgLock'), false);
-  assert.equal(view.includes('beforeAfter'), false);
-  assert.equal(TR.beforeAfter, 'Karşılaştır');
-  assert.equal(EN.beforeAfter, 'Compare');
+  assert.equal(view.includes('beforeAfter'), true);
+  assert.equal(TR.beforeAfter, 'Öncesi / Sonrası');
+  assert.equal(EN.beforeAfter, 'Before / After');
   assert.deepEqual(Object.keys(TR).sort(), Object.keys(EN).sort());
 
   const shell = fs.readFileSync('src/ui/mobile/mobileShell.js', 'utf8');

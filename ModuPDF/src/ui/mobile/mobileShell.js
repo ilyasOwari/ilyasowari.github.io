@@ -91,7 +91,20 @@ export class MobileShell {
     this.sync();
   }
 
+  _resetBeforeAfter() {
+    if (this._baOutsideOff && typeof window !== 'undefined') {
+      window.removeEventListener('pointerdown', this._baOutsideOff, true);
+      this._baOutsideOff = null;
+    }
+    const wasOn = !!(this._beforeAfterToggled || (this.app && this.app._beforeAfterOn));
+    this._beforeAfterToggled = false;
+    if (wasOn && this.app && this.app.setBeforeAfter) this.app.setBeforeAfter(false);
+    const baBtn = this.toolBtns.get('beforeAfter');
+    if (baBtn) baBtn.classList.remove('active');
+  }
+
   toggleDepot() {
+    this._resetBeforeAfter();
     this.depotOpen = !this.depotOpen;
     if (!this.depotOpen) this.depotTray.closePreview();
     this.sync();
@@ -119,6 +132,7 @@ export class MobileShell {
       document.documentElement && document.documentElement.classList.toggle('mobile-ui', next);
     }
     if (changed && !initial) {
+      this._resetBeforeAfter();
       closeMobileSheet();
       if (!next && this.app.mobileMultiSelect) this.setMultiSelect(false);
       if (this.app.session) {
@@ -166,41 +180,6 @@ export class MobileShell {
     const multiBtn = mkTopBtn('multi', 'multiSelect', 'mMultiBtn', () => this.setMultiSelect(!this.app.mobileMultiSelect), 'm-top-toggle m-top-box');
     multiBtn.title = t('mMultiTip');
     const findBtn = mkTopBtn('find', 'search', 'findBtn', () => this.app.cmd('findText'), 'm-top-box');
-
-    // Before/After Compare button (replaces redundant Browse/Edit pill now that Tap-to-Select-First is active)
-    const compareBtn = h('button', {
-      type: 'button',
-      class: 'm-top-btn m-top-toggle m-top-box m-top-compare',
-      'data-testid': 'm-top-compare',
-      'aria-label': t('mCompareBtn'),
-      title: t('mCompareTip'),
-      html: icon('beforeAfter', 'icon icon-sm') + `<span>${t('mCompareBtn')}</span>`,
-    });
-    {
-      let downAt = 0;
-      compareBtn.addEventListener('pointerdown', (e) => {
-        e.preventDefault(); e.stopPropagation();
-        downAt = Date.now();
-        if (!this._beforeAfterToggled) this.app.setBeforeAfter(true);
-      });
-      const release = (e) => {
-        if (!downAt) return;
-        if (e) e.stopPropagation();
-        const elapsed = Date.now() - downAt;
-        downAt = 0;
-        if (elapsed < 240) {
-          this._beforeAfterToggled = !this._beforeAfterToggled;
-          this.app.setBeforeAfter(this._beforeAfterToggled);
-        } else {
-          this._beforeAfterToggled = false;
-          this.app.setBeforeAfter(false);
-        }
-        compareBtn.classList.toggle('active', !!this._beforeAfterToggled);
-      };
-      compareBtn.addEventListener('pointerup', release);
-      compareBtn.addEventListener('pointercancel', release);
-    }
-    this.topBtns.set('compare', compareBtn);
     this.modePill = null;
     this.titleBtn = null;
 
@@ -209,7 +188,7 @@ export class MobileShell {
     const openBtn = mkTopBtn('open', 'open', 'open', () => this.app.cmd('open'), 'm-top-box');
     const saveBtn = mkTopBtn('save', 'save', 'mSaveBtn', () => openSaveSheet(this.app), 'm-top-save');
 
-    this.topEl.append(undoBtn, redoBtn, multiBtn, textBtn, findBtn, compareBtn, openBtn, saveBtn);
+    this.topEl.append(undoBtn, redoBtn, multiBtn, textBtn, findBtn, openBtn, saveBtn);
 
     // Fixed left-edge vertical Depo tab (right below collapsed Pages '>' strip)
     this.depotBadgeEl = null;
@@ -242,6 +221,7 @@ export class MobileShell {
   }
 
   onTabClick(tab) {
+    this._resetBeforeAfter();
     if (tab.action === 'toggleDepot') {
       this.depotOpen = !this.depotOpen;
       if (!this.depotOpen) this.depotTray.closePreview();
@@ -287,24 +267,64 @@ export class MobileShell {
 
     if (it.hold) {
       let downAt = 0;
-      b.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        downAt = Date.now();
-        if (!this._beforeAfterToggled) this.app.setBeforeAfter(true);
-      });
-      const release = () => {
+      let activePid = null;
+      const detachWin = () => {
+        if (typeof window === 'undefined') return;
+        window.removeEventListener('pointerup', release, true);
+        window.removeEventListener('pointercancel', release, true);
+        window.removeEventListener('blur', onBlur);
+      };
+      const onBlur = () => release({ type: 'blur' });
+      const release = (ev) => {
         if (!downAt) return;
+        if (ev && ev.pointerId !== undefined && activePid !== null && ev.pointerId !== activePid) return;
+        detachWin();
+        if (activePid !== null) {
+          try { b.releasePointerCapture(activePid); } catch { /* ignore */ }
+        }
         const elapsed = Date.now() - downAt;
         downAt = 0;
-        if (elapsed < 240) {
-          this._beforeAfterToggled = !this._beforeAfterToggled;
-          this.app.setBeforeAfter(this._beforeAfterToggled);
-        } else {
-          this._beforeAfterToggled = false;
-          this.app.setBeforeAfter(false);
+        activePid = null;
+        if (ev && (ev.type === 'pointercancel' || ev.type === 'blur')) {
+          this._resetBeforeAfter();
+          return;
         }
-        b.classList.toggle('active', this._beforeAfterToggled);
+        if (elapsed < 260) {
+          const next = !this._beforeAfterToggled;
+          if (next) {
+            this._beforeAfterToggled = true;
+            this.app.setBeforeAfter(true);
+            b.classList.add('active');
+            if (typeof window !== 'undefined') {
+              if (this._baOutsideOff) window.removeEventListener('pointerdown', this._baOutsideOff, true);
+              this._baOutsideOff = (pe) => {
+                if (b.contains(pe.target)) return;
+                this._resetBeforeAfter();
+              };
+              window.addEventListener('pointerdown', this._baOutsideOff, true);
+            }
+          } else {
+            this._resetBeforeAfter();
+          }
+        } else {
+          this._resetBeforeAfter();
+        }
       };
+      b.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        downAt = Date.now();
+        activePid = e.pointerId !== undefined ? e.pointerId : null;
+        if (activePid !== null) {
+          try { b.setPointerCapture(activePid); } catch { /* ignore */ }
+        }
+        if (typeof window !== 'undefined') {
+          window.addEventListener('pointerup', release, true);
+          window.addEventListener('pointercancel', release, true);
+          window.addEventListener('blur', onBlur);
+        }
+        if (!this._beforeAfterToggled) this.app.setBeforeAfter(true);
+      });
       b.addEventListener('pointerup', release);
       b.addEventListener('pointercancel', release);
       this.toolBtns.set(it.cmd, b);
@@ -500,8 +520,6 @@ export class MobileShell {
     if (redoBtn) redoBtn.disabled = !this.app.cmdState('redo').enabled;
     const multiBtn = this.topBtns.get('multi');
     if (multiBtn) multiBtn.classList.toggle('active', !!this.app.mobileMultiSelect);
-    const compareBtn = this.topBtns.get('compare');
-    if (compareBtn) compareBtn.classList.toggle('active', !!this._beforeAfterToggled);
     const textBtn = this.topBtns.get('textOnly');
     if (textBtn) textBtn.classList.toggle('active', !!this.app.textOnlyMode);
 

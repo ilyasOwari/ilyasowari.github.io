@@ -58,14 +58,14 @@ test('fix163.1: rescalePageVisuals synchronously rescales block + child SVG/canv
     'Workspace provides 60fps GPU zoomPreview and synchronous rescaleVisuals');
 });
 
-test('fix163.2: Mobile top bar has Find + Compare (Karşılaştır, replaced Browse/Edit pill in fix175) + green Save, card bottom dock, and Tap-to-Select-First', () => {
+test('fix163.2: Mobile top bar has Find + Text-Only + green Save (beforeAfter moved back to Görünüm in fix179), card bottom dock, and Tap-to-Select-First', () => {
   const shellSrc = fs.readFileSync(path.join(repoRoot, 'src/ui/mobile/mobileShell.js'), 'utf8');
-  assert.ok(shellSrc.includes("mkTopBtn('find'") && shellSrc.includes('m-top-compare') && shellSrc.includes('m-top-save'),
-    'mobile top bar includes Ara, Karşılaştır button, and green Save button');
+  assert.ok(shellSrc.includes("mkTopBtn('find'") && shellSrc.includes("mkTopBtn('textOnly'") && shellSrc.includes('m-top-save') && !shellSrc.includes('m-top-compare'),
+    'mobile top bar includes Ara, Metin, and green Save button without Karşılaştır');
 
   const cssSrc = fs.readFileSync(path.join(repoRoot, 'src/styles/mobile.css'), 'utf8');
-  assert.ok(cssSrc.includes('.m-top-btn.m-top-save') && cssSrc.includes('#16a34a') && cssSrc.includes('.m-top-btn.m-top-compare'),
-    'mobile.css styles green Save button, Compare button, and card dock');
+  assert.ok(cssSrc.includes('.m-top-btn.m-top-save') && cssSrc.includes('#16a34a') && !cssSrc.includes('.m-top-btn.m-top-compare'),
+    'mobile.css styles green Save button and removes m-top-compare');
 
   // Verify interceptMobileTouchSelect prevents immediate drag on unselected block in touch Edit Mode
   const origWin = globalThis.window;
