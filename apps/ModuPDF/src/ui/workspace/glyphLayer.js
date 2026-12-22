@@ -56,6 +56,12 @@ export function makeWmRecTest(an, scale) {
   return makeIdxOriginTest(gl, M, wm, scale);
 }
 
+export function makeSafeWmRecTest(an, scale, safeSet) {
+  const gl = an && an.interp && an.interp.glyphs, M = an && an.M;
+  if (!safeSet || !safeSet.size || !gl || !M) return null;
+  return makeIdxOriginTest(gl, M, safeSet, scale);
+}
+
 // Captured glyph records painted strictly under a later opaque full/large cover
 // (marked `g._occluded` in atoms.js) must never float onto the SVG glyph layer.
 export function makeOccludedRecTest(an, scale) {

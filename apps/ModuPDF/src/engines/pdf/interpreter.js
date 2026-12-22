@@ -321,7 +321,7 @@ export class Interpreter {
             const bb0 = transformBox(gs.ctm, { x0: 0, y0: 0, x1: 1, y1: 1 });
             const bb = gs.clip ? intersectBox(bb0, gs.clip) : bb0;
             const isMask = !!dget(ctx, xobj.dict, 'ImageMask');
-            const item = { kind: 'image', sid: rec.id, opIndex: i, paintSeq: ++this._seq, name: nm, bbox: bb, rawBox: bb0, mask: isMask, soft: !!(dget(ctx, xobj.dict, 'SMask') || dget(ctx, xobj.dict, 'Mask')), hasSmask: !!gs.hasSmask, nonNormalBm: !!gs.nonNormalBm, ref: xo instanceof PDFRef ? xo : null, depth, fillRgb: gs.fillRgb, ca: gs.ca * (gs.ga ?? 1), CA: gs.CA * (gs.ga ?? 1) };
+            const item = { kind: 'image', sid: rec.id, opIndex: i, paintSeq: ++this._seq, name: nm, bbox: bb, rawBox: bb0, mask: isMask, soft: !!(dget(ctx, xobj.dict, 'SMask') || dget(ctx, xobj.dict, 'Mask')), hasSmask: !!(gs.hasSmask || gs.outerSmask), nonNormalBm: !!(gs.nonNormalBm || gs.outerNonNormalBm), ref: xo instanceof PDFRef ? xo : null, depth, fillRgb: gs.fillRgb, ca: gs.ca * (gs.ga ?? 1), CA: gs.CA * (gs.ga ?? 1) };
             rec.info[i] = item;
             if (bb) this.items.push(item);
           } else if (st === 'Form' && depth < this.maxDepth) {
@@ -340,7 +340,17 @@ export class Interpreter {
             // current at Do: keep that outer alpha as a factor (gs.ga) so what is drawn inside still
             // reports its real opacity (a pale watermark form whose own `gs` resets ca to 1)
             const isTg = !!dget(ctx, xobj.dict, 'Group');
-            const inh = isTg && (gs.ca < 1 || (gs.ga ?? 1) < 1) ? { ...gs, ga: (gs.ga ?? 1) * gs.ca, ca: 1, CA: 1 } : gs;
+            const nextOuterSmask = !!(gs.outerSmask || gs.hasSmask);
+            const nextOuterBm = !!(gs.outerNonNormalBm || gs.nonNormalBm);
+            const needClone = (isTg && (gs.ca < 1 || (gs.ga ?? 1) < 1)) || (nextOuterSmask && !gs.outerSmask) || (nextOuterBm && !gs.outerNonNormalBm);
+            const inh = needClone
+              ? {
+                ...gs,
+                ...(isTg && (gs.ca < 1 || (gs.ga ?? 1) < 1) ? { ga: (gs.ga ?? 1) * gs.ca, ca: 1, CA: 1 } : {}),
+                outerSmask: nextOuterSmask,
+                outerNonNormalBm: nextOuterBm,
+              }
+              : gs;
             const child = this.run(streamBytes(xobj), res2, ctm2, clip2, depth + 1, [...path, i], inh);
             gs = savedGs;
             child.xobjRef = xo instanceof PDFRef ? xo : null;
@@ -354,7 +364,7 @@ export class Interpreter {
         case 'BI': {
           const bb0 = transformBox(gs.ctm, { x0: 0, y0: 0, x1: 1, y1: 1 });
           const bb = gs.clip ? intersectBox(bb0, gs.clip) : bb0;
-          const item = { kind: 'image', inline: true, sid: rec.id, opIndex: i, paintSeq: ++this._seq, bbox: bb, rawBox: bb0, depth, hasSmask: !!gs.hasSmask, nonNormalBm: !!gs.nonNormalBm, ca: gs.ca * (gs.ga ?? 1) };
+          const item = { kind: 'image', inline: true, sid: rec.id, opIndex: i, paintSeq: ++this._seq, bbox: bb, rawBox: bb0, depth, hasSmask: !!(gs.hasSmask || gs.outerSmask), nonNormalBm: !!(gs.nonNormalBm || gs.outerNonNormalBm), ca: gs.ca * (gs.ga ?? 1) };
           rec.info[i] = item; if (bb) this.items.push(item);
           break;
         }
@@ -362,7 +372,7 @@ export class Interpreter {
           const shName = a[0] instanceof PdfName ? a[0].n : null;
           const rawBox = resolveShadingBox(ctx, shDict, shName, gs.ctm);
           const bb = rawBox && gs.clip ? intersectBox(rawBox, gs.clip) : (rawBox || gs.clip);
-          const item = { kind: 'shading', sid: rec.id, opIndex: i, paintSeq: ++this._seq, bbox: bb, fill: true, ca: gs.ca * (gs.ga ?? 1), hasSmask: !!gs.hasSmask, nonNormalBm: !!gs.nonNormalBm, depth };
+          const item = { kind: 'shading', sid: rec.id, opIndex: i, paintSeq: ++this._seq, bbox: bb, fill: true, ca: gs.ca * (gs.ga ?? 1), hasSmask: !!(gs.hasSmask || gs.outerSmask), nonNormalBm: !!(gs.nonNormalBm || gs.outerNonNormalBm), depth };
           rec.info[i] = item; if (bb && bb.x1 > bb.x0 && bb.y1 > bb.y0) this.items.push(item);
           break;
         }
@@ -414,7 +424,7 @@ export class Interpreter {
               const clipped = gs.clip ? intersectBox(bb, gs.clip) : bb;
               const item = {
                 kind: 'path', sid: rec.id, opStart: pathStart, opIndex: i, paintSeq: ++this._seq, op, bbox: clipped, rawBox: bb, fill: doFill, stroke: doStroke,
-                isClip: pendingClip, isRect: isRectOnly && nSub === 1, nSub, nCurves, roundR, cmds: pathCmds && pathCmds.length ? pathCmds : null, fillRgb: gs.fillRgb, strokeRgb: gs.strokeRgb, ca: gs.ca * (gs.ga ?? 1), CA: gs.CA * (gs.ga ?? 1), hasSmask: !!gs.hasSmask, nonNormalBm: !!gs.nonNormalBm, depth,
+                isClip: pendingClip, isRect: isRectOnly && nSub === 1, nSub, nCurves, roundR, cmds: pathCmds && pathCmds.length ? pathCmds : null, fillRgb: gs.fillRgb, strokeRgb: gs.strokeRgb, ca: gs.ca * (gs.ga ?? 1), CA: gs.CA * (gs.ga ?? 1), hasSmask: !!(gs.hasSmask || gs.outerSmask), nonNormalBm: !!(gs.nonNormalBm || gs.outerNonNormalBm), depth,
                 gsName: gs.gsName, fillOp: gs.fill, strokeOp: gs.stroke, lw: Math.max(gs.lw, 0.1) * Math.sqrt(Math.abs(gs.ctm[0] * gs.ctm[3] - gs.ctm[1] * gs.ctm[2])),
                 axisBox: !hasCurve && nSub === 1 && (doFill || closed || (Math.abs(pathPts[0] - pathPts[pathPts.length - 2]) < 0.05 && Math.abs(pathPts[1] - pathPts[pathPts.length - 1]) < 0.05)) && axisBoxPts(pathPts),
                 cap: gs.cap, dash: gs.dash && { arr: gs.dash.arr.map((v) => v * Math.sqrt(Math.abs(gs.ctm[0] * gs.ctm[3] - gs.ctm[1] * gs.ctm[2]))), ph: gs.dash.ph * Math.sqrt(Math.abs(gs.ctm[0] * gs.ctm[3] - gs.ctm[1] * gs.ctm[2])) },

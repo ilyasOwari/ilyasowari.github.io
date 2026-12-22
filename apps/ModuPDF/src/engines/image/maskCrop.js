@@ -9,6 +9,9 @@ import { clearStoryFootprints } from '../../model/deletedFootprints.js';
 import { paintInsertedText } from '../../ui/workspace/insertedPaint.js';
 import { drawSvgTextLayers } from '../../ui/workspace/insertedSvg.js';
 import { extractScanRegion, isFlatScanPage } from './scanRegionOps.js';
+import { splitInsertedTextBlock } from '../../core/splitInsertedText.js';
+import { toast } from '../../ui/common/toast.js';
+import { t } from '../../i18n/i18n.js';
 
 export const CROP_SHAPES = [
   'circle', 'roundRect', 'hexagon', 'star', 'cloud', 'heart', 'badge', 'speech',
@@ -481,6 +484,23 @@ export async function applyMaskCropToBlock(app, view, page, blockId, maskSpec, s
     if (res && res !== 'deleted') app.select(page, [blockId]);
     return blockId;
   }
+  if (actionMode === 'split' && b.inserted && b.inserted.type === 'text') {
+    const res = await splitInsertedTextBlock(b, maskSpec, { w: page.w || 595, h: page.h || 842 });
+    if (!res.ok) {
+      try { toast(t(res.reason || 'nothingHere')); } catch { /* tests */ }
+      return null;
+    }
+    app.controller.commit(page, 'split', (p) => {
+      const idx = p.blocks.findIndex((x) => x.id === blockId);
+      if (idx < 0) return false;
+      p.blocks.splice(idx, 1, ...res.remainingBlocks);
+      p.blocks.push(res.extractedBlock);
+      return true;
+    });
+    if (app.finishToolAction) app.finishToolAction(); else app.setTool('select');
+    app.select(page, [res.extractedBlock.id]);
+    return res.extractedBlock.id;
+  }
   const { canvas: srcCanvas, rect: srcRect, px } = await captureBlockCanvas(app, view, page, b);
   const cut = renderMaskedCutout(srcCanvas, srcRect, maskSpec, style, px);
   const rem = actionMode === 'split' ? punchOutSourceCanvas(srcCanvas, srcRect, maskSpec, px) : null;
@@ -542,21 +562,32 @@ export async function applyMaskCropToBlock(app, view, page, blockId, maskSpec, s
 export async function splitNonNativeArea(app, page, rect) {
   if (!page || !Array.isArray(page.blocks) || !rect) return null;
   let hit = null, inter = null;
-  for (let i = page.blocks.length - 1; i >= 0; i--) {
+  if (rect.blockId) {
+    const fb = page.blocks.find((x) => x && x.id === rect.blockId && !x._cleanBg && !x._ghostBg);
+    if (fb && !(!fb.inserted && Array.isArray(fb.parts) && fb.parts.some((p) => p.src))) {
+      hit = fb;
+      inter = rect.mode === 'cross' ? blockRect(fb) : rect;
+    }
+  }
+  const probe = rect.mode === 'cross'
+    ? (rect.bounds || { x: rect.cutX - 1, y: rect.cutY - 1, w: 2, h: 2 })
+    : rect;
+  if (!hit) for (let i = page.blocks.length - 1; i >= 0; i--) {
     const b = page.blocks[i];
     if (!b || b._cleanBg || b._ghostBg) continue;
     const hasNativeSrc = !b.inserted && Array.isArray(b.parts) && b.parts.some((p) => p.src);
     if (hasNativeSrc) continue;
     const br = blockRect(b);
-    const x0 = Math.max(br.x, rect.x), y0 = Math.max(br.y, rect.y);
-    const x1 = Math.min(br.x + br.w, rect.x + rect.w), y1 = Math.min(br.y + br.h, rect.y + rect.h);
-    if (x1 - x0 >= 3 && y1 - y0 >= 3) {
+    const x0 = Math.max(br.x, probe.x), y0 = Math.max(br.y, probe.y);
+    const x1 = Math.min(br.x + br.w, probe.x + probe.w), y1 = Math.min(br.y + br.h, probe.y + probe.h);
+    if (x1 - x0 >= 2 && y1 - y0 >= 2) {
       hit = b;
       inter = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
       break;
     }
   }
   if (!hit || !inter) {
+    if (rect.mode === 'cross') return null;
     const hasGhost = page.blocks.some((b) => b && (b._cleanBg || b._ghostBg));
     if (isFlatScanPage(app && app.session, page) || hasGhost) {
       const pw = page.w || 595, ph = page.h || 842;
@@ -574,6 +605,22 @@ export async function splitNonNativeArea(app, page, rect) {
     }
     return null;
   }
+  if (hit.inserted && hit.inserted.type === 'text') {
+    const spec = rect.mode === 'cross' ? rect : inter;
+    const res = await splitInsertedTextBlock(hit, spec, { w: page.w || 595, h: page.h || 842 });
+    if (!res.ok) return null;
+    app.controller.commit(page, 'split', (p) => {
+      const idx = p.blocks.findIndex((x) => x.id === hit.id);
+      if (idx < 0) return false;
+      p.blocks.splice(idx, 1, ...res.remainingBlocks);
+      p.blocks.push(res.extractedBlock);
+      return true;
+    });
+    if (app.finishToolAction) app.finishToolAction(); else app.setTool('select');
+    app.select(page, [res.extractedBlock.id]);
+    return res.extractedBlock.id;
+  }
+  if (rect.mode === 'cross') return null;
   const view = app.workspace && app.workspace.view ? app.workspace.view(page.id) : null;
   return applyMaskCropToBlock(app, view, page, hit.id, { kind: 'rect', r: inter }, {}, 'split');
 }

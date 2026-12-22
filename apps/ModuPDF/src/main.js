@@ -34,6 +34,7 @@ import { askPassword, openSettings, askConfirmReplaceDoc } from './ui/modals/sim
 import { openHugePdfModal } from './ui/modals/hugePdfModal.js';
 import { findBlock } from './model/blockOps.js';
 import { bgLockState, toggleDocumentBgLock, toggleBlocksBgLock } from './app/bgLockCommands.js';
+import { watermarkCmdState, handleWatermarkCmd } from './app/watermarkCommands.js';
 import { withoutLocked } from './model/bgLock.js';
 import { isFreeFlowOn, isBlockFree, setFreeFlow, setMagnet } from './core/freeFlow.js';
 import { canAlignBlocksOnPage } from './model/alignOps.js';
@@ -411,7 +412,7 @@ class App {
       }
       case 'freeFlow': return { enabled: true, active: isFreeFlowOn(s) };
       case 'magnet': return { enabled: true, active: s.magnet === true };
-      case 'bgLock': return bgLockState(this);
+      case 'bgLock': return bgLockState(this); case 'textOnly': return { enabled: true, active: !!this.textOnlyMode };
       case 'insertFlow': return { enabled: true, active: !!s.insertFlow };
       case 'pageNums': return { enabled: true, active: !!(s.pageNums && s.pageNums.on) };
       case 'toPrevPage': case 'toNextPageAdj': return { enabled: sel.length > 0 };
@@ -440,7 +441,7 @@ class App {
       case 'scanMenu': { if (!this.experimentalOcrEnabled()) return { enabled: false, active: false, tip: t('ocrExperimentalHint') }; const p = this.currentPage(); return { enabled: !!p && !!(this.workspace && this.workspace.view(p.id)), active: s.tool === 'scanArea' || s.tool === 'restoreArea' }; }
       case 'pageSetup': return { enabled: !!(s.pages && s.pages.length) };
       case 'findText': return { enabled: !!(s.pages && s.pages.length), active: !!this.findBarOpen };
-      case 'whiteAll': { const p = this.currentPage(); return { enabled: !!p && p.srcIndex !== null, active: !!(p && p.whiteBg) }; }
+      case 'whiteAll': { const p = this.currentPage(); return { enabled: !!p && p.srcIndex !== null, active: !!(p && p.whiteBg) }; } case 'watermarkMenu': return watermarkCmdState(this);
       case 'toggleImageMode': case 'pageModeMenu': return this.pageModeState();
       case 'resetPage': { const p = this.currentPage(); return { enabled: !!p && !!p.blocks }; }
       case 'save': case 'saveAs': return { enabled: true };
@@ -454,8 +455,7 @@ class App {
     const ids = [...this.session.selection.ids];
     try {
       switch (cmd) {
-        case 'undo': C.undo(this.currentPage()); break;
-        case 'redo': C.redo(this.currentPage()); break;
+        case 'undo': C.undo(this.currentPage()); break; case 'redo': C.redo(this.currentPage()); break;
         case 'coverMenu': case 'tool:cover': this.coverMode = 'natural'; this.setTool(this.session.tool === 'cover' ? 'select' : 'cover'); break;
         case 'freeFlow': {
           const on = setFreeFlow(this.session, !this.session.freeFlow);
@@ -471,7 +471,7 @@ class App {
           this.scheduleSave();
           break;
         }
-        case 'bgLock': toggleDocumentBgLock(this); break;
+        case 'bgLock': toggleDocumentBgLock(this); break; case 'textOnly': this.setTextOnlyMode(!this.textOnlyMode); break;
         case 'mergeTextCell': { const pg = (args.pageId && this.session.pageById(args.pageId)) || page; await mergeTextCellsOnMainPage(this, pg, args.ids || ids); break; }
       case 'bgPin': case 'bgUnpin': { const pg = (args.pageId && this.session.pageById(args.pageId)) || page; toggleBlocksBgLock(this, pg, args.ids || ids, cmd === 'bgPin'); break; }
         case 'insertFlow': this.session.insertFlow = !this.session.insertFlow; toast(t(this.session.insertFlow ? 'insertFlowOn' : 'insertFlowOff')); this.scheduleSave(); break;
@@ -602,7 +602,7 @@ class App {
         case 'pageSetup': this.openPageSetup(); break;
         case 'findText': this.openFindBar(); break;
         case 'bg': if (page && ids.length) { C.setBg(page, ids, args.mode); toast(t('bgDone')); } break;
-        case 'whiteAll': toggleWhiteAll(this, C); break;
+        case 'whiteAll': toggleWhiteAll(this, C); break; case 'watermarkMenu': case 'wmRemovePage': case 'wmRemoveAll': case 'wmRestorePage': case 'wmRestoreAll': handleWatermarkCmd(this, C, cmd, args); break;
         case 'removePageAutoPads': removePageAutoPads(this, C, args, page); break;
         case 'removeBatchAutoPads': removeBatchAutoPads(this, C, args); break;
         case 'resetPage': { const p = args.pageId ? this.session.pageById(args.pageId) : this.currentPage(); if (p && C.resetPage(p)) { if (this.session.selection.pageId === p.id) this.select(p, []); this.purgePage(p); toast(t('pageReset')); } break; }

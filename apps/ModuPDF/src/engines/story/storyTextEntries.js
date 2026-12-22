@@ -3,7 +3,42 @@ import { layoutInserted, insFrame } from '../text/insertedLayout.js';
 import { newId } from '../../model/blockOps.js';
 import { cxOf, cyOf } from './storyHelpers.js';
 import { groupOrig, fitBlockToOrig } from './storyGlyphs.js';
-import { closestFontFile } from '../text/fontMatch.js';
+import { closestFontFile, loadFallbackFont, fallbackAdvance } from '../text/fontMatch.js';
+
+export function applyLeftIndentSpaces(paras, rawLines, align, rot, size, origW, spaceW) {
+  if (align !== 'left' || Math.abs(rot || 0) >= 1) return { paras, extraIndentW: 0 };
+  if (!Array.isArray(paras) || !Array.isArray(rawLines) || paras.length < 2 || paras.length !== rawLines.length) {
+    return { paras, extraIndentW: 0 };
+  }
+  const boxes = rawLines.map((l) => (l && l.b ? l.b : null));
+  if (boxes.some((b) => !b)) return { paras, extraIndentW: 0 };
+  const minLeft = Math.min(...boxes.map((b) => b.x0));
+  if (!boxes.some((b) => b.x0 <= minLeft + 2)) return { paras, extraIndentW: 0 };
+  const sz = Math.max(4, size || 12);
+  const spW = Math.max(1.5, spaceW || sz * 0.27);
+  const minDx = 0.55 * sz;
+  const maxDx = Math.max(sz * 6, (origW || 0) * 0.45);
+  let extraIndentW = 0;
+  let changed = false;
+  const out = paras.map((p, i) => {
+    const dx = boxes[i].x0 - minLeft;
+    const t = p && typeof p.text === 'string' ? p.text : '';
+    if (!t || /^\s/.test(t) || dx < minDx || dx > maxDx) return p;
+    const n = Math.max(1, Math.min(24, Math.round(dx / spW)));
+    const padStr = ' '.repeat(n);
+    changed = true;
+    extraIndentW += dx;
+    if (Array.isArray(p.st) && p.st.length) {
+      return {
+        ...p,
+        text: padStr + t,
+        st: p.st.map((r) => ({ ...r, a: r.a + n, b: r.b + n, s: r.s ? { ...r.s } : r.s })),
+      };
+    }
+    return { ...p, text: padStr + t };
+  });
+  return { paras: changed ? out : paras, extraIndentW };
+}
 
 function joinStyledLines(ls) {
   let out = '', off = 0;
@@ -36,7 +71,7 @@ export async function buildTextEntry(group, enc, page, hasVisuals) {
     const med = sorted[Math.floor(sorted.length / 2)];
     return med > 0 && ys.some((dy) => dy > med * 1.35);
   })();
-  const paras = (enc && Array.isArray(group.rawLines) && group.rawLines.length >= 2 && !hasSubList && !hasBigGap)
+  let paras = (enc && Array.isArray(group.rawLines) && group.rawLines.length >= 2 && !hasSubList && !hasBigGap)
     ? [joinStyledLines(group.rawLines)]
     : group.paras;
   const origW = Math.max(
@@ -74,17 +109,35 @@ export async function buildTextEntry(group, enc, page, hasVisuals) {
     }
     encAlign = clearlyLeft ? 'left' : (group.align === 'right' ? 'right' : 'center');
   }
+  // the closest bundled font to the original one; the text keeps Carlito for its
+  // first layout (unchanged look) and switches to this one only once edited
+  const editFont = await closestFontFile(group.glyphs, !!group.bold, !!group.italic).catch(() => null);
+  let extraIndentW = 0;
+  if (paras === group.paras && encAlign === 'left' && Array.isArray(group.rawLines) && group.rawLines.length >= 2) {
+    let spaceW = (group.size || 12) * 0.27;
+    try {
+      const fb = await loadFallbackFont(editFont || font);
+      const adv = fallbackAdvance(fb, ' ');
+      if (adv > 0.05) spaceW = adv * (group.size || 12);
+    } catch { /* fallback ratio */ }
+    const ind = applyLeftIndentSpaces(paras, group.rawLines, encAlign, group.rot, group.size, origW, spaceW);
+    paras = ind.paras;
+    extraIndentW = ind.extraIndentW;
+  }
+  const origTotalW = (Array.isArray(group.rawLines) && group.rawLines.length
+    ? group.rawLines.filter((l) => l && l.b).reduce((s, l) => s + Math.max(0, l.b.x1 - l.b.x0), 0)
+    : origW) + extraIndentW;
   const ins = {
     type: 'text', paras, size: group.size, font, color: group.color,
     align: encAlign, lineStep: group.lineStep, maxW,
+    origW: Math.round(origW * 100) / 100,
+    origTotalW: Math.round((origTotalW || origW) * 100) / 100,
+    origLineCount: Array.isArray(group.rawLines) && group.rawLines.length ? group.rawLines.length : 1,
     box: enc ? enc.box : null,
     ...(group.textStroke ? { textStroke: group.textStroke } : {}),
     ...(enc && group.rot ? { textRot: group.rot } : {}),
     ...(fixedBox ? { fixedBox } : {}),
   };
-  // the closest bundled font to the original one; the text keeps Carlito for its
-  // first layout (unchanged look) and switches to this one only once edited
-  const editFont = await closestFontFile(group.glyphs, !!group.bold, !!group.italic).catch(() => null);
   if (editFont && editFont !== font) ins.editFont = editFont;
 
   let L = await layoutInserted(ins);

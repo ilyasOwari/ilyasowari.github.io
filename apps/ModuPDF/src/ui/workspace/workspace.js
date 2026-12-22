@@ -55,7 +55,7 @@ export class Workspace {
     el.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 || this.app.busy || !this.app.session) return;
       if (this.app.isMobileUi && this.app.isMobileUi() && this.app.sidebar && !this.app.sidebar.collapsed) this.app.sidebar.setCollapsed(true);
-      if (e.target.closest('.page, .ftb, .ctx, .it-pop, .modal-back, .m-topbar, .m-dock, .m-pills, .m-sheet-backdrop, button, input, select, textarea, a, label')) return;
+      if (e.target.closest('.page, .ftb, .ctx, .it-pop, .modal-back, .m-topbar, .m-dock, .m-pills, .m-sheet-backdrop, .text-only-banner, button, input, select, textarea, a, label')) return;
       this.app.hideContextMenu();
       const tool = this.app.session.tool;
       if (e.pointerType === 'touch') {
@@ -185,8 +185,10 @@ export class Workspace {
     const ay = anchor ? anchor.y : el.clientHeight / 2;
     if (!this._gpuZoom) {
       const startZ = this.app.zoom || 1;
-      const ox = el.scrollLeft + ax;
-      const oy = el.scrollTop + ay;
+      const wr = el.getBoundingClientRect();
+      const pr = this.pagesEl ? this.pagesEl.getBoundingClientRect() : wr;
+      const ox = (wr.left + ax) - pr.left;
+      const oy = (wr.top + ay) - pr.top;
       if (this.pagesEl) {
         this.pagesEl.style.transformOrigin = `${ox}px ${oy}px`;
         this.pagesEl.style.willChange = 'transform';
@@ -229,6 +231,26 @@ export class Workspace {
     const el = this.el;
     const oldZ = this.app.zoom || 1;
     const ax = anchor ? anchor.x : el.clientWidth / 2, ay = anchor ? anchor.y : el.clientHeight / 2;
+    const toX = anchor && Number.isFinite(anchor.toX) ? anchor.toX : ax;
+    const toY = anchor && Number.isFinite(anchor.toY) ? anchor.toY : ay;
+    const wr0 = el.clientWidth > 0 && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+    let anchorView = null, ptX = 0, ptY = 0;
+    if (wr0 && this.views.size) {
+      const qx = wr0.left + ax, qy = wr0.top + ay;
+      let bestDist = Infinity;
+      for (const v of this.views.values()) {
+        const pr = v.el.getBoundingClientRect();
+        if (!(pr.width > 0 && pr.height > 0)) continue;
+        if (qy >= pr.top && qy <= pr.bottom) { anchorView = v; bestDist = 0; break; }
+        const d = qy < pr.top ? pr.top - qy : qy - pr.bottom;
+        if (d < bestDist) { bestDist = d; anchorView = v; }
+      }
+      if (anchorView) {
+        const pr0 = anchorView.el.getBoundingClientRect();
+        ptX = (qx - pr0.left) / Math.max(0.05, oldZ);
+        ptY = (qy - pr0.top) / Math.max(0.05, oldZ);
+      }
+    }
     const fx = (el.scrollLeft + ax) / Math.max(1, el.scrollWidth), fy = (el.scrollTop + ay) / Math.max(1, el.scrollHeight);
     this.app.zoom = z;
     let i = 0;
@@ -249,8 +271,14 @@ export class Workspace {
         }
       }
     }
-    el.scrollLeft = fx * el.scrollWidth - ax;
-    el.scrollTop = fy * el.scrollHeight - ay;
+    if (anchorView && wr0) {
+      const pr1 = anchorView.el.getBoundingClientRect();
+      el.scrollLeft += (pr1.left + ptX * z) - (wr0.left + toX);
+      el.scrollTop += (pr1.top + ptY * z) - (wr0.top + toY);
+    } else {
+      el.scrollLeft = fx * el.scrollWidth - toX;
+      el.scrollTop = fy * el.scrollHeight - toY;
+    }
     const wr = el.clientHeight > 0 ? el.getBoundingClientRect() : null;
     for (const v of this.views.values()) {
       if (!v.visible && wr) {

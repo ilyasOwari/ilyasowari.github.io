@@ -51,11 +51,12 @@ function mkApp(session) {
 }
 const byId = (p, id) => p.blocks.find((b) => b.id === id);
 
-test('fix130: ribbon Akış group has the Arka planı sabitle toggle; tr/en keys are 1:1', () => {
+test('fix130: ribbon Akış group has Sadece Metin (bgLock remains on right-click & mobile); tr/en keys are 1:1', () => {
   const g = RIBBON.find((x) => x.id === 'flow');
-  assert.ok(g.items.some((it) => it.cmd === 'bgLock'), 'bgLock button in Akış');
+  assert.ok(g.items.some((it) => it.cmd === 'textOnly'), 'textOnly button in Akış');
+  assert.equal(g.items.some((it) => it.cmd === 'bgLock'), false, 'bgLock moved off PC Ribbon to right-click/mobile');
   assert.deepEqual(Object.keys(tr).sort(), Object.keys(en).sort());
-  for (const k of ['bgLock', 'tipBgLock', 'bgLockOn', 'bgLockOff', 'ctxBgPin', 'ctxBgUnpin']) {
+  for (const k of ['bgLock', 'tipBgLock', 'bgLockOn', 'bgLockOff', 'ctxBgPin', 'ctxBgUnpin', 'textOnlyBtn', 'tipTextOnly', 'textOnlyBanner', 'textOnlyClose']) {
     assert.equal(typeof tr[k], 'string'); assert.equal(typeof en[k], 'string');
   }
   assert.equal(tr.ctxBgPin, 'Arka plan olarak sabitle');
@@ -190,5 +191,5 @@ test('fix130: lock flag never changes rendering/export code paths (no UI artifac
   }
   const css = rd('src/styles/blocks.css');
   assert.match(css, /\.blocks \.block\.bg-locked \{ pointer-events: none !important; \}/);
-  assert.match(rd('src/ui/workspace/pageView.js'), /classList\.toggle\('bg-locked'/);
+  assert.match(rd('src/ui/workspace/pdfPageView.js'), /classList\.toggle\('bg-locked'/);
 });

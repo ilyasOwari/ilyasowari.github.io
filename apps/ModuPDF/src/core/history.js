@@ -32,7 +32,7 @@ export class History {
 
 export function snapshotPage(p) {
   return structuredClone({
-    blocks: p.blocks, deleted: p.deleted, erase: p.erase, whiteBg: p.whiteBg,
+    blocks: p.blocks, deleted: p.deleted, erase: p.erase, whiteBg: p.whiteBg, hideWatermark: !!p.hideWatermark,
     keepOriginal: p.keepOriginal || [], w: p.w, h: p.h, srcIndex: p.srcIndex,
     _storyConverted: !!p._storyConverted, _pageMode: p._pageMode || null,
     _spillPage: !!p._spillPage,
@@ -40,7 +40,7 @@ export function snapshotPage(p) {
 }
 export function restorePage(p, snap) {
   const s = structuredClone(snap);
-  p.blocks = s.blocks; p.deleted = s.deleted; p.erase = s.erase; p.whiteBg = s.whiteBg;
+  p.blocks = s.blocks; p.deleted = s.deleted; p.erase = s.erase; p.whiteBg = s.whiteBg; p.hideWatermark = !!s.hideWatermark;
   p.keepOriginal = s.keepOriginal || [];
   if (s.w != null) p.w = s.w;
   if (s.h != null) p.h = s.h;

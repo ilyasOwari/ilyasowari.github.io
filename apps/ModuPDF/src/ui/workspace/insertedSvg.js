@@ -8,6 +8,7 @@ import { origValid } from '../../engines/text/origText.js';
 import { EMOJI_FONT_STACK, fluentEmojiUrl, ensureFluentEmojiBitmapUrl, getCachedFluentEmojiBitmapUrl } from '../../engines/text/emojiGlyphs.js';
 
 const NS = 'http://www.w3.org/2000/svg';
+let clipSeq = 0;
 const isLightHex = (hx) => {
   if (typeof hx !== 'string' || !/^#[0-9a-f]{6}$/i.test(hx)) return false;
   const r = parseInt(hx.slice(1, 3), 16), g = parseInt(hx.slice(3, 5), 16), b = parseInt(hx.slice(5, 7), 16);
@@ -41,6 +42,19 @@ export async function paintInsertedSvg(app, ins, svg, wPt, hPt) {
     opacity: ins.box && ins.box.to !== undefined ? ins.box.to : undefined,
     transform: ins.textRot && !origValid(ins) ? `rotate(${ins.textRot} ${r3(F.ox + L.w * 0.5)} ${r3(F.oy + L.h * 0.5)})` : undefined,
   });
+  if (ins.pageClip && ins.pageClip.pw > 0 && ins.pageClip.ph > 0) {
+    const pc = ins.pageClip;
+    const clipId = `pf-pclip-${++clipSeq}`;
+    const defs = el('defs');
+    const cp = el('clipPath', { id: clipId });
+    cp.append(el('rect', {
+      x: r3(-pc.bx), y: r3(-pc.by), width: r3(pc.pw), height: r3(pc.ph),
+      transform: pc.rot ? `rotate(${r3(-pc.rot)} ${r3(wPt * 0.5)} ${r3(hPt * 0.5)})` : undefined,
+    }));
+    defs.append(cp);
+    svg.append(defs);
+    root.setAttribute('clip-path', `url(#${clipId})`);
+  }
   if (origValid(ins)) {
     // the original font's own outlines (kept while the text is unedited)
     for (const r of ins.orig.runs) root.append(el('path', { d: r.d, ...(r.stroke ? { fill: 'none', stroke: r.stroke, 'stroke-width': r.lw } : { fill: r.fill, 'fill-rule': r.rule === 'evenodd' ? 'evenodd' : undefined }), opacity: r.alpha < 1 ? r.alpha : undefined }));

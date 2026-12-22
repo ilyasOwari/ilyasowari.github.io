@@ -47,6 +47,7 @@ export function planPieces(an, atoms, { dropItemSet = new Set(), textGroups = []
   const objs = atoms.filter((a) => !dropItemSet.has(a.item));
   const n = objs.length;
   const byItem = new Map(objs.map((a, k) => [a.item, k]));
+  const isShadowLike = (a) => !!(a && a.item && (a.item.hasSmask || a.item.nonNormalBm));
   // frames: smallest closed shape around each live text
   const frameOf = new Int32Array(n).fill(-1);
   const frames = [];
@@ -56,7 +57,7 @@ export function planPieces(an, atoms, { dropItemSet = new Set(), textGroups = []
     let best = -1;
     for (let k = 0; k < n; k++) {
       const a = objs[k];
-      if (a.kind !== 'path' || !a.item.fill || a.area > pageArea * 0.25 || a.area < ta * 1.2 || !holds(a.b, g.b, tol)) continue;
+      if ((a.kind !== 'path' && a.kind !== 'shading') || !a.fill || isShadowLike(a) || a.area > pageArea * 0.25 || a.area < ta * 1.2 || !holds(a.b, g.b, tol)) continue;
       if (best < 0 || a.area < objs[best].area) best = k;
     }
     if (best < 0) continue;
@@ -175,17 +176,21 @@ export function planPieces(an, atoms, { dropItemSet = new Set(), textGroups = []
       if (frac >= bestFrac) { bestFrac = frac; bestF = fi; }
     });
     // the same shape drawn twice (the fill and its border, or an offset drop-shadow under it) is one frame
-    const isDropShadowOf = (fb, eb) => {
+    const isDropShadowOf = (fb, eb, wide = false) => {
       const fw = fb.x1 - fb.x0, fh = fb.y1 - fb.y0;
       const ew = eb.x1 - eb.x0, eh = eb.y1 - eb.y0;
-      if (Math.abs(ew - fw) > 8 || Math.abs(eh - fh) > 8) return false;
+      const sizeTol = wide ? 22 : 8, offTol = wide ? 16 : 7;
+      if (Math.abs(ew - fw) > sizeTol || Math.abs(eh - fh) > sizeTol) return false;
       const dx = eb.x0 - fb.x0, dy = eb.y0 - fb.y0;
-      return Math.abs(dx) <= 7 && Math.abs(dy) <= 7;
+      return Math.abs(dx) <= offTol && Math.abs(dy) <= offTol;
     };
     if (bestF < 0) frames.forEach((f, fi) => {
       if (bestF >= 0) return;
       if (sameBox(f.b, e.b, 4)) { bestF = fi; return; }
-      if (e.ks.every((k) => objs[k].kind === 'path' && objs[k].op < objs[f.k].op) && isDropShadowOf(f.b, e.b)) bestF = fi;
+      const underAll = e.ks.every((k) => objs[k].op < objs[f.k].op);
+      if (!underAll) return;
+      if (e.ks.every((k) => isShadowLike(objs[k])) && isDropShadowOf(f.b, e.b, true)) { bestF = fi; return; }
+      if (e.ks.every((k) => objs[k].kind === 'path') && isDropShadowOf(f.b, e.b, false)) bestF = fi;
     });
     // a tiny mark right next to a frame (a starburst spike) goes with it
     if (bestF < 0 && ea <= TINY_MARK) {

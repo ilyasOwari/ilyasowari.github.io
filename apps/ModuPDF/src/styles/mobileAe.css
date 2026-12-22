@@ -57,6 +57,11 @@ body.mobile-ui .modal.ae.ae-kb-open {
   right: 0;
   top: 0;
 }
+body.mobile-ui .modal.ae.ae-kb-open .modal-head { display: none !important; }
+body.mobile-ui .modal.ae.ae-kb-open .te-doc { margin: 0 !important; }
+body.mobile-ui .modal.ae.ae-kb-open .m-ae-slot,
+body.mobile-ui .modal.ae.ae-kb-open .m-ae-row1,
+body.mobile-ui .modal.ae.ae-kb-open .m-ae-drawer { min-height: 48px; height: 48px; }
 body.mobile-ui .modal.ae.ae-kb-open .m-ae-row2,
 body.mobile-ui .modal.ae.ae-kb-open .m-ae-kb-bar,
 body.mobile-ui .modal.ae.ae-kb-unlocked .m-ae-kb-bar { display: none !important; }
@@ -689,7 +694,7 @@ body.mobile-ui .modal.ae .ae-text-area {
   padding: 14px 12px 20px !important;
   overflow-y: auto;
   overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }
 body.mobile-ui .modal.ae .te-doc,
 body.mobile-ui .modal.ae.ae-wide .te-doc,

@@ -25,8 +25,40 @@ export const appMisc = {
   },
 
   isMobileUi() { return !!(this.mobileShell && this.mobileShell.active); },
-  isTextOnlyActive() { return !!(this.isMobileUi() && this.textOnlyMode); },
-  setTextOnlyMode(on, opts) { if (this.mobileShell) this.mobileShell.setTextOnly(on, opts); else this.textOnlyMode = false; },
+  isTextOnlyActive() { return !!this.textOnlyMode; },
+  setTextOnlyMode(on, opts) {
+    if (this.mobileShell) this.mobileShell.setTextOnly(on, opts);
+    else {
+      this.textOnlyMode = !!on;
+      if (typeof document !== 'undefined' && document.body) document.body.classList.toggle('text-only-mode', !!this.textOnlyMode);
+      if (this.textOnlyMode && this.session && this.session.selection.ids.size) this.filterSelectionForTextOnly();
+    }
+    if (this.ribbon) this.ribbon.update();
+    this.syncTextOnlyBanner();
+  },
+  syncTextOnlyBanner() {
+    if (typeof document === 'undefined') return;
+    const ws = $('workspace');
+    if (!ws) return;
+    let el = ws.querySelector(':scope > .text-only-banner');
+    const show = !!(this.session && this.textOnlyMode);
+    if (!show) { if (el) el.hidden = true; return; }
+    if (!el) {
+      el = h('div', { class: 'text-only-banner', 'data-testid': 'text-only-banner', role: 'status' },
+        h('div', { class: 'tob-pill' },
+          h('span', { class: 'tob-msg' }, t('textOnlyBanner')),
+          h('button', { type: 'button', class: 'tob-close', 'data-testid': 'text-only-close', onclick: () => this.setTextOnlyMode(false) }, t('textOnlyClose')),
+        ));
+      ws.prepend(el);
+    } else {
+      const msg = el.querySelector('.tob-msg');
+      const btn = el.querySelector('.tob-close');
+      if (msg) msg.textContent = t('textOnlyBanner');
+      if (btn) btn.textContent = t('textOnlyClose');
+      if (ws.firstElementChild !== el) ws.prepend(el);
+    }
+    el.hidden = false;
+  },
   getUiModePref() { return this.mobileShell ? this.mobileShell.pref : 'auto'; },
   setUiModePref(mode) { if (this.mobileShell) this.mobileShell.setUiModePref(mode); },
   filterSelectionForTextOnly() {
@@ -57,6 +89,7 @@ export const appMisc = {
     sb.append(...[h('span', {}, `${t('statusPage')} ${i + 1} ${t('statusOf')} ${s.pages.length}`), h('span', {}, `${nb} ${t('statusBlocks')}`),
       ns ? h('span', {}, `${ns} ${t('statusSelected')}`) : null, renderSaasStatusBadge(this), h('span', { class: 'grow' }), h('span', {}, s.name + '.pdf'),
       s.dirty ? h('span', { style: { color: 'var(--warn)' }, title: t('unsavedWarn'), html: '●' }) : null, mobBtn].filter(Boolean));
+    this.syncTextOnlyBanner();
     syncPaintSelToolbar(this);
   },
 };

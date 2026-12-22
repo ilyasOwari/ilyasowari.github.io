@@ -13,6 +13,7 @@ import { sourceContext, prepareLinks, finishStructure } from './docStructure.js'
 
 export function isPageChanged(p, { skipUntouchedStory = false } = {}) {
   if (p.srcIndex === null) return true;
+  if (p.hideWatermark) return true;
   if (p._pendingAutoPad && !p.whiteBg) return true;
   if (p._storyConverted) {
     if (!skipUntouchedStory) return true;
@@ -41,7 +42,7 @@ export async function buildOutput(session, { skipUntouchedStory = false } = {}) 
   const anCache = new Map();
   const analysisOf = (i) => { if (!anCache.has(i)) anCache.set(i, analyzePage(doc, i, fc)); return anCache.get(i); };
   const numbered = !!(session.pageNums && session.pageNums.on);
-  for (const p of order) if (numbered || p._pendingAutoPad) session.ensurePage(p);
+  for (const p of order) if (numbered || p._pendingAutoPad || p.hideWatermark) session.ensurePage(p);
   const todo = order.filter((p) => p.blocks && (isPageChanged(p, { skipUntouchedStory }) || (numbered && pageNumberFor(session, order.indexOf(p)))));
   for (const p of todo) {
     analysisOf(p.srcIndex !== null ? p.srcIndex : blankIdx.get(p.id));
@@ -51,7 +52,7 @@ export async function buildOutput(session, { skipUntouchedStory = false } = {}) 
     const idx = p.srcIndex !== null ? p.srcIndex : blankIdx.get(p.id);
     const num = pageNumberFor(session, order.indexOf(p));
     const pageExtras = num ? (an, pm, extraFonts) => pageNumberOps({ fonts }, an, pm, session.pageNums, num, extraFonts) : null;
-    await composePage({ doc, fonts, fontById, analysisOf, pageExtras }, analysisOf(idx), p);
+    await composePage({ doc, fonts, fontById, analysisOf, pageExtras, safeWmSigs: session._safeWmSigs || null }, analysisOf(idx), p);
   }
   const indices = order.map((p) => (p.srcIndex !== null ? p.srcIndex : blankIdx.get(p.id)));
   const identity = indices.length === n0 && indices.every((v, i) => v === i);

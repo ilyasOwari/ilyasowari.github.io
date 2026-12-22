@@ -37,8 +37,9 @@ export function attachPinchZoom(workspace, app) {
       app.select(prevPg, pre.ids || []);
     }
 
-    const originX = el.scrollLeft + (m0.x - wr.left);
-    const originY = el.scrollTop + (m0.y - wr.top);
+    const pr = pagesEl ? pagesEl.getBoundingClientRect() : wr;
+    const originX = m0.x - pr.left;
+    const originY = m0.y - pr.top;
     if (pagesEl) {
       pagesEl.style.transformOrigin = `${originX}px ${originY}px`;
       pagesEl.style.willChange = 'transform';
@@ -57,10 +58,13 @@ export function attachPinchZoom(workspace, app) {
     const finalZoom = Math.max(0.25, Math.min(4, pinch.startZoom * pinch.ratio));
     const wr = el.getBoundingClientRect();
     const anchor = {
-      x: pinch.lastMidClient.x - wr.left,
-      y: pinch.lastMidClient.y - wr.top,
+      x: pinch.midClient.x - wr.left,
+      y: pinch.midClient.y - wr.top,
+      toX: pinch.lastMidClient.x - wr.left,
+      toY: pinch.lastMidClient.y - wr.top,
     };
-    const changed = Math.abs(finalZoom - pinch.startZoom) > 0.01;
+    const panDist = Math.hypot(pinch.lastMidClient.x - pinch.midClient.x, pinch.lastMidClient.y - pinch.midClient.y);
+    const changed = Math.abs(finalZoom - pinch.startZoom) > 0.01 || panDist > 2;
     const pagesEl = workspace.pagesEl;
     if (pagesEl) {
       pagesEl.style.transform = '';
@@ -97,7 +101,9 @@ export function attachPinchZoom(workspace, app) {
     pinch.ratio = Math.max(minRatio, Math.min(maxRatio, rawRatio));
     pinch.lastMidClient = midOf(pts[0], pts[1]);
     if (workspace.pagesEl) {
-      workspace.pagesEl.style.transform = `scale(${pinch.ratio.toFixed(4)})`;
+      const dx = pinch.lastMidClient.x - pinch.midClient.x;
+      const dy = pinch.lastMidClient.y - pinch.midClient.y;
+      workspace.pagesEl.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${pinch.ratio.toFixed(4)})`;
     }
   };
 

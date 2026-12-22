@@ -74,12 +74,14 @@ export class MobileShell {
     const v = setTextOnlyPref(on);
     this.app.textOnlyMode = v;
     if (typeof document !== 'undefined' && document.body) {
-      document.body.classList.toggle('text-only-mode', !!(v && this.active));
+      document.body.classList.toggle('text-only-mode', !!v);
     }
-    if (v && this.active && this.app.session && this.app.session.selection.ids.size) {
+    if (v && this.app.session && this.app.session.selection.ids.size) {
       this.app.filterSelectionForTextOnly && this.app.filterSelectionForTextOnly();
     }
     if (!silent) toast(t(v ? 'mTextOnlyOn' : 'mTextOnlyOff'));
+    if (this.app.ribbon) this.app.ribbon.update();
+    if (this.app.syncTextOnlyBanner) this.app.syncTextOnlyBanner();
     this.sync();
   }
 
@@ -119,7 +121,7 @@ export class MobileShell {
     this.active = next;
     if (typeof document !== 'undefined') {
       document.body && document.body.classList.toggle('mobile-ui', next);
-      document.body && document.body.classList.toggle('text-only-mode', !!(next && this.app.textOnlyMode));
+      document.body && document.body.classList.toggle('text-only-mode', !!this.app.textOnlyMode);
       document.body && document.body.classList.toggle('m-browse-mode', !!(next && this.app.mobileBrowseMode));
       document.documentElement && document.documentElement.classList.toggle('mobile-ui', next);
     }

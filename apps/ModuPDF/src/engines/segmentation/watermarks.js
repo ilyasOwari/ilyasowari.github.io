@@ -186,6 +186,7 @@ export function extractWatermarks(textAtoms, gfx, geo, bgItems = [], nid = (p) =
     const bx0 = Math.max(0, ub.x0 - PAD), by0 = Math.max(0, ub.y0 - PAD);
     const bx1 = Math.min(geo.width, ub.x1 + PAD), by1 = Math.min(geo.height, ub.y1 + PAD);
     const bw = bx1 - bx0, bh = by1 - by0;
+    if (bw <= 0.5 || bh <= 0.5) continue;
     wmBlocks.push({
       id: nid('b'), kind: 'graphic', free: true, behind: true, watermark: true,
       x: bx0, y: by0, s: 1, bw, bh, origin: { x: bx0, y: by0 },
@@ -199,6 +200,7 @@ export function extractWatermarks(textAtoms, gfx, geo, bgItems = [], nid = (p) =
     const bx0 = Math.max(0, ub.x0 - PAD), by0 = Math.max(0, ub.y0 - PAD);
     const bx1 = Math.min(geo.width, ub.x1 + PAD), by1 = Math.min(geo.height, ub.y1 + PAD);
     const bw = bx1 - bx0, bh = by1 - by0;
+    if (bw <= 0.5 || bh <= 0.5) continue;
     wmBlocks.push({
       id: nid('b'), kind: 'graphic', free: true, behind: true, watermark: true,
       x: bx0, y: by0, s: 1, bw, bh, origin: { x: bx0, y: by0 },

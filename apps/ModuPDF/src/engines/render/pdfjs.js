@@ -2,6 +2,7 @@
 import * as pdfjsLib from '../../../vendor/pdfjs/pdf.min.mjs';
 import { rootUrl } from '../../core/rootUrl.js';
 import { installGlyphCapture, CaptureCanvasFactory, beginCapture, endCapture } from './glyphCapture.js';
+import { installSmaskFilterPolyfill } from './smaskFilterPolyfill.js';
 import { installBackgroundSafeRaf } from '../story/storyScheduler.js';
 
 const base = new URL('vendor/pdfjs/', rootUrl());
@@ -73,6 +74,7 @@ function pickWorkerSlot(backgroundLane = false) {
 // render can lift the text into a live vector layer (glyphCapture.js).
 export async function openPdfjs(bytes, password, extraOpts = null) {
   installBackgroundSafeRaf();
+  installSmaskFilterPolyfill();
   const plainCanvas = !!(extraOpts && extraOpts.plainCanvas);
   const dedicatedWorker = !!(extraOpts && extraOpts.dedicatedWorker);
   const backgroundLane = !!(extraOpts && extraOpts.backgroundLane);

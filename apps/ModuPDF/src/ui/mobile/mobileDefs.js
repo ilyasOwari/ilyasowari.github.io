@@ -48,6 +48,7 @@ export const MOBILE_TABS = [
     items: [
       { cmd: 'toggleImageMode', icon: 'image', label: 'imageModeBtn' },
       { cmd: 'whiteAll', icon: 'bgWhite', label: 'rbWhite' },
+      { cmd: 'watermarkMenu', icon: 'cover', label: 'rbRemoveWm', menu: true },
       { cmd: 'bgLock', icon: 'lockPage', label: 'bgLock' },
       { cmd: 'alignCenter', icon: 'alignCenter', label: 'alignCenter' },
       { cmd: 'pageSetup', icon: 'pageSetup', label: 'pageSetup' },

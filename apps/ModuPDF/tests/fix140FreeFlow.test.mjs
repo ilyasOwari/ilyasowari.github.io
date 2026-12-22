@@ -20,9 +20,9 @@ const mkApp = (session, pg, ids) => ({
   cmdState: () => ({ enabled: true }),
 });
 
-test('fix140.1: Ribbon flow group has Serbest Akış (freeFlow icon) - Mıknatıs - Arka Planı Sabitle; lockPage removed', () => {
+test('fix140.1: Ribbon flow group has Serbest Akış (freeFlow icon) - Mıknatıs - Sadece Metin; lockPage removed', () => {
   const flow = RIBBON.find((g) => g.id === 'flow');
-  assert.deepEqual(flow.items.map((x) => x.cmd), ['freeFlow', 'magnet', 'bgLock']);
+  assert.deepEqual(flow.items.map((x) => x.cmd), ['freeFlow', 'magnet', 'textOnly']);
   assert.equal(flow.items[0].icon, 'freeFlow');
   const pageBg = RIBBON.find((g) => g.id === 'pageBg');
   assert.equal(pageBg.items.some((x) => x.cmd === 'bgLock'), false);

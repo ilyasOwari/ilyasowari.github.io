@@ -35,7 +35,7 @@ export function partDestRect(block, part) {
 export const partTransparent = (part, block) => !part.bgMode && !part.opaqueCut && (
   !!part.obj || !!part.tp || !!part.clip || !!part.cut || !!part.edit
   || !!(part.erase && part.erase.length) || !!(part.removedG && part.removedG.length)
-  || !!(block && (block.free || isForeign(block) || !isPartIdentity(block, part)))
+  || !!(block && (block.free || isForeign(block) || !isPartIdentity(block, part) || Math.abs(block.rot || 0) > 0.01))
 );
 // fix120: a diagram part draws only its own kept objects; painting it on a
 // paper-coloured canvas hid the page background (watermark, tint) and any

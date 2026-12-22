@@ -109,7 +109,7 @@ test('export: an unchanged inner part keeps letters its changed enclosing box le
 
 test('wiring: layout unifies each paragraph; whole-cell fallback skips the Turkish capital boost', () => {
   const lay = readFileSync(here('../src/engines/text/layout.js'), 'utf8');
-  assert.match(lay, /unifyCellFont\(chars, ctx\)/);
+  assert.match(lay, /unifyCellFont\(chars, ctx(?:, model)?\)/);
   const ae = readFileSync(here('../src/engines/text/applyEdit.js'), 'utf8');
   assert.match(ae, /c\.draw\.kind === 'fb' && !c\.draw\.uni && \/\^\[İĞÜÖŞÇ\]\$\//);
   const pc = readFileSync(here('../src/engines/export/pageComposer.js'), 'utf8');

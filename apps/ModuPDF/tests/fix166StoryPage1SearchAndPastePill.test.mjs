@@ -120,7 +120,7 @@ test('fix166.3: modified fix166 files stay <= 750 lines (floating mobile paste p
 
   for (const rel of [
     'src/app/storyQueue.js',
-    'src/ui/workspace/pageView.js',
+    'src/ui/workspace/pdfPageView.js',
     'src/ui/workspace/pageViewHelpers.js',
     'src/engines/story/storyGlyphs.js',
     'src/engines/text/insertedLayout.js',

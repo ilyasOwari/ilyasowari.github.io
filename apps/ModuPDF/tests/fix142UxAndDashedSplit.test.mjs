@@ -11,10 +11,10 @@ import { ShapePropsBar } from '../src/ui/workspace/shapePropsBar.js';
 
 const read = (rel) => fs.readFileSync(new URL(rel, import.meta.url), 'utf8');
 
-test('fix142.1: Ribbon Akış group has symmetric 3-button widths, 4px gap, and custom freeFlow icon', () => {
+test('fix142.1: Ribbon buttons share balanced width/gap across groups (fix170) and custom freeFlow icon', () => {
   const css = read('../src/styles/ribbon.css');
-  assert.match(css, /\.rb-group\[data-group=flow\]\s*\.rb-items\s*\{\s*gap:\s*4px;\s*\}/);
-  assert.match(css, /\.rb-group\[data-group=flow\]\s*\.rb-btn\s*\{\s*width:\s*66px;\s*min-width:\s*66px;/);
+  assert.match(css, /\.rb-items\s*\{\s*display:\s*flex;\s*align-items:\s*center;\s*gap:\s*2px;/);
+  assert.ok(!css.includes('.rb-group[data-group=flow] .rb-btn'), 'oversized flow width override removed in fix170');
   const icons = read('../assets/icons/icons.js');
   assert.match(icons, /freeFlow:\s*'<path d="M12\.5 11V6/);
 });

@@ -84,12 +84,12 @@ test('fix53.2c: hollow _outerFrame interior passes clicks through while border e
   // Near frame border: frame hits
   assert.equal(topBlockAt([inner, frame], { x: 23, y: 140 }).id, 'f1');
 
-  const pageViewSrc = readFileSync(new URL('../src/ui/workspace/pageView.js', import.meta.url), 'utf8');
+  const pageViewSrc = readFileSync(new URL('../src/ui/workspace/pdfPageView.js', import.meta.url), 'utf8');
   assert.match(pageViewSrc, /isSel\s*&&\s*sel\.ids\.size\s*===\s*1\s*&&\s*!b\._outerFrame/);
 });
 
 test('fix53.3: pageView render cache key includes zoom (this.z) so live text stays synced when scale is capped', () => {
-  const pageViewSrc = readFileSync(new URL('../src/ui/workspace/pageView.js', import.meta.url), 'utf8');
+  const pageViewSrc = readFileSync(new URL('../src/ui/workspace/pdfPageView.js', import.meta.url), 'utf8');
   assert.match(pageViewSrc, /scale,\s*this\.z,\s*this\.page\.whiteBg/);
 });
 

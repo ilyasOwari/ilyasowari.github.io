@@ -150,3 +150,28 @@ export function attachTabletPcTouch(el, view, app, { toPt, blockAt, blockOfEl, i
   el.addEventListener('pointerup', onEnd, true);
   el.addEventListener('pointercancel', onEnd, true);
 }
+
+// Prevent iOS Safari / Android native scroll while actively dragging or resizing
+// an already-selected block with a single finger (2-finger pinch stays unlocked).
+export function lockTouchScrollForDrag(el, app) {
+  const ws = app && app.workspace && app.workspace.el;
+  const prevEl = el && el.style ? el.style.touchAction : '';
+  const prevWs = ws && ws.style ? ws.style.touchAction : '';
+  if (el && el.style) el.style.touchAction = 'none';
+  if (ws && ws.style) ws.style.touchAction = 'none';
+  const onTouchMove = (ev) => {
+    if (ev.touches && ev.touches.length === 1 && !(app && app._pinchActive)) {
+      ev.preventDefault();
+    }
+  };
+  const hasWin = typeof window !== 'undefined' && typeof window.addEventListener === 'function';
+  if (hasWin) window.addEventListener('touchmove', onTouchMove, { capture: true, passive: false });
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    if (hasWin) window.removeEventListener('touchmove', onTouchMove, { capture: true });
+    if (el && el.style) el.style.touchAction = prevEl;
+    if (ws && ws.style) ws.style.touchAction = prevWs;
+  };
+}

@@ -18,11 +18,11 @@ import { askMagnetOverflow } from '../modals/simpleModals.js';
 import { isPendingStoryPage } from './pageViewHelpers.js';
 import { closeScanFillBar } from './scanFillBar.js';
 import { syncPaintSelToolbar } from './paintSelToolbar.js';
-import { inMultiSelectionBounds, editOnDoubleClick, attachTabletPcTouch, interceptMobileTouchSelect, handleBrowseDblClick } from './interactionHelpers.js';
+import { inMultiSelectionBounds, editOnDoubleClick, attachTabletPcTouch, interceptMobileTouchSelect, handleBrowseDblClick, lockTouchScrollForDrag } from './interactionHelpers.js';
 import { openMobilePaintRectAdjust, openMobilePaintLassoAdjust, closeMobilePaintAdjust } from './mobilePaintAdjust.js';
 
 const DRAG_THRESHOLD = 3;
-const isGhostBlock = (b, pg = null) => !!(b && (b._cleanBg || b._ghostBg || b.bgLocked || (pg && isSafePatchEmbedded(pg, b)))); // fix130: locked background is click-through
+const isGhostBlock = (b, pg = null) => !!(b && (b._cleanBg || b._ghostBg || b.bgLocked || b.watermark || b._safeWatermark || (pg && isSafePatchEmbedded(pg, b)))); // fix130/fix172: locked bg & watermarks click-through
 
 export function attachInteractions(view, app) {
   const el = view.el;
@@ -214,6 +214,7 @@ export function attachInteractions(view, app) {
   // Escape); the live preview is updated at most once per animation frame.
   function track(e, { onMove, onEnd }) {
     el.setPointerCapture(e.pointerId);
+    const unlockTouch = e.pointerType === 'touch' ? lockTouchScrollForDrag(el, app) : null;
     let last = e, raf = 0, ended = false;
     const frame = () => { raf = 0; onMove(last); };
     const move = (ev) => { if (ev.pointerId !== e.pointerId) return; last = ev; if (!raf) raf = requestAnimationFrame(frame); };
@@ -221,7 +222,7 @@ export function attachInteractions(view, app) {
       if (ended) return;
       ended = true;
       if (app._abortTouchDrag === abort) app._abortTouchDrag = null;
-      if (raf) cancelAnimationFrame(raf);
+      if (raf) cancelAnimationFrame(raf); if (unlockTouch) unlockTouch();
       el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
       el.removeEventListener('lostpointercapture', up); window.removeEventListener('pointerup', up, true); window.removeEventListener('keydown', key, true);
       try { el.releasePointerCapture(e.pointerId); } catch { /* already released */ }

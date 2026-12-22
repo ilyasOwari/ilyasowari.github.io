@@ -32,7 +32,6 @@
 .rb-group[data-group=blocks]  { --gbar: #b37feb; --gw: rgba(179,127,235,.12); }
 .rb-group[data-group=insert]  { --gbar: #4ade80; --gw: rgba(74,222,128,.12); }
 .rb-group[data-group=flow]    { --gbar: #fbbf24; --gw: rgba(251,191,36,.12); }
-.rb-group[data-group=flow] .rb-items { gap: 4px; }
 .rb-group[data-group=pageBg]  { --gbar: #4fd1c5; --gw: rgba(79,209,197,.12); }
 .rb-group[data-group=ocr]     { --gbar: #818cf8; --gw: rgba(129,140,248,.12); }
 .rb-group[data-group=view]    { --gbar: #f6ad55; --gw: rgba(246,173,85,.12); }
@@ -41,7 +40,7 @@
   text-align: center; font-size: 11px; letter-spacing: .15px; color: #1e293b;
   font-weight: 600; padding: 0 3px 3px; white-space: nowrap; line-height: 1.1;
 }
-.rb-items { display: flex; align-items: center; gap: 1px; flex: 1; }
+.rb-items { display: flex; align-items: center; gap: 2px; flex: 1; }
 .rb-items > * { flex: none; }
 /* crisp monochrome icons (no colored tile boxes) */
 .ic { display: flex; align-items: center; justify-content: center; border-radius: 8px; background: transparent; color: #1e293b; transition: transform .14s, color .14s; font-style: normal; }
@@ -49,16 +48,15 @@
 .ic .icon * { stroke-width: 1.75; }
 .rb-btn {
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px;
-  min-width: 42px; height: 58px; padding: 5px 4px 3px; border: 0; border-radius: 12px; background: transparent;
+  min-width: 48px; height: 58px; padding: 5px 5px 3px; border: 0; border-radius: 12px; background: transparent;
   cursor: pointer; color: #1e293b; position: relative; transition: background .15s, box-shadow .15s, transform .1s, color .15s;
 }
 .rb-btn .ic { width: 29px; height: 26px; flex: none; }
-.rb-btn span { font-size: 11px; font-weight: 500; line-height: 1.1; color: #1e293b; white-space: normal; max-width: 68px; text-align: center; overflow-wrap: normal; hyphens: manual; }
-.rb-btn[data-cmd="lockPage"], .rb-btn[data-cmd="tool:restoreArea"] { min-width: 72px; padding-left: 5px; padding-right: 5px; }
-.rb-btn[data-cmd="lockPage"] span, .rb-btn[data-cmd="tool:restoreArea"] span { max-width: 88px; }
-.rb-group[data-group=flow] .rb-btn { width: 66px; min-width: 66px; padding-left: 3px; padding-right: 3px; }
+.rb-btn span { font-size: 11px; font-weight: 500; line-height: 1.1; color: #1e293b; white-space: normal; max-width: 58px; text-align: center; overflow-wrap: normal; hyphens: manual; }
+.rb-btn[data-cmd="tool:restoreArea"] { min-width: 62px; padding-left: 4px; padding-right: 4px; }
+.rb-btn[data-cmd="tool:restoreArea"] span { max-width: 74px; }
 .rb-btn[data-cmd="beforeAfter"] span { max-width: 56px; }
-.rb-pair { display: flex; gap: 1px; flex: none; }
+.rb-pair { display: flex; gap: 2px; flex: none; }
 .rb-btn:hover:not(:disabled) { background: rgba(241,245,249,.85); box-shadow: 0 2px 8px rgba(15,23,42,.06); }
 .rb-btn:hover:not(:disabled) .ic { transform: translateY(-1px); color: #0f172a; }
 .rb-btn:active:not(:disabled) { transform: translateY(1px); }
@@ -105,21 +103,18 @@
 /* progressive compaction on narrow windows (brand logo always stays visible) */
 .ribbon.c1 { padding: 6px 6px 5px; }
 .ribbon.c1 .rb-brand { padding: 0 7px 0 4px; }
-.ribbon.c2 .rb-btn { min-width: 37px; padding: 5px 2px 2px; } .ribbon.c2 .rb-group { padding: 6px 3px 4px; } .ribbon.c2 .rb-btn span { max-width: 58px; font-size: 10.5px; }
-.ribbon.c2 .rb-btn[data-cmd="lockPage"], .ribbon.c2 .rb-btn[data-cmd="tool:restoreArea"], .ribbon.c2 .rb-btn[data-cmd="beforeAfter"] { min-width: 66px; }
-.ribbon.c2 .rb-btn[data-cmd="lockPage"] span, .ribbon.c2 .rb-btn[data-cmd="tool:restoreArea"] span, .ribbon.c2 .rb-btn[data-cmd="beforeAfter"] span { max-width: 82px; }
-.ribbon.c2 .rb-group[data-group=flow] .rb-btn { width: 58px; min-width: 58px; }
+.ribbon.c2 .rb-btn { min-width: 42px; padding: 5px 3px 2px; } .ribbon.c2 .rb-group { padding: 6px 3px 4px; } .ribbon.c2 .rb-btn span { max-width: 54px; font-size: 10.5px; }
+.ribbon.c2 .rb-btn[data-cmd="tool:restoreArea"], .ribbon.c2 .rb-btn[data-cmd="beforeAfter"] { min-width: 56px; }
+.ribbon.c2 .rb-btn[data-cmd="tool:restoreArea"] span, .ribbon.c2 .rb-btn[data-cmd="beforeAfter"] span { max-width: 68px; }
 .ribbon.c3 .rb-bar { gap: 1px; padding: 0 6px; } .ribbon.c3 .rb-btn .ic { width: 25px; height: 23px; } .ribbon.c3 .ic .icon { width: 21px; height: 21px; } .ribbon.c3 .rb-items, .ribbon.c3 .rb-pair { gap: 1px; }
 .ribbon.c4 .rb-zoom .zval { width: 40px; padding: 2px 0; font-size: 11.5px; }
-.ribbon.c5 .rb-btn { min-width: 32px; height: 54px; padding: 4px 2px 2px; } .ribbon.c5 .rb-btn span { font-size: 10px; max-width: 50px; } .ribbon.c5 .rb-btn .caret { right: 1px; }
-.ribbon.c5 .rb-btn[data-cmd="lockPage"], .ribbon.c5 .rb-btn[data-cmd="tool:restoreArea"], .ribbon.c5 .rb-btn[data-cmd="beforeAfter"] { min-width: 54px; padding-left: 3px; padding-right: 3px; }
-.ribbon.c5 .rb-btn[data-cmd="lockPage"] span, .ribbon.c5 .rb-btn[data-cmd="tool:restoreArea"] span, .ribbon.c5 .rb-btn[data-cmd="beforeAfter"] span { max-width: 64px; }
-.ribbon.c5 .rb-group[data-group=flow] .rb-btn { width: 50px; min-width: 50px; }
-.ribbon.c6 .rb-group { padding: 5px 2px 3px; } .ribbon.c6 .rb-label { font-size: 10px; } .ribbon.c6 .rb-btn { min-width: 30px; padding: 4px 1px 2px; }
+.ribbon.c5 .rb-btn { min-width: 36px; height: 54px; padding: 4px 2px 2px; } .ribbon.c5 .rb-btn span { font-size: 10px; max-width: 50px; } .ribbon.c5 .rb-btn .caret { right: 1px; }
+.ribbon.c5 .rb-btn[data-cmd="tool:restoreArea"], .ribbon.c5 .rb-btn[data-cmd="beforeAfter"] { min-width: 50px; padding-left: 3px; padding-right: 3px; }
+.ribbon.c5 .rb-btn[data-cmd="tool:restoreArea"] span, .ribbon.c5 .rb-btn[data-cmd="beforeAfter"] span { max-width: 60px; }
+.ribbon.c6 .rb-group { padding: 5px 2px 3px; } .ribbon.c6 .rb-label { font-size: 10px; } .ribbon.c6 .rb-btn { min-width: 32px; padding: 4px 1px 2px; }
 .ribbon.c6 .rb-btn span { font-size: 9.5px; max-width: 45px; letter-spacing: -.15px; }
-.ribbon.c6 .rb-btn[data-cmd="lockPage"], .ribbon.c6 .rb-btn[data-cmd="tool:restoreArea"], .ribbon.c6 .rb-btn[data-cmd="beforeAfter"] { min-width: 48px; }
-.ribbon.c6 .rb-btn[data-cmd="lockPage"] span, .ribbon.c6 .rb-btn[data-cmd="tool:restoreArea"] span, .ribbon.c6 .rb-btn[data-cmd="beforeAfter"] span { max-width: 56px; }
-.ribbon.c6 .rb-group[data-group=flow] .rb-btn { width: 44px; min-width: 44px; }
+.ribbon.c6 .rb-btn[data-cmd="tool:restoreArea"], .ribbon.c6 .rb-btn[data-cmd="beforeAfter"] { min-width: 46px; }
+.ribbon.c6 .rb-btn[data-cmd="tool:restoreArea"] span, .ribbon.c6 .rb-btn[data-cmd="beforeAfter"] span { max-width: 54px; }
 .ribbon.c6 .rb-zoom .zval { width: 36px; font-size: 10.5px; } .ribbon.c6 .rb-file .rb-btn.primary { min-width: 46px; padding: 4px 3px 2px; }
 .ribbon.c7 { padding: 5px 4px 4px; min-height: 82px; }
 .ribbon.c7 .rb-bar { gap: 0; padding: 0 5px; } .ribbon.c7 .rb-brand { padding: 0 5px 0 2px; } .ribbon.c7 .rb-brand img { width: 25px; height: 25px; }
@@ -127,9 +122,8 @@
 .ribbon.c7 .rb-btn { min-width: 28px; height: 50px; padding: 4px 1px 2px; gap: 2px; }
 .ribbon.c7 .rb-btn .ic { width: 22px; height: 20px; } .ribbon.c7 .ic .icon { width: 19px; height: 19px; }
 .ribbon.c7 .rb-btn span { font-size: 9px; max-width: 41px; letter-spacing: -.2px; }
-.ribbon.c7 .rb-btn[data-cmd="lockPage"], .ribbon.c7 .rb-btn[data-cmd="tool:restoreArea"], .ribbon.c7 .rb-btn[data-cmd="beforeAfter"] { min-width: 44px; }
-.ribbon.c7 .rb-btn[data-cmd="lockPage"] span, .ribbon.c7 .rb-btn[data-cmd="tool:restoreArea"] span, .ribbon.c7 .rb-btn[data-cmd="beforeAfter"] span { max-width: 52px; }
-.ribbon.c7 .rb-group[data-group=flow] .rb-btn { width: 40px; min-width: 40px; }
+.ribbon.c7 .rb-btn[data-cmd="tool:restoreArea"], .ribbon.c7 .rb-btn[data-cmd="beforeAfter"] { min-width: 44px; }
+.ribbon.c7 .rb-btn[data-cmd="tool:restoreArea"] span, .ribbon.c7 .rb-btn[data-cmd="beforeAfter"] span { max-width: 52px; }
 .ribbon.c7 .rb-zoom { padding: 1px 2px; } .ribbon.c7 .rb-zoom .zval { width: 34px; font-size: 10px; }
 .ribbon.c7 .rb-zoom .rb-icon { width: 20px; height: 20px; } .ribbon.c7 .rb-zoom .rb-icon .ic { width: 18px; height: 18px; }
 .ribbon.c7 .rb-file .rb-btn.primary { min-width: 42px; padding: 4px 2px 2px; }

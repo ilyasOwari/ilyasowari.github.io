@@ -122,7 +122,7 @@ test('fix159.6: edited JS files stay <= 750 lines', () => {
     'src/engines/text/richStyle.js',
     'src/engines/export/partBuilder.js',
     'src/ui/workspace/glyphLayer.js',
-    'src/ui/workspace/pageView.js',
+    'src/ui/workspace/pdfPageView.js',
     'src/ui/workspace/interactionHelpers.js',
   ]) {
     const lines = readFileSync(f, 'utf8').split(/\r?\n/).length;

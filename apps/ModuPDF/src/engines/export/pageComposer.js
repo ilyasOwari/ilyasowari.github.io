@@ -14,6 +14,7 @@ import { blockRect, effectiveBlockZTier, sortBlocksByLayer } from '../../model/b
 import { drawInsertedBlock, blockBoxOps, drawImagePart } from './inserted.js';
 import { uiRotMat } from './uiSpace.js';
 import { coverFillOps, polyPathOps } from './coverOps.js';
+import { detectSafeWatermarkGlyphs } from '../segmentation/safeWatermarks.js';
 
 const inR = (r, x, y) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
 const boxOfRect = (r) => ({ x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h });
@@ -162,10 +163,12 @@ export async function composePage(env, an, pageModel) {
   const holeBoxes = holes.map(boxOfRect);
   const unionHoleBoxes = mergeTouchingBoxes(holeBoxes, 1.0);
   const isStoryWipe = !!(pageModel._storyConverted && (pageModel.erase || []).some((e) => e.storyBaseWipe));
+  const safeWm = pageModel.hideWatermark ? detectSafeWatermarkGlyphs(an, env.safeWmSigs || null) : null;
   const basePred = {
-    removeGlyph: (g) => isStoryWipe || !!(g && g._occluded) || holes.some((h) => inR(h, g.ucx, g.ucy)) || rmOrig.has(g.idx) || ((g.Tr === 3 || g.Tr === 7) && ocrRects.some((r) => inR(r, g.ucx, g.ucy))),
+    removeGlyph: (g) => isStoryWipe || !!(g && g._occluded) || !!(safeWm && safeWm.has(g.idx)) || holes.some((h) => inR(h, g.ucx, g.ucy)) || rmOrig.has(g.idx) || ((g.Tr === 3 || g.Tr === 7) && ocrRects.some((r) => inR(r, g.ucx, g.ucy))),
     dropItem: (item) => {
       if (isStoryWipe) return true;
+      if (item && item.kind === 'form') return false;
       const b = an.uiBox(item);
       if (!b) return false;
       if (pageModel.whiteBg && an.bgItemSet.has(item)) return true;
@@ -213,8 +216,9 @@ export async function composePage(env, an, pageModel) {
       for (const { p, img } of cps) {
         if (b.box && !boxed.has(b.id)) { boxed.add(b.id); draws.push(...blockBoxOps(env2, an, b, extraGs, pageModel)); }
         if (img) { draws.push(...await drawImagePart(env2, an, b, p, xobjs, extraFonts, () => 'U' + (++nIn))); continue; }
+        if (pageModel.hideWatermark && (b._safeWatermark || (b.watermark && b.parts && b.parts.every((q) => q && q.watermark)))) continue;
         const anS = isForeign(b) ? env.analysisOf(b.from) : an;
-        const sf = buildSourceForms(doc, anS, p, { whiteBg: pageModel.whiteBg });
+        const sf = buildSourceForms(doc, anS, p, { whiteBg: pageModel.whiteBg, hideWatermark: !!pageModel.hideWatermark, safeWm: anS === an ? safeWm : null });
         const ref = await assemblePart({ ...env2, an: anS, copy: (x) => x }, p, sf);
         const name = `PFP${++n}`;
         xobjs.set(name, ref);

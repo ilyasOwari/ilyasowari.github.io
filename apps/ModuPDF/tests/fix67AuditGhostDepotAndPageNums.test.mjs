@@ -13,7 +13,7 @@ import { defaultPageNums, pageNumberSpot, resolvePageNumMargin } from '../src/mo
 import { icon } from '../assets/icons/icons.js';
 
 test('Ghost/invisible block audit: pageView uses per-element paintTok and classifyPageTier keeps vector words out of safePatch', () => {
-  const pvSrc = fs.readFileSync(new URL('../src/ui/workspace/pageView.js', import.meta.url), 'utf8');
+  const pvSrc = fs.readFileSync(new URL('../src/ui/workspace/pdfPageView.js', import.meta.url), 'utf8');
   assert.match(pvSrc, /paintTok\s*!==\s*el\._paintTok/);
   assert.doesNotMatch(pvSrc, /if\s*\(\s*token\s*!==\s*this\.token\s*\|\|\s*!c\.isConnected\s*\)/);
   assert.match(pvSrc, /PREVIEW_MAX\s*=\s*60/);

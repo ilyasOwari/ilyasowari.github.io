@@ -38,7 +38,7 @@ test('Round 10 UI & i18n: Ribbon +5%, 2-line wide buttons, Seç color, centered 
   assert.match(rb, /\.rb-group\[data-group=select\]\s*\{[^}]*--gbar:\s*#7cc4fa/);
   assert.match(rb, /\.ic\s+\.icon\s*\{[^}]*width:\s*23px;\s*height:\s*23px;/);
   assert.match(rb, /\.rb-btn span\s*\{[^}]*font-size:\s*11px;/);
-  assert.match(rb, /\.rb-btn\[data-cmd="lockPage"\].*min-width:\s*72px/);
+  assert.match(rb, /\.rb-btn\[data-cmd="tool:restoreArea"\].*min-width:\s*62px/);
 
   const ws = fs.readFileSync(new URL('../src/styles/workspace.css', import.meta.url), 'utf8');
   assert.equal(ws.includes('.sidebar::before'), false, 'top bar above SAYFALAR removed');

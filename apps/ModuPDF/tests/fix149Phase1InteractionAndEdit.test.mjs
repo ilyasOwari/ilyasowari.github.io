@@ -153,11 +153,11 @@ test('fix149.6 (DİĞER #3): justify does not stretch leading Tab spaces before 
   assert.ok(midSpace && midSpace.w > 3.5, `inter-word space should stretch in justify (got ${midSpace?.w})`);
 });
 
-test('fix149.7 (2.jpg bottom, #5, #11): textOnlyMode is Mobile-only, never blocks Paint cutouts, and A/B badges stay editable', async () => {
+test('fix149.7 (2.jpg bottom, #5, #11): textOnlyMode works on PC & Mobile, never blocks Paint cutouts, and A/B badges stay editable', async () => {
   const mobCss = read('../src/styles/mobile.css');
-  assert.ok(mobCss.includes('body.mobile-ui.text-only-mode .block:not(.is-text-block):not(.scan-cutout)'), 'text-only-mode CSS scoped strictly to mobile-ui and excludes scan-cutout');
+  assert.ok(mobCss.includes('body.text-only-mode .block:not(.is-text-block):not(.scan-cutout)'), 'text-only-mode CSS applies on PC & Mobile and excludes scan-cutout');
   const mainSrc = read('../src/main.js') + read('../src/app/appMisc.js');
-  assert.ok(mainSrc.includes('isTextOnlyActive()') && mainSrc.includes('setTextOnlyMode('), 'App exposes isTextOnlyActive and setTextOnlyMode');
+  assert.ok(mainSrc.includes('isTextOnlyActive()') && mainSrc.includes('setTextOnlyMode(') && mainSrc.includes('syncTextOnlyBanner()'), 'App exposes isTextOnlyActive, setTextOnlyMode, and syncTextOnlyBanner');
   const intSrc = read('../src/ui/workspace/interactions.js');
   assert.ok(intSrc.includes('!b._scanCutout') && intSrc.includes('inMultiBounds'), 'interactions exempt _scanCutout and preserve multi-selection on gap right-click');
 

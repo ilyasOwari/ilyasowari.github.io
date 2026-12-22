@@ -73,6 +73,7 @@ export class SectionEditor {
       }
       return false;
     };
+    let snapCaretBeforeLbSpace = () => {};
     if (badge) {
       // the badge number / letter: one paragraph, formattable like the text
       this.paper = h('div', { class: 'te-badge', contenteditable: 'true', spellcheck: 'false', 'data-testid': 'te-badge' });
@@ -111,7 +112,7 @@ export class SectionEditor {
       // Clicking the visual end of a wrapped line lands after the trailing space inside
       // <span class="te-lb"> </span> (before its CSS ::after newline); snap the caret
       // before that trailing space so typing stays on the clicked line instead of jumping down.
-      const snapCaretBeforeLbSpace = () => {
+      snapCaretBeforeLbSpace = () => {
         const s0 = getSelection();
         if (!s0 || !s0.rangeCount || !s0.getRangeAt(0).collapsed) return;
         const r = s0.getRangeAt(0);

@@ -448,10 +448,11 @@ export function computeEdit(model, newParas, ctx) {
       const st = c.st || null;
       const fontTag = c.draw.kind === 'emoji' ? 'emoji' : (c.draw.kind === 'vec' ? 'vec' : (c.draw.kind === 'orig' ? `orig:${(c.draw.info || g.font).id}` : `fb:${c.draw.fb.file}`));
       const isFbTrCap = c.draw.kind === 'fb' && !c.draw.uni && /^[İĞÜÖŞÇ]$/.test(c.ch);
+      const fbScale = (c.draw.kind === 'fb' && c.draw.fbScale > 0) ? c.draw.fbScale : 1;
       const capBoost = isFbTrCap ? 1.06 : 1;
-      const sk = (c.draw.kind === 'vec' || c.draw.kind === 'emoji') ? `${c.draw.kind}:${runs.length}` : `${fontTag}|${styleKey(g)}|${styleSig(st)}|${c.draw.synB ? 1 : 0}${c.draw.synI ? 1 : 0}|${capBoost}`;
+      const sk = (c.draw.kind === 'vec' || c.draw.kind === 'emoji') ? `${c.draw.kind}:${runs.length}` : `${fontTag}|${styleKey(g)}|${styleSig(st)}|${c.draw.synB ? 1 : 0}${c.draw.synI ? 1 : 0}|${capBoost}|${fbScale}`;
       if (!cur || cur.sk !== sk) {
-        const kk = L.k * sizeFactor(st, g) * (st && st.v ? VK : 1) * capBoost;
+        const kk = L.k * sizeFactor(st, g) * (st && st.v ? VK : 1) * capBoost * fbScale;
         const m = g.trm.slice(0, 4).map((v) => v * kk);
         if (c.draw.synI) { m[2] += 0.21 * m[0]; m[3] += 0.21 * m[1]; }
         cur = {

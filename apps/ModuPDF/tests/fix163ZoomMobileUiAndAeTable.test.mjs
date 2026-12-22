@@ -151,7 +151,7 @@ test('fix163.3: Indented first line never swaps below flush-left 2nd line; edite
 
   // File line limits <= 750 and TR/EN 1:1 i18n parity
   for (const rel of [
-    'src/ui/workspace/pageView.js',
+    'src/ui/workspace/pdfPageView.js',
     'src/ui/workspace/pageViewHelpers.js',
     'src/ui/workspace/workspace.js',
     'src/ui/workspace/interactions.js',

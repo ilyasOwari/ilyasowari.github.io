@@ -8,6 +8,7 @@ import { vecRuleIdx } from '../export/vecRules.js';
 import { naturalFillOps } from '../export/pageComposer.js';
 import { FontEmbedder } from '../export/fontEmbedder.js';
 import { filterStream, cloneResources, addXObjects } from '../pdf/filter.js';
+import { detectSafeWatermarkGlyphs } from '../segmentation/safeWatermarks.js';
 import { transformBox, boxContains } from '../../core/geometry.js';
 import { fmtNum as f } from '../pdf/lexer.js';
 import { openPdfjs, renderPage } from './pdfjs.js';
@@ -88,16 +89,17 @@ function releaseRenderSlot(background = false) {
 }
 
 export function clearSourceForms(an) { srcFormCache.delete(an); }
-function sourceForms(session, an, part, whiteBg) {
+function sourceForms(session, an, part, whiteBg, hideWatermark = false) {
   let m = srcFormCache.get(an);
   if (!m) { m = new Map(); srcFormCache.set(an, m); }
-  const key = JSON.stringify([part.src, part.clip || 0, !!part.cut, !!part.opaqueCut, whiteBg, part.edit ? [part.edit.removeGlyphs, part.edit.dropGfx || 0, part.edit.dropBoxes || 0] : 0, part.erase || 0, part.removedG || 0, part.excludeGfx || 0, part.bgMode || 0, (part.obj || part.diagram) ? [part.keep || 0, part.keepG || 0, vecRuleIdx(an, part)] : 0]);
+  const key = JSON.stringify([part.src, part.clip || 0, !!part.cut, !!part.opaqueCut, whiteBg, !!hideWatermark, part.edit ? [part.edit.removeGlyphs, part.edit.dropGfx || 0, part.edit.dropBoxes || 0] : 0, part.erase || 0, part.removedG || 0, part.excludeGfx || 0, part.bgMode || 0, (part.obj || part.diagram) ? [part.keep || 0, part.keepG || 0, vecRuleIdx(an, part)] : 0]);
   if (!m.has(key)) {
     while (m.size >= MAX_FORM_CACHE_PER_PAGE) {
       const oldest = m.keys().next().value;
       m.delete(oldest);
     }
-    m.set(key, buildSourceForms(session.workDoc, an, part, { whiteBg }));
+    const safeWm = hideWatermark ? detectSafeWatermarkGlyphs(an, session && session._safeWmSigs) : null;
+    m.set(key, buildSourceForms(session.workDoc, an, part, { whiteBg, hideWatermark, safeWm }));
   }
   return m.get(key);
 }
@@ -147,7 +149,7 @@ export async function renderPartPreview(session, an, pageModel, part, scale, can
     fontById: (id) => session.fontById(id),
     naturalFill: naturalFillOps(an, pageModel, true), whiteBg: !!pageModel.whiteBg,
   };
-  const sf = sourceForms(session, an, part, !!pageModel.whiteBg);
+  const sf = sourceForms(session, an, part, !!pageModel.whiteBg, !!pageModel.hideWatermark);
   const form = await assemblePart(env, part, sf);
   const fakeBlock = { x: 0, y: 0, s: 1 };
   const p0 = { ...part, dx: 0, dy: 0, sc: 1 };
@@ -189,6 +191,7 @@ export async function renderWhitePage(session, an, scale, canvas) {
 function segPartBoxes(an) {
   const boxes = [];
   for (const b of (an && an.seg && an.seg.blocks) || []) {
+    if (b && b.watermark) continue;
     for (const p of b.parts || []) {
       if (p.src) boxes.push({ x0: p.src.x, y0: p.src.y, x1: p.src.x + p.src.w, y1: p.src.y + p.src.h });
     }
@@ -214,7 +217,7 @@ function segPartBoxes(an) {
 
 export function pageHasBackgroundUnderBlocks(an, pageModel) {
   if (!an || (an.interp && an.interp.failed)) return false;
-  if (pageModel && pageModel.whiteBg) return true;
+  if (pageModel && (pageModel.whiteBg || pageModel.hideWatermark)) return true;
   if (an.atoms && an.atoms.bgItems && an.atoms.bgItems.length > 0) return true;
   const { boxes, union } = segPartBoxes(an);
   for (const g of (an.atoms && an.atoms.gfx) || []) {
@@ -226,14 +229,16 @@ export function pageHasBackgroundUnderBlocks(an, pageModel) {
 
 // Clean base page raster: original page with all segmented foreground blocks
 // removed for real, keeping page backgrounds, cards, panels and gradients intact.
-export async function renderCleanPage(session, an, scale, canvas, { whiteBg = false } = {}) {
+export async function renderCleanPage(session, an, scale, canvas, { whiteBg = false, hideWatermark = false } = {}) {
   const doc = await newDoc();
   const src = session.workDoc;
   const copier = PDFObjectCopier.for(src.context, doc.context);
   const { boxes, union } = segPartBoxes(an);
+  const safeWm = hideWatermark ? detectSafeWatermarkGlyphs(an, session && session._safeWmSigs) : null;
   const filtered = filterStream(src, an.rec, {
-    removeGlyph: (g) => boxes.some((h) => g.ucx >= h.x0 && g.ucx <= h.x1 && g.ucy >= h.y0 && g.ucy <= h.y1),
+    removeGlyph: (g) => (safeWm && safeWm.has(g.idx)) || boxes.some((h) => g.ucx >= h.x0 && g.ucx <= h.x1 && g.ucy >= h.y0 && g.ucy <= h.y1),
     dropItem: (it) => {
+      if (it && it.kind === 'form') return false;
       const b = an.uiBox(it);
       if (!b) return false;
       if (whiteBg && an.bgItemSet.has(it)) return true;

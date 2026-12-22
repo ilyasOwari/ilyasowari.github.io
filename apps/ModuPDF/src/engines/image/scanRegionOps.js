@@ -226,7 +226,7 @@ export function selectBlocksOrCutout(session, page, rect) {
   let sumInter = 0;
   let strongHit = false;
   for (const b of page.blocks || []) {
-    if (!b || isGhost(b) || isSafePatchEmbedded(page, b) || isSafePatchBackdropImage(session, page, b)) continue;
+    if (!b || b.watermark || b._safeWatermark || isGhost(b) || isSafePatchEmbedded(page, b) || isSafePatchBackdropImage(session, page, b)) continue;
     const br = blockRect(b);
     const ix0 = Math.max(rect.x, br.x), iy0 = Math.max(rect.y, br.y);
     const ix1 = Math.min(rect.x + rect.w, br.x + br.w), iy1 = Math.min(rect.y + rect.h, br.y + br.h);
@@ -284,7 +284,7 @@ export function canUseVectorCutout(session, page, rect) {
   if ((page.erase || []).some((e) => overlapsRect(e, rect))) return false;
   if ((page.deleted || []).some((d) => overlapsRect(d, rect))) return false;
   for (const b of page.blocks || []) {
-    if (!b || isGhost(b) || isSafePatchEmbedded(page, b) || isSafePatchBackdropImage(session, page, b)) continue;
+    if (!b || b.watermark || b._safeWatermark || isGhost(b) || isSafePatchEmbedded(page, b) || isSafePatchBackdropImage(session, page, b)) continue;
     if (overlapsRect(blockRect(b), rect)) return false;
   }
   return true;

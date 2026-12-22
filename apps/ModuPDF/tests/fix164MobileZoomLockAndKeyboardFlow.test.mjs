@@ -34,8 +34,8 @@ test('fix164.3: mobile Düzenle fixes Cancel/Apply in top header, tracks offsetT
   assert.match(barSrc, /data-testid': 'm-ae-close-kb'/);
   assert.match(barSrc, /applyPaperInputMode\('none'\)/);
   assert.match(barSrc, /applyPaperInputMode\('text'\)/);
-  assert.match(barSrc, /vv\.offsetTop/);
-  assert.match(barSrc, /addEventListener\('scroll',\s*syncKb\)/);
+  assert.match(barSrc, /onpointerdown:\s*prepareKeyboardOpen/);
+  assert.match(barSrc, /addEventListener\('resize',\s*syncKb\)/);
 
   const aeCss = read('src/styles/mobileAe.css');
   assert.match(aeCss, /body\.mobile-ui \.modal\.ae\.m-ae-mobile \.m-ae-kb-btn\s*\{\s*display:\s*inline-flex;\s*\}/);

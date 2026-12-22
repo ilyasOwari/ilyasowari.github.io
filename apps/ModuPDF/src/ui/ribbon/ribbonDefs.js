@@ -5,7 +5,6 @@ export const RIBBON = [
     { cmd: 'tool:select', icon: 'pointer', label: 'select', tip: 'tipSelect' }] },
   { id: 'blocks', label: 'gBlocks', items: [
     { cmd: 'edit', icon: 'edit', label: 'edit', tip: 'tipEdit' },
-    { cmd: 'delete', icon: 'trash', label: 'del', tip: 'tipDelete' },
     { cmd: 'tool:split', icon: 'split', label: 'split', tip: 'tipSplit' },
     { cmd: 'tool:crop', icon: 'crop', label: 'crop', tip: 'tipCrop' },
     { cmd: 'tool:cover', icon: 'cover', label: 'cover', tip: 'tipCover' },
@@ -17,16 +16,15 @@ export const RIBBON = [
     { cmd: 'insertText', icon: 'text', label: 'rbInsertText', tip: 'tipInsertText' },
     { cmd: 'insertImage', icon: 'image', label: 'rbInsertImage', tip: 'tipInsertImage' },
     { cmd: 'insertShapeMenu', icon: 'shape', label: 'rbInsertShape', tip: 'tipInsertShape', menu: true },
-    { cmd: 'insertTableMenu', icon: 'table', label: 'insertTable', tip: 'tipInsertTable', menu: true },
-    { cmd: 'blankPage', icon: 'page', label: 'blankPage', tip: 'tipBlank' }] },
+    { cmd: 'insertTableMenu', icon: 'table', label: 'insertTable', tip: 'tipInsertTable', menu: true }] },
   { id: 'flow', label: 'gFlow', items: [
     { cmd: 'freeFlow', icon: 'freeFlow', label: 'freeFlow', tip: 'tipFreeFlow' },
     { cmd: 'magnet', icon: 'magnet', label: 'magnet', tip: 'tipMagnet' },
-    { cmd: 'bgLock', icon: 'lockPage', label: 'bgLock', tip: 'tipBgLock' }] },
+    { cmd: 'textOnly', icon: 'textOnly', label: 'textOnlyBtn', tip: 'tipTextOnly' }] },
   { id: 'pageBg', label: 'gPageBg', items: [
     { cmd: 'alignCenter', icon: 'alignCenter', label: 'alignCenter', tip: 'tipAlignCenter' },
-    { cmd: 'bgMenu', icon: 'bgRemove', label: 'rbBgRemove', tip: 'tipBgRemove', menu: true },
     { cmd: 'whiteAll', icon: 'bgWhite', label: 'rbWhite', tip: 'tipWhiteAll' },
+    { cmd: 'watermarkMenu', icon: 'cover', label: 'rbRemoveWm', tip: 'tipRemoveWm', menu: true },
     { cmd: 'toggleImageMode', icon: 'image', label: 'imageModeBtn', tip: 'tipImageMode' },
     { cmd: 'pageSetup', icon: 'pageSetup', label: 'pageSetup', tip: 'tipPageSetup' },
     { cmd: 'pageNums', icon: 'pageNum', label: 'pageNums', tip: 'tipPageNums' },

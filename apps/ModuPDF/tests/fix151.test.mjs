@@ -196,7 +196,7 @@ test('fix151.5: Tablet PC-mode long-press opens context menu, double-tap opens D
     '../src/ui/modals/ae/aeToolbar.js',
     '../src/ui/modals/areaEditorObjects.js',
     '../src/ui/modals/areaEditor.js',
-    '../src/ui/workspace/pageView.js',
+    '../src/ui/workspace/pdfPageView.js',
     '../src/ui/workspace/pageViewHelpers.js',
     '../src/ui/workspace/interactionHelpers.js',
     '../src/ui/workspace/interactions.js',

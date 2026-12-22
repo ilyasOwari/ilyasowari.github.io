@@ -22,7 +22,7 @@ test('subset (keep) diagram parts are painted transparent unless they own a bg/o
 });
 
 test('pageView: parts overlapping other sources go transparent for every kind, not only text', () => {
-  const src = readFileSync(here('../src/ui/workspace/pageView.js'), 'utf8');
+  const src = readFileSync(here('../src/ui/workspace/pdfPageView.js'), 'utf8');
   assert.match(src, /overlapsOtherSrc && !part\.bgMode && !part\.opaqueCut\)/);
   assert.doesNotMatch(src, /overlapsOtherSrc && part\.kind === 'text'/);
   assert.match(src, /subsetPartTransparent\(part\)/);

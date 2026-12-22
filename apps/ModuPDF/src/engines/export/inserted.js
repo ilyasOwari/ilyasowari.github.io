@@ -15,6 +15,7 @@ const mstr = (m) => m.map(f).join(' ');
 
 export async function drawInsertedBlock(env, an, pageModel, b, xobjs, extraFonts, extraGs = new Map(), nextIdx = null) {
   if (b && b._autoPadFill && pageModel && pageModel.whiteBg) return [];
+  if (b && b._safeWatermark && pageModel && pageModel.hideWatermark) return [];
   const out = [];
   const doc = env.doc;
   const alloc = nextIdx || (() => { let n = 0; while (xobjs.has('PIM' + (++n))) {} return n; });

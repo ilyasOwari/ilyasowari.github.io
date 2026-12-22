@@ -49,7 +49,30 @@
 .app.show-before .page canvas.orig { display: block; }
 .app.show-before .page.has-orig .blocks, .app.show-before .page.has-orig .insert-layer, .app.show-before .page.has-orig .page-glyphs { visibility: hidden; }
 .page .blocks { position: absolute; inset: 0; z-index: 5; }
-.page .page-glyphs { z-index: 2; pointer-events: none; }
+.page .wm-blocks { z-index: 4; overflow: hidden; pointer-events: none; }
+.page .wm-blocks .block { pointer-events: auto; }
+.text-only-banner {
+  position: sticky; top: 8px; left: 0; z-index: 45; width: 100%; height: 0; overflow: visible;
+  display: flex; align-items: flex-start; justify-content: center; pointer-events: none; box-sizing: border-box;
+}
+.text-only-banner[hidden] { display: none !important; }
+.text-only-banner .tob-pill {
+  pointer-events: auto; display: inline-flex; align-items: center; gap: 12px;
+  width: fit-content; max-width: min(94%, 640px); padding: 6px 8px 6px 14px;
+  border-radius: 999px; background: rgba(254, 242, 242, .96); backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px); border: 1.5px solid #f87171;
+  color: #7f1d1d; font: 600 12.5px/1.25 var(--font); box-shadow: 0 6px 20px rgba(220, 38, 38, .18);
+}
+.text-only-banner .tob-msg { flex: 1; min-width: 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.mobile-ui .text-only-banner .tob-pill { gap: 8px; padding: 5px 6px 5px 11px; font-size: 11.5px; }
+.text-only-banner .tob-close {
+  flex: none; padding: 5px 14px; border-radius: 999px; border: 0;
+  background: #dc2626; color: #fff; font: 700 12px/1.1 var(--font); cursor: pointer;
+  box-shadow: 0 2px 6px rgba(220, 38, 38, .28);
+}
+.text-only-banner .tob-close:hover { background: #b91c1c; }
+.text-only-banner .tob-close:active { background: #991b1b; }
+.page .page-glyphs { z-index: 2; pointer-events: none; overflow: hidden; }
 .page .page-label { position: absolute; top: -18px; left: 0; font-size: 11px; color: var(--ink-3); }
 .page .page-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--ink-3); font-size: 13px; }
 .page.tool-split, .page.tool-erase, .page.tool-marquee { cursor: crosshair; }

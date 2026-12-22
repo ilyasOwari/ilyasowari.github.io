@@ -21,13 +21,14 @@ test('ModuPDF Step 2: RIBBON groups match Daylight Glass order with no spacer an
   assert.ok(mIdx >= 0 && blk[mIdx + 1] === 'ungroup', 'ungroup follows merge directly');
 
   const ins = groupCmds('insert');
-  assert.deepEqual(ins, ['insertText', 'insertImage', 'insertShapeMenu', 'insertTableMenu', 'blankPage'], 'insert group matches Metin – Görsel – Şekil – Tablo – Boş sayfa order without insertFlow');
+  assert.deepEqual(ins, ['insertText', 'insertImage', 'insertShapeMenu', 'insertTableMenu'], 'insert group matches Metin – Görsel – Şekil – Tablo order without insertFlow/blankPage');
 
-  assert.deepEqual(groupCmds('flow'), ['freeFlow', 'magnet', 'bgLock']);
+  assert.deepEqual(groupCmds('flow'), ['freeFlow', 'magnet', 'textOnly']);
   const pbg = groupCmds('pageBg');
   assert.equal(pbg[0], 'alignCenter', 'alignCenter is leftmost item in pageBg');
-  assert.ok(!pbg.includes('bgLock'), 'bgLock moved to flow group');
-  assert.ok(pbg.includes('resetPage') && pbg.includes('beforeAfter') && pbg.includes('pageSetup') && pbg.includes('bgMenu'));
+  assert.ok(!pbg.includes('bgLock'), 'bgLock moved off Ribbon');
+  assert.ok(!pbg.includes('bgMenu'), 'bgMenu moved to right-click menu');
+  assert.ok(pbg.includes('resetPage') && pbg.includes('beforeAfter') && pbg.includes('pageSetup') && pbg.includes('whiteAll'));
   assert.deepEqual(groupCmds('ocr'), ['scanMenu', 'tool:restoreArea']);
   assert.deepEqual(groupCmds('file'), ['settings', 'open', 'saveAs']);
 });

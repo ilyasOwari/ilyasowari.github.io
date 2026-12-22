@@ -27,6 +27,7 @@ import { canUseStoryPixelWorker, runPixelLayerInWorker } from './storyPixelBridg
 import { buildTextEntry, resolveVerticalTextOverlaps } from './storyTextEntries.js';
 import { liftGroupGlyphs } from './storyGlyphs.js';
 import { findSuspectOccludedGlyphs, markPixelOccludedGlyphs } from './storyOcclusion.js';
+import { getSafeWatermarkGlyphSet } from '../segmentation/safeWatermarks.js';
 
 export { matchEnclosingBubble, buildTextEntry, resolveVerticalTextOverlaps };
 
@@ -69,7 +70,7 @@ function isClippedAway(g) {
 export const outlinesUnder = (under, top) => !!under && !!top && (under.ca ?? 1) > 0.05
   && ((lumOf(under.rgb) < 95 && lumOf(top.rgb) >= 195) || (lumOf(under.rgb) < 110 && lumOf(top.rgb) - lumOf(under.rgb) >= 60));
 
-export function dedupShadowGlyphs(glyphs, skipGlyphs = null) {
+export function dedupShadowGlyphs(glyphs, skipGlyphs = null, pageBounds = null) {
   const vis = [];
   for (let i = 0; i < (glyphs || []).length; i++) {
     const g = glyphs[i];
@@ -83,6 +84,7 @@ export function dedupShadowGlyphs(glyphs, skipGlyphs = null) {
     const uni = g.uni ?? raw.uni ?? '';
     const b = g.ub || g.b || raw.ub || raw.b;
     if (!b || b.x1 <= b.x0 || b.y1 <= b.y0) continue;
+    if (pageBounds && (b.x1 <= 0 || b.x0 >= pageBounds.w || b.y1 <= 0 || b.y0 >= pageBounds.h)) continue;
     const rawStrokeLum = (raw.Tr === 1 || raw.Tr === 2) && raw.strokeRgb ? lumOf(raw.strokeRgb) : 255;
     vis.push({
       raw, idx, uni, b,
@@ -123,10 +125,11 @@ export function groupStoryLines(visGlyphs, M = null) {
 
 export function extractStoryTextGroups(an, { skipGlyphs = null, gfxOverride = null, matchBubbles = true } = {}) {
   const rawGlyphs = (an && an.interp && an.interp.glyphs) || [];
-  const vis = dedupShadowGlyphs(rawGlyphs, skipGlyphs);
+  const pw = (an && an.geo && an.geo.width) || 595, ph = (an && an.geo && an.geo.height) || 842;
+  const vis = dedupShadowGlyphs(rawGlyphs, skipGlyphs, { w: pw, h: ph });
   const M = (an && an.M) || null;
   const gfx = gfxOverride || (an && an.atoms && an.atoms.gfx) || [];
-  const pageArea = Math.max(1, ((an && an.geo && an.geo.width) || 595) * ((an && an.geo && an.geo.height) || 842));
+  const pageArea = Math.max(1, pw * ph);
   const lines = groupStoryLines(vis, M);
   if (!lines.length) return [];
 
@@ -388,7 +391,8 @@ export async function convertStoryPage(session, page, {
   // Step 1: every visible glyph becomes live text (diagram, table and clock
   // labels included); invisible Tr 3/7 and pixel-occluded buried glyphs stay out
   const groups = extractStoryTextGroups(an, { gfxOverride: gfx });
-  await liftGroupGlyphs(session, page, groups);
+  const safeWm0 = getSafeWatermarkGlyphSet(session, page.srcIndex, session && session._safeWmSigs);
+  await liftGroupGlyphs(session, page, groups, safeWm0);
 
   for (const g of groups) {
     const pdfOutline = storyOutlineStroke(g);
@@ -487,8 +491,20 @@ export async function convertStoryPage(session, page, {
       };
       outBlocks.push(ghostBlock);
     }
+    const safeWm = getSafeWatermarkGlyphSet(session, page.srcIndex, session && session._safeWmSigs);
     const entries = [];
-    for (const m of matched) entries.push(await buildTextEntry(m.group, m.enc, page, false));
+    for (const m of matched) {
+      const te = await buildTextEntry(m.group, m.enc, page, false);
+      if (te && te.block && Array.isArray(m.group.glyphs) && m.group.glyphs.length) {
+        const gIdx = (g) => g.idx ?? (g.raw && g.raw.idx);
+        const isSafe = safeWm.size && m.group.glyphs.every((g) => safeWm.has(gIdx(g)));
+        if (isSafe || (an.wmGlyphSet && an.wmGlyphSet.size && m.group.glyphs.every((g) => an.wmGlyphSet.has(gIdx(g))))) {
+          te.block.behind = true; te.block.watermark = true; te.block.free = true; if (isSafe) te.block._safeWatermark = true;
+          if (te.block.inserted) te.block.inserted.pageClip = { bx: te.block.x, by: te.block.y, bw: te.block.bw, bh: te.block.bh, rot: te.block.rot || 0, pw: pageW, ph: pageH };
+        }
+      }
+      entries.push(te);
+    }
     resolveVerticalTextOverlaps(entries, pageH);
     page.blocks = [...outBlocks, ...entries.map((e) => e.block)];
     page.erase = [{ x: 0, y: 0, w: pageW, h: pageH, mode: 'white', storyBaseWipe: true, ...(ghostBlock ? { cleanBgId: ghostBlock.id } : {}) }];
@@ -667,8 +683,20 @@ export async function convertStoryPage(session, page, {
   }
 
   // Step 4: picture pieces below, every text on top as its own block
+  const safeWm = getSafeWatermarkGlyphSet(session, page.srcIndex, session && session._safeWmSigs);
   const entries = [];
-  for (const m of matched) entries.push(await buildTextEntry(m.group, m.enc, page, pieces.length > 0));
+  for (const m of matched) {
+    const te = await buildTextEntry(m.group, m.enc, page, pieces.length > 0);
+    if (te && te.block && Array.isArray(m.group.glyphs) && m.group.glyphs.length) {
+      const gIdx = (g) => g.idx ?? (g.raw && g.raw.idx);
+      const isSafe = safeWm.size && m.group.glyphs.every((g) => safeWm.has(gIdx(g)));
+      if (isSafe || (an.wmGlyphSet && an.wmGlyphSet.size && m.group.glyphs.every((g) => an.wmGlyphSet.has(gIdx(g))))) {
+        te.block.behind = true; te.block.watermark = true; te.block.free = true; if (isSafe) te.block._safeWatermark = true;
+        if (te.block.inserted) te.block.inserted.pageClip = { bx: te.block.x, by: te.block.y, bw: te.block.bw, bh: te.block.bh, rot: te.block.rot || 0, pw: pageW, ph: pageH };
+      }
+    }
+    entries.push(te);
+  }
   resolveVerticalTextOverlaps(entries, pageH);
   const { visualBlocks, textBlocks, orderedStoryBlocks } = buildStoryBlocks(pieces, entries, page);
 

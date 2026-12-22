@@ -126,7 +126,10 @@ body.mobile-ui .app {
 .m-topbar, .m-dock, .m-tools, .m-tabs { touch-action: manipulation; }
 body.mobile-ui .page { touch-action: pan-x pan-y; }
 body.mobile-ui .block { touch-action: pan-x pan-y; }
-body.mobile-ui .block.selected { touch-action: none; }
+body.mobile-ui .block.selected,
+body.mobile-ui .block.selected *,
+body.mobile-ui .multi-bounds,
+body.mobile-ui .multi-bounds * { touch-action: none !important; }
 body.mobile-ui.m-browse-mode .block { cursor: default; touch-action: pan-x pan-y; }
 body.mobile-ui.m-browse-mode .block:hover::after { display: none; }
 
@@ -140,7 +143,6 @@ body.mobile-ui .main {
 
 body.mobile-ui .workspace {
   padding: 12px 10px 150px 16px;
-  -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
 }
 
@@ -294,8 +296,8 @@ body.mobile-ui .ftb .ftb-multi {
   display: none !important;
 }
 
-/* ---------- Text-Only Lock Mode (Mobile UI only; never blocks Paint cutouts) ---------- */
-body.mobile-ui.text-only-mode .block:not(.is-text-block):not(.scan-cutout) {
+/* ---------- Text-Only Lock Mode (PC & Mobile; never blocks Paint cutouts) ---------- */
+body.text-only-mode .block:not(.is-text-block):not(.scan-cutout) {
   pointer-events: none !important;
 }
 

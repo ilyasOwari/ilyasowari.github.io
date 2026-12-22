@@ -121,7 +121,7 @@ test('fix73.3 (Görev 3): wiped Story page skips full-page orig/clean rasters an
   assert.equal(mockBase.height, 2);
   assert.equal(fillCount, 1);
 
-  const pvSrc = fs.readFileSync(new URL('../src/ui/workspace/pageView.js', import.meta.url), 'utf8');
+  const pvSrc = fs.readFileSync(new URL('../src/ui/workspace/pdfPageView.js', import.meta.url), 'utf8');
   assert.match(pvSrc, /if\s*\(isWipedStoryPage\(page\)\)/, 'PageView.render must short-circuit rasters.get on wiped story pages');
 });
 
@@ -239,7 +239,7 @@ test('fix73.5 (Görev 5): initDocumentCorridors auto-converts only open + 1 look
 });
 
 test('fix73.6: live SVG text zTier priority and left-to-right row-band ordering for side-by-side singleton blocks', () => {
-  const pvSrc = fs.readFileSync(new URL('../src/ui/workspace/pageView.js', import.meta.url), 'utf8');
+  const pvSrc = fs.readFileSync(new URL('../src/ui/workspace/pdfPageView.js', import.meta.url), 'utf8');
   assert.match(pvSrc, /p\.obj\s*===\s*'text'/, 'edited text parts (p.obj === "text") must retain top live-text zTier');
 
   // Right speech bubble starts 6pt higher in Y than left speech bubble, but sits in the same horizontal band

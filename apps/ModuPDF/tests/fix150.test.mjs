@@ -224,7 +224,7 @@ test('fix150.6: real PDF verification (if present) + 750-line file limit + 1:1 i
     '../src/model/bgLock.js',
     '../src/model/clamp.js',
     '../src/core/freeOps.js',
-    '../src/ui/workspace/pageView.js',
+    '../src/ui/workspace/pdfPageView.js',
     '../src/ui/workspace/interactions.js',
   ];
   for (const rel of edited) {

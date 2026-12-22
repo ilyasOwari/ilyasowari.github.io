@@ -7,25 +7,58 @@ import { origSig } from '../text/origText.js';
 // 1x scale captures identical floating-point vector glyph outlines (k = 1/scale
 // in glyphGeom.js) while painting 4x fewer discarded scratch raster pixels.
 const SCALE = 1;
-export async function liftGroupGlyphs(session, page, groups) {
+function buildWmOriginTest(an, wmSet, scale) {
+  const gl = an && an.interp && an.interp.glyphs, M = an && an.M;
+  if (!wmSet || !wmSet.size || !gl || !M) return null;
+  const cell = new Map(), K = 10;
+  let n = 0;
+  for (const idx of wmSet) {
+    const g = gl[idx]; if (!g || g.x == null) continue;
+    const x = M[0] * g.x + M[2] * g.y + M[4], y = M[1] * g.x + M[3] * g.y + M[5];
+    const key = Math.round(x * K) + ',' + Math.round(y * K);
+    (cell.get(key) || cell.set(key, []).get(key)).push([x, y]);
+    n++;
+  }
+  if (!n) return null;
+  return (r) => {
+    const x = r.m[4] / scale, y = r.m[5] / scale, cx = Math.round(x * K), cy = Math.round(y * K);
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+      const a = cell.get((cx + i) + ',' + (cy + j));
+      if (a && a.some((q) => Math.abs(q[0] - x) < 0.05 && Math.abs(q[1] - y) < 0.05)) return true;
+    }
+    return false;
+  };
+}
+
+export async function liftGroupGlyphs(session, page, groups, safeWmSet = null) {
   try {
     if (!session || !session.pdfjs || typeof document === 'undefined' || !groups.length) return;
+    const an = session.analysis(page.srcIndex);
     const pg = await session.pdfjs.getPage(page.srcIndex + 1);
     const c = document.createElement('canvas');
     let G = null;
     try {
       await renderPage(pg, SCALE, c, false, true);
-      G = dropClippedAway(c._glyphs, session.analysis(page.srcIndex));
+      G = dropClippedAway(c._glyphs, an);
     } finally {
       c.width = 0; c.height = 0;
       try { pg.cleanup(); } catch { /* ignore */ }
     }
     if (!G || !G.recs.length) return;
-    const boxes = groups.map((g) => ({ g, b: g.b, a: (g.b.x1 - g.b.x0) * (g.b.y1 - g.b.y0) })).sort((x, y) => x.a - y.a);
-    const pad = 1.5;
+    const isWmRec = buildWmOriginTest(an, safeWmSet, G.scale);
+    const gIdx = (g) => g.idx ?? (g.raw && g.raw.idx);
+    const boxes = groups.map((g) => ({
+      g, b: g.b, a: (g.b.x1 - g.b.x0) * (g.b.y1 - g.b.y0),
+      wm: !!(safeWmSet && safeWmSet.size && Array.isArray(g.glyphs) && g.glyphs.length && g.glyphs.every((q) => safeWmSet.has(gIdx(q)))),
+    })).sort((x, y) => x.a - y.a);
+    const pad = 1.5, pw = (page && page.w) || 595, ph = (page && page.h) || 842;
     for (const r of G.recs) {
       const p = glyphCentre(r, G.scale);
-      const hit = boxes.find((q) => p.x >= q.b.x0 - pad && p.x <= q.b.x1 + pad && p.y >= q.b.y0 - pad && p.y <= q.b.y1 + pad);
+      if (p.x < -8 || p.x > pw + 8 || p.y < -8 || p.y > ph + 8) continue;
+      const wm = !!(isWmRec && isWmRec(r));
+      const hit = wm
+        ? boxes.find((q) => q.wm && p.x >= q.b.x0 - pad && p.x <= q.b.x1 + pad && p.y >= q.b.y0 - pad && p.y <= q.b.y1 + pad)
+        : boxes.find((q) => !q.wm && p.x >= q.b.x0 - pad && p.x <= q.b.x1 + pad && p.y >= q.b.y0 - pad && p.y <= q.b.y1 + pad);
       if (hit) (hit.g._recs || (hit.g._recs = [])).push(r);
     }
     groups._glyphScale = G.scale;
@@ -132,5 +165,6 @@ export function fitBlockToOrig(block, pageW = Infinity, pageH = Infinity) {
   block.x -= l; block.y -= t; block.bw += l + r; block.bh += t + b;
   block.x = Math.max(0, Math.min(Math.max(0, pageW - block.bw), block.x));
   block.y = Math.max(0, Math.min(Math.max(0, pageH - block.bh), block.y));
+  if (ins.pageClip) { ins.pageClip.bx = block.x; ins.pageClip.by = block.y; ins.pageClip.bw = block.bw; ins.pageClip.bh = block.bh; }
   return block;
 }

@@ -174,6 +174,7 @@ export function detectSafePatchSignals({ glyphs = [], gfx = [], bgItems = [], in
     pathCount: (gfx || []).length,
     realWordCount,
     visualAreaFrac: Math.round(visualAreaFrac * 1000) / 1000,
+    isRuledTable,
   };
 
   // Mixed pages with abundant real text (>=250 visible glyphs) alongside outlined board/artwork
@@ -211,6 +212,57 @@ export function detectSafePatchSignals({ glyphs = [], gfx = [], bgItems = [], in
 // a Canva/illustrated page with extractable text should still become flatBg.
 export function isHardSafePatch(sig) {
   return !!(sig && sig.isSafePatch && sig.reason !== 'heavyVisualLowText');
+}
+
+function hasFusedMultiCardMegaBlock(an, bodyColoredFills, isRuledTable) {
+  // 3-lock universal safety net: route to Story Mode only when Modular segmentation
+  // provably fused 3+ distinct colored text-bearing cards into one giant block.
+  if (isRuledTable) return false;
+  if (bodyColoredFills < 6) return false;
+  const pageArea = Math.max(1, ((an.geo && an.geo.width) || 595) * ((an.geo && an.geo.height) || 842));
+  const blocks = (an.seg && an.seg.blocks) || [];
+  const gfx = (an.atoms && an.atoms.gfx) || [];
+  const paras = ((an.atoms && an.atoms.paras) || []).filter((p) => p && p.b && !p.decor);
+  for (const b of blocks) {
+    if (!b || b.watermark || b._outerFrame || b._cleanBg || b._ghostBg || b.inserted) continue;
+    const bs = b.s || 1;
+    const bw = (b.bw || 0) * bs, bh = (b.bh || 0) * bs;
+    if ((bw * bh) / pageArea < 0.35) continue;
+    const bx0 = b.x - 2, by0 = b.y - 2, bx1 = b.x + bw + 2, by1 = b.y + bh + 2;
+    const seen = new Set();
+    const cards = [];
+    for (const g of gfx) {
+      if (!g || g.kind !== 'path' || !g.fill || !Array.isArray(g.rgb) || !g.b) continue;
+      const gw = g.b.x1 - g.b.x0, gh = g.b.y1 - g.b.y0;
+      if (gw < 60 || gh < 35) continue;
+      const [r, gr, bl] = g.rgb;
+      if (Math.min(r, gr, bl) > 235 || Math.max(r, gr, bl) < 35) continue;
+      if (g.b.x0 < bx0 || g.b.x1 > bx1 || g.b.y0 < by0 || g.b.y1 > by1) continue;
+      const key = `${Math.round(g.b.x0 / 12)},${Math.round(g.b.y0 / 12)},${Math.round(gw / 12)},${Math.round(gh / 12)}`;
+      if (seen.has(key)) continue;
+      // Ignore concentric/nested rings of one illustration (e.g. glow/bevel layers)
+      const gArea = gw * gh;
+      const concentric = cards.some((cb) => {
+        const iw = Math.min(cb.x1, g.b.x1) - Math.max(cb.x0, g.b.x0);
+        const ih = Math.min(cb.y1, g.b.y1) - Math.max(cb.y0, g.b.y0);
+        if (iw <= 0 || ih <= 0) return false;
+        const cArea = (cb.x1 - cb.x0) * (cb.y1 - cb.y0);
+        return iw * ih > 0.55 * Math.min(cArea, gArea);
+      });
+      if (concentric) continue;
+      seen.add(key);
+      cards.push(g.b);
+    }
+    if (cards.length < 3) continue;
+    let cardsWithText = 0;
+    for (const cb of cards) {
+      if (paras.some((p) => Math.min(p.b.x1, cb.x1) - Math.max(p.b.x0, cb.x0) > 12 && Math.min(p.b.y1, cb.y1) - Math.max(p.b.y0, cb.y0) > 6)) {
+        cardsWithText++;
+        if (cardsWithText >= 3) return true;
+      }
+    }
+  }
+  return false;
 }
 
 function isBodyColoredFill(a, headerCutY) {
@@ -315,6 +367,9 @@ export function classifyPageTier(an, { workDoc = null } = {}) {
   // into `safePatch` (which wipes selectable blocks); keep them modular so every block stays clickable.
   if (patchSig.isSafePatch && patchSig.reason === 'heavyVisualLowText' && (patchSig.metrics?.visibleGlyphs || 0) === 0) {
     return { tier: 'safePatch', reason: patchSig.reason, score: 0, metrics: extraMetrics };
+  }
+  if (hasFusedMultiCardMegaBlock(an, bodyColoredFills, !!patchSig.metrics?.isRuledTable)) {
+    return { tier: 'flatBg', reason: 'fusedMultiCard', score: Math.max(layer.score, T.storyScoreThreshold), metrics: extraMetrics };
   }
   return { tier: 'modular', reason: 'clean', score: layer.score, metrics: extraMetrics };
 }

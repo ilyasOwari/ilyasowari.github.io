@@ -40,6 +40,7 @@ function askPersistent() {
 function stateOf(session, view = {}) {
   const pages = session.pages.map((p) => ({
     id: p.id, srcIndex: p.srcIndex, w: p.w, h: p.h, blocks: p.blocks, deleted: p.deleted, erase: p.erase, whiteBg: p.whiteBg,
+    ...(p.hideWatermark ? { hideWatermark: true } : {}),
     keepOriginal: p.keepOriginal || [], initial: p.initial || null, natural: p.natural || null,
     ...(p._storyConverted ? { _storyConverted: true } : {}),
     ...(p._storyNoop ? { _storyNoop: true } : {}),

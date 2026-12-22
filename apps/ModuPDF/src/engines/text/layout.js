@@ -71,7 +71,7 @@ export function resolveChars(model, newParas, map, ctx) {
       j += ch.length;
     }
     j += 1; // '\n'
-    unifyCellFont(chars, ctx); // fix121: a cell whose font misses a typed letter -> one bundled face
+    unifyCellFont(chars, ctx, model); // fix121: a cell whose font misses a typed letter -> one bundled face
     out.push({ chars, marker: p.marker, ...(p.align ? { align: p.align } : {}), ...(p.cb ? { cb: { ...p.cb } } : {}) });
   });
   return out;
@@ -103,7 +103,8 @@ export function charAdvance(c) {
     const w = font.widthOf(c.draw.code);
     adv0 = (font.isType3 ? w * font.fontMatrix[0] : w / 1000) * g.hsize * k;
   } else {
-    adv0 = fallbackAdvance(c.draw.fb, c.ch) * g.hsize * k;
+    const fbScale = (c.draw && c.draw.fbScale > 0) ? c.draw.fbScale : 1;
+    adv0 = fallbackAdvance(c.draw.fb, c.ch) * g.hsize * k * fbScale;
   }
   const cs = (c.st && Number(c.st.cs)) || 0;
   if (!cs) return adv0;

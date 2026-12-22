@@ -305,11 +305,45 @@ export async function applySingleInsertedEdit(origBlock, objs, extraBox = undefi
   delete nextIns.fixedBox;
   // edited text: the closest bundled font to the original one (story text), unless the user chose a font
   const textChanged = paras.map((p) => p.text).join('\n') !== (oldIns.paras || []).map((p) => p.text || '').join('\n');
+  if (oldIns.origW > 0) nextIns.origW = oldIns.origW;
+  if (oldIns.origTotalW > 0) nextIns.origTotalW = oldIns.origTotalW;
+  if (oldIns.origLineCount > 0) nextIns.origLineCount = oldIns.origLineCount;
+  if (oldIns._calibrated) nextIns._calibrated = true;
   if (oldIns.editFont && textChanged && nextIns.font === oldIns.font) {
     const fam = (f) => 'lib:' + String(f || '').replace(/-[^-]*\.ttf$/, '');
     const was = fam(oldIns.font), now = fam(oldIns.editFont);
     nextIns.font = oldIns.editFont;
     for (const p of nextIns.paras) for (const r of p.st || []) if (r.s && r.s.f === was) r.s.f = now;
+  }
+  const userChangedFont = nextIns.font !== oldIns.font && !(oldIns.editFont && nextIns.font === oldIns.editFont);
+  const hasSizeChange = (ps, ops) => {
+    const szOf = (arr) => (arr || []).flatMap((p) => p.st || []).map((r) => (r.s && r.s.z > 0 ? Number(r.s.z) : 0)).filter(Boolean);
+    const a = szOf(ps), b = szOf(ops);
+    if (a.length !== b.length) return a.some((v) => Math.abs(v - (oldIns.size || 12)) > 0.05);
+    return a.some((v, idx) => Math.abs(v - b[idx]) > 0.05);
+  };
+  const userChangedSize = Math.abs((nextIns.size || 12) - (oldIns.size || 12)) > 0.05 || hasSizeChange(paras, oldIns.paras);
+  // First real edit replacing original PDF font outlines with a bundled font:
+  // calibrate font size so original line capacity matches the original rendered width.
+  if (textChanged && !oldIns._calibrated && !userChangedFont && !userChangedSize && (oldIns.orig || oldIns.origTotalW > 0)) {
+    const Lprobe = await layoutInserted({ ...nextIns, paras: oldIns.paras || nextIns.paras, maxW: 0, charSpacing: 0 });
+    const probeLines = Lprobe.lines || [];
+    const probeTotalW = probeLines.reduce((s, ln) => s + (ln.width || 0), 0);
+    const probeMaxW = Math.max(1, ...probeLines.map((ln) => ln.width || 0));
+    const targetTotalW = oldIns.origTotalW > 0 ? oldIns.origTotalW : Math.max(10, origBlock.bw * (origBlock.s || 1) - 2 * insPadding(oldIns));
+    const targetMaxW = oldIns.origW > 0 ? oldIns.origW : Math.max(10, origBlock.bw * (origBlock.s || 1) - 2 * insPadding(oldIns));
+    if (probeTotalW > 10 && targetTotalW > 10) {
+      const totalRatio = targetTotalW / probeTotalW;
+      const maxLineRatio = probeLines.length >= (oldIns.origLineCount || 1) ? Math.max(10, targetMaxW - 0.5) / probeMaxW : 1;
+      const wRatio = Math.min(totalRatio, maxLineRatio);
+      if (wRatio < 0.995) {
+        const scale = Math.max(0.76, Math.min(1, Math.floor(wRatio * 1000) / 1000));
+        nextIns.size = Math.max(5.5, Math.round(nextIns.size * scale * 100) / 100);
+        for (const p of nextIns.paras) if (Array.isArray(p.st)) for (const r of p.st) if (r.s && r.s.z) r.s.z = Math.max(5.5, Math.round(r.s.z * scale * 100) / 100);
+        if (oldIns.lineStep) nextIns.lineStep = oldIns.lineStep;
+      }
+    }
+    nextIns._calibrated = true;
   }
 
   let L0 = await layoutInserted(nextIns);
@@ -328,7 +362,7 @@ export async function applySingleInsertedEdit(origBlock, objs, extraBox = undefi
       nextIns.maxW = Math.round(maxInnerW);
       L0 = await layoutInserted(nextIns);
       let guard = 0;
-      while ((L0.w > maxInnerW * 1.02 || L0.h > maxInnerH * 1.02) && nextIns.size > 5.5 && guard++ < 28) {
+      while ((actualLineW(L0) > maxInnerW * 1.02 || L0.h > maxInnerH * 1.02) && nextIns.size > 5.5 && guard++ < 28) {
         const nextSz = Math.max(5.5, Math.round((nextIns.size - 0.5) * 10) / 10);
         const ratio = nextSz / Math.max(1, nextIns.size);
         nextIns.size = nextSz;
@@ -385,10 +419,11 @@ export async function applySingleInsertedEdit(origBlock, objs, extraBox = undefi
     origBlock.x = align === 'left' ? s0 : align === 'right' ? r0 - F.bw : oldCx - F.bw * 0.5;
     origBlock.x = Math.max(fr.x, Math.min(fr.x + fr.w - F.bw, origBlock.x));
     origBlock.y = Math.max(fr.y, Math.min(fr.y + fr.h - F.bh, oldCy - F.bh * 0.5));
-  } else if (fit) {
-    // inside the original lines: same left / right edge by alignment, same top
+  } else if (!nextBox && !fr) {
+    // free text stays anchored by alignment edge and top baseline even when shorter
     if (align === 'left') origBlock.x = oldX;
     else if (align === 'right') origBlock.x = Math.max(0, oldR - F.bw);
+    else origBlock.x = Math.max(0, oldCx - F.bw * 0.5);
     origBlock.y = oldY;
   }
   return true;
@@ -399,15 +434,23 @@ export async function applySingleInsertedEdit(origBlock, objs, extraBox = undefi
 // it sits in uses that frame's inner area instead (`fr`, never smaller than its
 // own lines). What still overflows shrinks the whole block's font size
 // together, only as much as needed. Returns the new layout, or null when it fits.
+const actualLineW = (L) => Math.max(0, ...((L && L.lines) || []).map((ln) => ln.width || 0));
+
 async function fitToOrigArea(ins, block, L0, fr = null) {
   const s = block.s || 1, pad = insPadding(ins);
-  const W = Math.max(block.bw * s, fr ? fr.w : 0) - 2 - 2 * pad;
+  const isLinked = !!(fr || block._link);
+  const W = isLinked
+    ? Math.max(block.bw * s, fr ? fr.w : 0) - 2 - 2 * pad
+    : Math.max(block.bw * s - 2 * pad, ins.origW || 0);
   const H = fr ? Math.max(block.bh * s, fr.h) - 2 * pad : block._link ? block.bh * s - 2 * pad : Infinity;
-  const over = (L) => L.w > W + 0.5 || L.h > H + 0.5;
+  const over = (L) => actualLineW(L) > W + 0.5 || L.h > H + 0.5;
   if (!(W > 10) || !over(L0)) return null;
-  const mw = W + 2 * pad + 0.5;
+  const mw = W + 2 * pad;
   if (!(ins.maxW > 0) || ins.maxW > mw) ins.maxW = mw;
   let L = await layoutInserted(ins), guard = 0;
+  // Unlinked free text only wraps downward and never auto-shrinks the user's font size;
+  // auto-shrink is reserved strictly for physically bounded linked bubbles / frames.
+  if (!isLinked) return L;
   while (over(L) && ins.size > MIN_FIT && guard++ < 40) {
     const nextSz = Math.max(MIN_FIT, Math.round((ins.size - 0.25) * 100) / 100);
     const r = nextSz / ins.size;

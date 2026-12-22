@@ -182,6 +182,6 @@ test('fix56.5: audit fixes — opaqueCut keeps vector cutouts opaque, isFlatScan
   assert.ok(streamText.includes('re f Q'), 'opaqueCut vector cutout should emit background fill rect');
 
   // 4. pageView.js refreshSelection keeps _outerFrame zIndex below content blocks
-  const pvSrc = readFileSync('src/ui/workspace/pageView.js', 'utf8');
+  const pvSrc = readFileSync('src/ui/workspace/pdfPageView.js', 'utf8');
   assert.ok(pvSrc.includes('!(b && b._outerFrame) ? 15 : rec.zTier'), 'refreshSelection must guard _outerFrame zIndex');
 });

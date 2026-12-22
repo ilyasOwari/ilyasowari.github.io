@@ -129,7 +129,7 @@ test('fix79: pending Story pages render crisp original PDF instead of broken Mod
   const modularPg = { id: 'p3', srcIndex: 2, _targetTier: 'modular', _pageMode: 'modular', version: 0 };
   assert.equal(isPendingStoryPage({ isStoryDoc: false }, modularPg), false);
 
-  const pvSrc = readSrc('src/ui/workspace/pageView.js');
+  const pvSrc = readSrc('src/ui/workspace/pdfPageView.js');
   assert.ok(pvSrc.includes('if (isPendingStoryPage(s, page))'),
     'PageView short-circuits pending Story pages to crisp original PDF before Modular ensurePage');
   const intSrc = readSrc('src/ui/workspace/interactions.js');

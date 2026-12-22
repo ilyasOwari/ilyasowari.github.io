@@ -105,8 +105,11 @@ export class RasterCache {
       const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
       return c;
     }
-    if (mode === 'clean' || mode === 'cleanWhite') {
-      return renderCleanPage(this.s, this.s.analysis(page.srcIndex), scale, c, { whiteBg: mode === 'cleanWhite' });
+    if (mode === 'clean' || mode === 'cleanWhite' || mode === 'cleanNoWm' || mode === 'cleanWhiteNoWm') {
+      return renderCleanPage(this.s, this.s.analysis(page.srcIndex), scale, c, {
+        whiteBg: mode === 'cleanWhite' || mode === 'cleanWhiteNoWm',
+        hideWatermark: mode === 'cleanNoWm' || mode === 'cleanWhiteNoWm',
+      });
     }
     const pdfjs = this.s && this.s.pdfjs;
     if (!pdfjs || page.srcIndex < 0 || page.srcIndex + 1 > (pdfjs.numPages || 0)) {

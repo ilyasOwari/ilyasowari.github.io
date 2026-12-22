@@ -400,15 +400,31 @@ export function setupMobileAeBar({
   let kbUnlocked = false;
   let wasKbOpen = false;
   let lastPaper = null;
+  let pendingKbTarget = null;
+  let pendingKbRange = null;
   const applyPaperInputMode = (mode) => {
     for (const p of modalEl.querySelectorAll('.te-paper')) {
       if (mode) p.setAttribute('inputmode', mode);
       else p.removeAttribute('inputmode');
     }
   };
+  const resolveKbTarget = () => {
+    const papers = [...modalEl.querySelectorAll('.te-paper')].filter((p) => p.offsetParent !== null);
+    const active = document.activeElement && document.activeElement.closest ? document.activeElement.closest('.te-paper') : null;
+    return (active && modalEl.contains(active)) ? active : ((lastPaper && lastPaper.isConnected && modalEl.contains(lastPaper)) ? lastPaper : papers[0]);
+  };
+  const captureRangeFor = (target) => {
+    const sel = typeof getSelection === 'function' ? getSelection() : null;
+    if (sel && sel.rangeCount && target && target.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+      return sel.getRangeAt(0).cloneRange();
+    }
+    return null;
+  };
   const lockKeyboard = (shouldBlur = false) => {
     kbUnlocked = false;
     wasKbOpen = false;
+    pendingKbTarget = null;
+    pendingKbRange = null;
     modalEl.classList.remove('ae-kb-unlocked', 'ae-kb-open');
     applyPaperInputMode('none');
     modalEl.style.top = '';
@@ -419,22 +435,30 @@ export function setupMobileAeBar({
       if (ae && modalEl.contains(ae) && typeof ae.blur === 'function') ae.blur();
     }
   };
+  const prepareKeyboardOpen = (e) => {
+    e.stopPropagation();
+    // Do NOT preventDefault on pointerdown: iOS Safari needs blur before click so
+    // the subsequent focus inside click triggers the virtual keyboard on tap 1.
+    const target = resolveKbTarget();
+    pendingKbTarget = target || null;
+    pendingKbRange = captureRangeFor(target);
+    applyPaperInputMode('text');
+    if (target && document.activeElement === target && typeof target.blur === 'function') target.blur();
+  };
   const openKeyboardAtCaret = () => {
-    const papers = [...modalEl.querySelectorAll('.te-paper')].filter((p) => p.offsetParent !== null);
-    const active = document.activeElement && document.activeElement.closest ? document.activeElement.closest('.te-paper') : null;
-    const target = (active && modalEl.contains(active)) ? active : ((lastPaper && lastPaper.isConnected && modalEl.contains(lastPaper)) ? lastPaper : papers[0]);
-    if (!target) return;
+    const target = (pendingKbTarget && pendingKbTarget.isConnected && modalEl.contains(pendingKbTarget))
+      ? pendingKbTarget
+      : resolveKbTarget();
+    if (!target) { pendingKbTarget = null; pendingKbRange = null; return; }
+    const savedRange = pendingKbRange || captureRangeFor(target);
     const sel = typeof getSelection === 'function' ? getSelection() : null;
-    let savedRange = null;
-    if (sel && sel.rangeCount && target.contains(sel.getRangeAt(0).commonAncestorContainer)) {
-      savedRange = sel.getRangeAt(0).cloneRange();
-    }
     kbUnlocked = true;
     modalEl.classList.add('ae-kb-unlocked');
     applyPaperInputMode('text');
-    // iOS Safari requires blur -> focus inside the same user gesture to re-read inputmode
     if (document.activeElement === target && typeof target.blur === 'function') target.blur();
-    if (typeof target.focus === 'function') target.focus();
+    if (typeof target.focus === 'function') {
+      try { target.focus({ preventScroll: true }); } catch { target.focus(); }
+    }
     if (sel) {
       try {
         sel.removeAllRanges();
@@ -449,6 +473,8 @@ export function setupMobileAeBar({
         }
       } catch { /* ignore invalid range */ }
     }
+    pendingKbTarget = null;
+    pendingKbRange = null;
   };
   const onBodyPaperTouch = (e) => {
     const p = e.target && e.target.closest ? e.target.closest('.te-paper') : null;
@@ -469,7 +495,7 @@ export function setupMobileAeBar({
     type: 'button',
     class: 'm-ae-open-kb',
     'data-testid': 'm-ae-open-kb',
-    onpointerdown: keepDown,
+    onpointerdown: prepareKeyboardOpen,
     onclick: (e) => { e.stopPropagation(); openKeyboardAtCaret(); },
     html: SVG_KB + `<span>${t('mAeOpenKb')}</span>`,
   });
@@ -498,13 +524,14 @@ export function setupMobileAeBar({
     cleanups.push(() => { kbCancel.remove(); kbApply.remove(); });
   }
 
-  // Virtual keyboard detection via visualViewport: pins top header to vv.offsetTop
-  // (iOS Safari scroll fix), hugs Row 1 to the keyboard, and re-locks on dismiss.
+  // Virtual keyboard detection via visualViewport resize only (no scroll listener,
+  // no modalEl.style.top mutation so iOS Safari never fights internal text scrolling).
   const baseH = Math.max(window.innerHeight || 0, (window.visualViewport && window.visualViewport.height) || 0);
+  let lastAppliedH = 0;
   const syncKb = () => {
     const vv = window.visualViewport;
     if (!vv || !baseH) return;
-    const kbOpen = vv.height < baseH * 0.75 && (baseH - vv.height) > 130;
+    const kbOpen = vv.height < baseH * 0.78 && (baseH - vv.height) > 120;
     modalEl.classList.toggle('ae-kb-open', kbOpen);
     if (kbOpen) {
       wasKbOpen = true;
@@ -512,10 +539,14 @@ export function setupMobileAeBar({
       modalEl.classList.add('ae-kb-unlocked');
       applyPaperInputMode('text');
       if (activeTab === 'para' || activeTab === 'space' || activeTab === 'format') setTab(null);
-      modalEl.style.top = Math.max(0, Math.round(vv.offsetTop || 0)) + 'px';
-      modalEl.style.height = Math.round(vv.height) + 'px';
-      modalEl.style.maxHeight = Math.round(vv.height) + 'px';
+      const nextH = Math.round(vv.height);
+      if (Math.abs(nextH - lastAppliedH) > 4) {
+        lastAppliedH = nextH;
+        modalEl.style.height = nextH + 'px';
+        modalEl.style.maxHeight = nextH + 'px';
+      }
     } else {
+      lastAppliedH = 0;
       modalEl.style.top = '';
       modalEl.style.height = '';
       modalEl.style.maxHeight = '';
@@ -529,10 +560,8 @@ export function setupMobileAeBar({
   };
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', syncKb);
-    window.visualViewport.addEventListener('scroll', syncKb);
     cleanups.push(() => {
       window.visualViewport.removeEventListener('resize', syncKb);
-      window.visualViewport.removeEventListener('scroll', syncKb);
       modalEl.style.top = '';
       modalEl.style.height = '';
       modalEl.style.maxHeight = '';

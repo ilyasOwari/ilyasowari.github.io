@@ -32,7 +32,7 @@ test('fix167.2: StoryQueue does NOT wrongly abort a converted Story page after c
   const sqSrc = read('src/app/storyQueue.js');
   assert.match(sqSrc, /if \(!page\._storyConverted && shouldCommit && !shouldCommit\(\)\) return \{ converted: false, aborted: true \};/);
   assert.doesNotMatch(sqSrc, /dbg-log/, 'no temporary debug logger left in storyQueue.js');
-  assert.doesNotMatch(read('src/ui/workspace/pageView.js'), /dbg-log/, 'no temporary debug logger left in pageView.js');
+  assert.doesNotMatch(read('src/ui/workspace/pdfPageView.js'), /dbg-log/, 'no temporary debug logger left in pageView.js');
 
   // Behavioral check: simulate convertStoryPage bumping page.version from 0 -> 1 and setting _storyConverted = true
   let finished = 0;
@@ -85,7 +85,7 @@ test('fix167.3: Story blocks/pages are never misclassified as full-page scan bac
     'src/engines/image/scanRegionOps.js',
     'src/engines/story/pageModes.js',
     'src/ui/workspace/workspace.js',
-    'src/ui/workspace/pageView.js',
+    'src/ui/workspace/pdfPageView.js',
     'src/ui/mobile/mobileShell.js',
     'src/ui/mobile/mobileDefs.js',
     'src/main.js',

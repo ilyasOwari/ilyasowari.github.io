@@ -34,7 +34,7 @@ test('moved normal block sets BOTH partTransparent=true AND partNeedsPreview=tru
     'moved block must require preview so boxes/images do not vanish leaving only naked SVG text');
 
   // Verify pageView defensive invariant & RAM-balanced preview cache
-  const pvSrc = readSrc('src/ui/workspace/pageView.js');
+  const pvSrc = readSrc('src/ui/workspace/pdfPageView.js');
   assert.ok(pvSrc.includes('const needsPrev = partNeedsPreview(part, b) || scaledUp || movedOnBg || overlapsOtherSrc || tp;'),
     'pageView must enforce tp => needsPrev defensively');
   assert.ok(pvSrc.includes('const PREVIEW_MAX = 60, PREVIEW_MAX_PX = 24e6;'),

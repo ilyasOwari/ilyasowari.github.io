@@ -50,6 +50,7 @@ export function buildSourceForms(doc, an, part, opts = {}) {
   const erase = part.erase || [];
   const removeSet = new Set([...((part.edit && part.edit.removeGlyphs) || []), ...(part.removedG || [])]);
   const whiteBg = !!opts.whiteBg;
+  const safeWm = opts.hideWatermark ? opts.safeWm : null;
   const inErase = (x, y) => erase.some((r) => inR(r, x, y));
   const fullyErased = (b) => erase.some((r) => boxContains(boxOfRect(r), b, 0.3));
   // object parts (area editor) draw exactly their own graphic items and glyphs
@@ -89,7 +90,7 @@ export function buildSourceForms(doc, an, part, opts = {}) {
   };
   const textPred = {
     removeGlyph: (g) => {
-      if (clippedAway(g) || g._occluded) return true;
+      if (clippedAway(g) || g._occluded || (safeWm && safeWm.has(g.idx))) return true;
       const isWmG = an.wmGlyphSet && an.wmGlyphSet.has(g.idx);
       if (part.watermark) return !isWmG;
       if (isWmG) return true;

@@ -6,7 +6,7 @@ import { openAllModels, applyTextEdit } from '../src/engines/text/editSession.js
 import { captureEditStyle, applyTypedStyle, readPara } from '../src/ui/modals/richText.js';
 import { parseHexRgb } from '../src/ui/workspace/scanFillBar.js';
 import { pickUniformClearStyle } from '../src/ui/modals/sectionEditorOps.js';
-import { shouldDropBlankCanvas } from '../src/ui/workspace/pageView.js';
+import { shouldDropBlankCanvas } from '../src/ui/workspace/pdfPageView.js';
 
 function mkNode(tag, attrs = {}) {
   const node = {

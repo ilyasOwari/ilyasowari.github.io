@@ -4,8 +4,24 @@ import { isForeign } from '../../model/blockState.js';
 import { coverBands } from '../../engines/export/coverOps.js';
 import { drawSvgTextLayers } from './insertedSvg.js';
 import { drawShapeOnCanvas } from './shapeSvg.js';
-import { drawGlyphSvg } from './glyphLayer.js';
+import { drawGlyphSvg, makeOccludedRecTest, makeSafeWmRecTest } from './glyphLayer.js';
+import { getSafeWatermarkGlyphSet } from '../../engines/segmentation/safeWatermarks.js';
 import { classifyPageTier } from '../../engines/story/pageModes.js';
+
+export const cleanBaseRasterMode = (page) => (page && page.whiteBg
+  ? (page.hideWatermark ? 'cleanWhiteNoWm' : 'cleanWhite')
+  : (page && page.hideWatermark ? 'cleanNoWm' : 'clean'));
+
+export const isHiddenWatermarkBlock = (page, b) => !!(page && page.hideWatermark && b && (b._safeWatermark || (b.watermark && !b._hasNonTextWm && Array.isArray(b.parts) && b.parts.every((p) => p && p.watermark))));
+
+export function makeHiddenGlyphTest(session, page, an, scale) {
+  const isOcc = makeOccludedRecTest(an, scale);
+  if (!(page && page.hideWatermark)) return isOcc;
+  const safeSet = getSafeWatermarkGlyphSet(session, page.srcIndex, session && session._safeWmSigs);
+  const isSafeWm = makeSafeWmRecTest(an, scale, safeSet);
+  if (!isSafeWm) return isOcc;
+  return isOcc ? (r) => isOcc(r) || isSafeWm(r) : isSafeWm;
+}
 
 // Auto-heal view.visible when a forced render targets a page actually sitting inside
 // the workspace viewport before IntersectionObserver has fired (e.g. initial open Page 1).

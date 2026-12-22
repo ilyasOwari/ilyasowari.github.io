@@ -42,7 +42,7 @@ export function restoreAll(s, snap) {
     const p = byId.get(id);
     if (!p) continue;
     if (st) restorePage(p, st);
-    else if (p.blocks) { p.blocks = null; p.initial = undefined; p.deleted = []; p.erase = []; p.keepOriginal = []; p.whiteBg = false; p.version = (p.version || 0) + 1; }
+    else if (p.blocks) { p.blocks = null; p.initial = undefined; p.deleted = []; p.erase = []; p.keepOriginal = []; p.whiteBg = false; p.hideWatermark = false; p.version = (p.version || 0) + 1; }
   }
   if ('pageNums' in snap) s.pageNums = snap.pageNums ? { ...snap.pageNums } : null;
   if ('oldPageNumsAsked' in snap) s.oldPageNumsAsked = !!snap.oldPageNumsAsked;

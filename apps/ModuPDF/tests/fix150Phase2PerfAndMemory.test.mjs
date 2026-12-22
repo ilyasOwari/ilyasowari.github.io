@@ -10,7 +10,7 @@ import {
   clearPreviews,
   touchPreviewPage,
   _previewCacheSizeForTest,
-} from '../src/ui/workspace/pageView.js';
+} from '../src/ui/workspace/pdfPageView.js';
 import { RasterCache, clearRasterStash, _rasterStashSizeForTest } from '../src/ui/workspace/rasterCache.js';
 import { stashPreview, clearStash } from '../src/ui/workspace/previewStash.js';
 import { ImageStore } from '../src/core/imageStore.js';
@@ -70,7 +70,7 @@ test('fix150.3 (DİĞER #16): PageView bounds preview cache to last 5 visited pa
   assert.equal(_previewCacheSizeForTest(), 0);
 
   // PageView.destroy() must purge previews for that page
-  const pvSrc = read('../src/ui/workspace/pageView.js');
+  const pvSrc = read('../src/ui/workspace/pdfPageView.js');
   assert.match(pvSrc, /destroy\(\)\s*\{[\s\S]*clearPreviews\(this\.page\.id\)/);
   assert.ok(!pvSrc.includes('}, 200);'), '200ms canvas-zero timer race removed from cachePreview');
 });

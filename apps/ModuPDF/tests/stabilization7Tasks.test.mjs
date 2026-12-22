@@ -68,7 +68,7 @@ function fakeDomEnv() {
 test('Task 1 + Guardrail 1: PageView setVisible(false) clears unselected block canvases while protecting active selection/modal, and collectSessionImageIds preserves undo images', async () => {
   const restoreDom = fakeDomEnv();
   try {
-    const { PageView } = await import('../src/ui/workspace/pageView.js');
+    const { PageView } = await import('../src/ui/workspace/pdfPageView.js');
     const page1 = { id: 'p1', w: 595, h: 842, blocks: [], deleted: [], erase: [], version: 1 };
     const page2 = { id: 'p2', w: 595, h: 842, blocks: [], deleted: [], erase: [], version: 1 };
     const app = {

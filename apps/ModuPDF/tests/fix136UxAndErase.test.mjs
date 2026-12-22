@@ -15,7 +15,7 @@ test('fix136.1: bg lock badge is a real workspace button, not exported, with con
   assert.match(badge, /askConfirmBgUnlock/);
   assert.doesNotMatch(badge, /window\.confirm/);
   assert.match(badge, /toggleBlocksBgLock|setBlocksBgLocked/);
-  assert.match(read('../src/ui/workspace/pageView.js'), /syncBgLockBadge/);
+  assert.match(read('../src/ui/workspace/pdfPageView.js'), /syncBgLockBadge/);
   const css = read('../src/styles/blocks.css');
   assert.match(css, /\.bg-lock-badge/);
   assert.match(css, /\.bg-lock-badge\.inside/);
@@ -52,7 +52,7 @@ test('fix136.2: deleted story pieces record footprints; clears apply only to pic
   recordDeletedFootprints(modular, [piece]);
   assert.equal(modular.deleted.length, 0);
   assert.match(read('../src/model/blockOps.js'), /recordDeletedFootprints\(page, gone\)/);
-  assert.match(read('../src/ui/workspace/pageView.js'), /clearStoryFootprints\(ctx, footClears, px\)/);
+  assert.match(read('../src/ui/workspace/pdfPageView.js'), /clearStoryFootprints\(ctx, footClears, px\)/);
   assert.match(read('../src/engines/export/inserted.js'), /keepLines: true/);
 });
 
@@ -107,7 +107,7 @@ test('fix136.7: split / crop pieces do not get the purple new-item glow; inserts
   assert.doesNotMatch(mc, /freshBlocks\s*=/);
   const ec = read('../src/app/editCommands.js');
   assert.ok((ec.match(/this\.freshBlocks = new Set/g) || []).length >= 3, 'real inserts still mark fresh blocks');
-  assert.match(read('../src/ui/workspace/pageView.js'), /just-inserted/);
+  assert.match(read('../src/ui/workspace/pdfPageView.js'), /just-inserted/);
 });
 
 test('fix136: i18n tr/en keys are 1:1', () => {

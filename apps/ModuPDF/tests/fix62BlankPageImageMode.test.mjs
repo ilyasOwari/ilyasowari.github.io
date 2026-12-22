@@ -163,7 +163,7 @@ test('fix62.4: Görsel Modu embeds all non-cutout blocks and stacks _scanCutout 
   assert.equal(isSafePatchEmbedded(page, imgBlk), false);
 
   // UI zTier & ghost-bg wiring check in pageView.js
-  const pvSrc = readFileSync(new URL('../src/ui/workspace/pageView.js', import.meta.url), 'utf8');
+  const pvSrc = readFileSync(new URL('../src/ui/workspace/pdfPageView.js', import.meta.url), 'utf8');
   assert.match(pvSrc, /isSafePatchEmbedded\(this\.page,\s*b\)/);
   assert.match(pvSrc, /b\._scanCutout\s*\?\s*6/);
 });

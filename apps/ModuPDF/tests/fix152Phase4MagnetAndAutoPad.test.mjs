@@ -146,7 +146,7 @@ test('fix152.4 (6.jpg / DİĞER #7): Beyaz sayfa (whiteBg) hides & skips exporti
   // When whiteBg is ON, drawInsertedBlock skips _autoPadFill completely
   const opsHidden = await drawInsertedBlock({ doc: null }, null, p2, p2.blocks[0], new Map(), new Map());
   assert.deepEqual(opsHidden, [], 'whiteBg=true suppresses _autoPadFill in PDF export');
-  assert.match(read('../src/ui/workspace/pageView.js'), /if\s*\(this\.page\.whiteBg\s*&&\s*b\._autoPadFill\)\s*continue;/);
+  assert.match(read('../src/ui/workspace/pdfPageView.js'), /this\.page\.whiteBg\s*&&\s*b\._autoPadFill/);
 
   // Right-click menu on an _autoPadFill block exposes per-page and per-batch removal
   const fakeApp = {

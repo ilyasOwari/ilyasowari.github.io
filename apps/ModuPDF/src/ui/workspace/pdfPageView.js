@@ -20,11 +20,11 @@ import { imgSrc } from '../../core/imageStore.js';
 import { isFlatScanPage, isSafePatchEmbedded } from '../../engines/image/scanRegionOps.js';
 import { promoteOrphanInkBlocks } from '../../engines/segmentation/orphanInk.js';
 import { stashPreview, unstashPreview, clearStash } from './previewStash.js';
-import { assignGlyphs, dropInRects, glyphSvg, makeWmRecTest, makePartSkipTest, makeOccludedRecTest } from './glyphLayer.js';
+import { assignGlyphs, dropInRects, glyphSvg, makeWmRecTest, makePartSkipTest } from './glyphLayer.js';
 import { syncSelOutline } from './selOutline.js';
 import { syncBgLockBadge, pruneBgLockBadges } from './bgLockBadge.js';
 import { storyFootClearsFor, clearStoryFootprints } from '../../model/deletedFootprints.js';
-import { shouldDropBlankCanvas, dropIfBlank, isWipedStoryPage, paintWipedStoryBase, snapshotPageView, isPendingStoryPage, runOrDebouncePreview, rescalePageVisuals, canSkipZoomRepaint, ensureViewVisibleIfOnScreen } from './pageViewHelpers.js';
+import { shouldDropBlankCanvas, dropIfBlank, isWipedStoryPage, paintWipedStoryBase, snapshotPageView, isPendingStoryPage, runOrDebouncePreview, rescalePageVisuals, canSkipZoomRepaint, ensureViewVisibleIfOnScreen, cleanBaseRasterMode, isHiddenWatermarkBlock, makeHiddenGlyphTest } from './pageViewHelpers.js';
 import { resolvePendingRasterPad } from '../../engines/pdf/autoPadFill.js';
 
 export { shouldDropBlankCanvas };
@@ -89,6 +89,7 @@ export class PageView {
     this.app = app; this.page = page;
     this.base = h('canvas', { class: 'base' });
     this.orig = null;
+    this.wmBlocksEl = h('div', { class: 'blocks wm-blocks' });
     this.blocksEl = h('div', { class: 'blocks' });
     this.bgLockLayerEl = h('div', { class: 'bg-lock-layer' });
     this.multiBoundsEl = h('div', { class: 'multi-bounds', hidden: true },
@@ -99,7 +100,7 @@ export class PageView {
     this.loadingEl = h('div', { class: 'page-loading' }, t('loading'));
     this.preparingEl = h('div', { class: 'page-preparing', hidden: true },
       h('div', { class: 'pp-badge' }, h('div', { class: 'spinner' }), h('span', { class: 'pp-txt' }, t('storyPagePreparing'))));
-    this.el = h('div', { class: 'page', 'data-page-id': page.id }, this.label, this.base, this.blocksEl, this.bgLockLayerEl, this.multiBoundsEl, this.findEl, this.guidesEl, this.loadingEl, this.preparingEl);
+    this.el = h('div', { class: 'page', 'data-page-id': page.id }, this.label, this.base, this.wmBlocksEl, this.blocksEl, this.bgLockLayerEl, this.multiBoundsEl, this.findEl, this.guidesEl, this.loadingEl, this.preparingEl);
     this.blockEls = new Map();
     this.visible = false;
     this.token = 0;
@@ -273,7 +274,7 @@ export class PageView {
       const an = page.srcIndex !== null ? s.analysis(page.srcIndex) : null;
       const useCleanBase = !!(an && page._pageMode !== 'safePatch' && pageHasBackgroundUnderBlocks(an, page));
       const baseRaster = useCleanBase
-        ? await this.app.rasters.get(page, scale, page.whiteBg ? 'cleanWhite' : 'clean')
+        ? await this.app.rasters.get(page, scale, cleanBaseRasterMode(page))
         : (page.whiteBg ? await this.app.rasters.get(page, scale, true) : orig);
       if (token !== this.token) return;
       if (!orig || !orig.width || !orig.height || !baseRaster || !baseRaster.width || !baseRaster.height) return;
@@ -325,21 +326,12 @@ export class PageView {
     const rawHoles = clean
       ? (this.page.erase || []).filter((r) => !(r.baked && !r.fill))
       : this.holes();
-    const movedHoles = [];
-    if (clean) {
-      for (const b of this.page.blocks || []) {
-        if (isForeign(b)) continue;
-        for (const part of b.parts || []) {
-          if (!part.src || part.addedText || part.addedTable) continue;
-          if (!isPartIdentity(b, part)) {
-            movedHoles.push({ ...part.src, mode: this.page.whiteBg ? 'white' : 'natural' });
-          }
-        }
-      }
+    // clean === true: seamless background already kept by renderCleanPage; only raster orphanInk needs a hole.
+    const orphanHoles = [];
+    if (clean) for (const b of this.page.blocks || []) if (b._orphanInk && !isForeign(b)) {
+      for (const part of b.parts || []) if (part.src && !part.addedText && !part.addedTable && !isPartIdentity(b, part)) orphanHoles.push({ ...part.src, mode: this.page.whiteBg ? 'white' : 'natural' });
     }
-    const holes = clean
-      ? rawHoles.concat(movedHoles, (this.page.deleted || []).filter((d) => d.fill || d.mode === 'white'))
-      : rawHoles;
+    const holes = clean ? rawHoles.concat(orphanHoles, (this.page.deleted || []).filter((d) => d.fill || d.mode === 'white')) : rawHoles;
     for (const r of holes.filter((x) => !x.fill).concat(holes.filter((x) => x.fill))) {
       const hasPoly = Array.isArray(r.poly) && r.poly.length >= 3;
       if (hasPoly) { ctx.save(); ctx.beginPath(); r.poly.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x * scale, p.y * scale) : ctx.lineTo(p.x * scale, p.y * scale))); ctx.closePath(); ctx.clip(); }
@@ -361,26 +353,30 @@ export class PageView {
     const seen = new Set();
     const sel = this.app.session.selection;
     let prevEl = null;
+    let prevWmEl = null;
     for (const b of this.textSpillOrder()) {
-      if (this.page.whiteBg && b._autoPadFill) continue;
+      if ((this.page.whiteBg && b._autoPadFill) || isHiddenWatermarkBlock(this.page, b)) continue;
       seen.add(b.id);
+      const isWmLayer = !!(b.watermark || b._safeWatermark);
+      const hostEl = isWmLayer ? this.wmBlocksEl : this.blocksEl;
       let rec = this.blockEls.get(b.id);
       if (!rec) {
         const el = h('div', { class: 'block', 'data-block-id': b.id });
         HANDLES.forEach((hd) => el.append(h('div', { class: 'handle ' + hd, 'data-handle': hd })));
         rec = { el, key: null };
         this.blockEls.set(b.id, rec);
-        this.blocksEl.append(el);
+        hostEl.append(el);
       }
-      if (rec.el.previousElementSibling !== prevEl) {
-        if (!prevEl) this.blocksEl.prepend(rec.el);
-        else prevEl.after(rec.el);
+      const pRef = isWmLayer ? prevWmEl : prevEl;
+      if (rec.el.parentNode !== hostEl || rec.el.previousElementSibling !== pRef) {
+        if (!pRef) hostEl.prepend(rec.el);
+        else pRef.after(rec.el);
       }
-      prevEl = rec.el;
+      if (isWmLayer) prevWmEl = rec.el; else prevEl = rec.el;
       this.position(b, rec.el);
       const isGhost = !!(b._cleanBg || b._ghostBg || isSafePatchEmbedded(this.page, b));
       const partIdFlags = (b.parts || []).map((p) => (p.src ? (isPartIdentity(b, p) ? 1 : 0) : 2));
-      const key = JSON.stringify([b.parts, partIdFlags, b.s, b.bw, b.bh, b.rot || 0, b.inserted ? b.inserted : 0, b.erase || 0, isGhost ? 1 : 0, b._storyVisual ? 1 : 0, scale, this.z, this.page.whiteBg, useCleanBase, b.box || 0, !!b.free, this.page._repaintSeq || 0, b._storyVisual ? (this.page.deleted || []).filter((d) => d && d.storyFoot).length : 0]);
+      const key = JSON.stringify([b.parts, partIdFlags, b.s, b.bw, b.bh, b.rot || 0, b.inserted ? b.inserted : 0, b.erase || 0, isGhost ? 1 : 0, b._storyVisual ? 1 : 0, scale, this.z, this.page.whiteBg, !!this.page.hideWatermark, useCleanBase, b.box || 0, !!b.free, this.page._repaintSeq || 0, b._storyVisual ? (this.page.deleted || []).filter((d) => d && d.storyFoot).length : 0]);
       rec.el.classList.toggle('free', !!b.free);
       rec.el.classList.toggle('story-visual', !!b._storyVisual);
       rec.el.classList.toggle('behind', !!b.behind);
@@ -455,7 +451,7 @@ export class PageView {
       try { an = this.app.session.analysis(this.page.srcIndex); } catch { an = null; }
       if (an && parts.some((p) => p.watermark)) { try { isWm = makeWmRecTest(an, G.scale); } catch { isWm = null; } }
       if (an) { try { skipPart = makePartSkipTest(an, parts, G.scale); } catch { skipPart = null; } }
-      if (an) { try { isOcc = makeOccludedRecTest(an, G.scale); } catch { isOcc = null; } }
+      if (an) { try { isOcc = makeHiddenGlyphTest(this.app.session, this.page, an, G.scale); } catch { isOcc = null; } }
     }
     const { own, rest } = assignGlyphs(G, parts, isWm, skipPart, isOcc);
     this._glyphOwn = own;
@@ -510,11 +506,11 @@ export class PageView {
     if (!this.multiBoundsEl) return;
     const sel = this.app.session.selection;
     if (sel.pageId !== this.page.id || sel.ids.size < 2) { this.multiBoundsEl.hidden = true; return; }
-    const bs = (this.page.blocks || []).filter((b) => !(b._cleanBg || b._ghostBg || isSafePatchEmbedded(this.page, b)) && sel.ids.has(b.id));
+    const bs = (this.page.blocks || []).filter((b) => !(b._cleanBg || b._ghostBg || isSafePatchEmbedded(this.page, b) || isHiddenWatermarkBlock(this.page, b)) && sel.ids.has(b.id));
     if (bs.length < 2) { this.multiBoundsEl.hidden = true; return; }
     const rs = bs.map(blockRect);
-    const x0 = Math.min(...rs.map((r) => r.x)), y0 = Math.min(...rs.map((r) => r.y));
-    const x1 = Math.max(...rs.map((r) => r.x + r.w)), y1 = Math.max(...rs.map((r) => r.y + r.h));
+    const x0 = Math.max(0, Math.min(...rs.map((r) => r.x))), y0 = Math.max(0, Math.min(...rs.map((r) => r.y)));
+    const x1 = Math.min(this.page.w, Math.max(...rs.map((r) => r.x + r.w))), y1 = Math.min(this.page.h, Math.max(...rs.map((r) => r.y + r.h)));
     const z = this.z;
     this.multiBoundsEl.hidden = false;
     Object.assign(this.multiBoundsEl.style, { left: x0 * z + 'px', top: y0 * z + 'px', width: (x1 - x0) * z + 'px', height: (y1 - y0) * z + 'px' });
@@ -549,9 +545,9 @@ export class PageView {
         if (ob === b || ob.behind || isForeign(ob)) return false;
         return (ob.parts || []).some((op) => op.src && Math.min(part.src.x + part.src.w, op.src.x + op.src.w) - Math.max(part.src.x, op.src.x) > 1 && Math.min(part.src.y + part.src.h, op.src.y + op.src.h) - Math.max(part.src.y, op.src.y) > 1);
       }));
-      const tp = partTransparent(part, b) || overOuterFrame || (overlapsOtherSrc && !part.bgMode && !part.opaqueCut) || subsetPartTransparent(part);
       const scaledUp = !isForeign(b) && !part.bgMode && ps > 1.015;
       const movedOnBg = useCleanBase && !isForeign(b) && !isPartIdentity(b, part);
+      const tp = partTransparent(part, b) || overOuterFrame || (overlapsOtherSrc && !part.bgMode && !part.opaqueCut) || subsetPartTransparent(part) || (useCleanBase && !part.bgMode && !part.opaqueCut && (movedOnBg || partNeedsPreview(part, b) || scaledUp));
       const needsPrev = partNeedsPreview(part, b) || scaledUp || movedOnBg || overlapsOtherSrc || tp;
       const pxs = scale * ps;
       const prevScale = scaledUp ? Math.min(pxs, Math.sqrt(16e6 / Math.max(1, part.dw * part.dh))) : pxs;
@@ -563,7 +559,7 @@ export class PageView {
       if (prevSnap && prevSnap.width) ctx.drawImage(prevSnap, 0, 0, c.width, c.height);
       else {
         if (!tp) { ctx.fillStyle = this.page.whiteBg ? '#fff' : rgbCss(this.natural()); ctx.fillRect(0, 0, c.width, c.height); }
-        if (!isForeign(b) && (!tp || (!part.clip && !part.cut && !part.obj)) && !part.bgMode && raster && raster.width > 0 && raster.height > 0) ctx.drawImage(raster, part.src.x * scale, part.src.y * scale, sw * scale, sh * scale, 0, 0, Math.round(sw * cwScale), Math.round(sh * cwScale));
+        if (!isForeign(b) && (!tp || (!part.clip && !part.cut && !part.obj)) && !(tp && useCleanBase && part.edit) && !part.bgMode && raster && raster.width > 0 && raster.height > 0) ctx.drawImage(raster, part.src.x * scale, part.src.y * scale, sw * scale, sh * scale, 0, 0, Math.round(sw * cwScale), Math.round(sh * cwScale));
       }
       // whole-pixel copy for untouched parts (avoids fractional resampling blur)
       if (!needsPrev && !prevSnap && Math.abs(ps - 1) < 1e-9 && !tp && !isForeign(b) && !part.bgMode && part.dw <= part.src.w + 1e-6 && part.dh <= part.src.h + 1e-6 && raster && raster.width > 0 && raster.height > 0) {

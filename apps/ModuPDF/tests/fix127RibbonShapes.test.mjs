@@ -18,22 +18,23 @@ import {
 import { shapeLocalPdfOps, shapePdfOps } from '../src/engines/shapes/shapePdf.js';
 import { drawInsertedItems } from '../src/engines/export/inserted.js';
 
-test('fix127: Ribbon Ekle group removes insertFlow and uses exact Metin – Görsel – Şekil – Tablo – Boş sayfa order', () => {
+test('fix127: Ribbon Ekle group removes insertFlow/blankPage and uses exact Metin – Görsel – Şekil – Tablo order', () => {
   const ins = RIBBON.find((g) => g.id === 'insert');
   assert.ok(ins, 'insert group exists');
   const flat = ins.items.flatMap((it) => it.items || [it]);
   assert.equal(flat.some((x) => x.cmd === 'insertFlow'), false, 'insertFlow removed from Ribbon');
+  assert.equal(flat.some((x) => x.cmd === 'blankPage'), false, 'blankPage removed from Ribbon');
   assert.deepEqual(
     flat.map((x) => x.cmd),
-    ['insertText', 'insertImage', 'insertShapeMenu', 'insertTableMenu', 'blankPage'],
+    ['insertText', 'insertImage', 'insertShapeMenu', 'insertTableMenu'],
   );
   assert.deepEqual(
     flat.map((x) => tr[x.label]),
-    ['Metin', 'Görsel', 'Şekil', 'Tablo', 'Boş sayfa'],
+    ['Metin', 'Görsel', 'Şekil', 'Tablo'],
   );
   assert.deepEqual(
     flat.map((x) => en[x.label]),
-    ['Text', 'Image', 'Shape', 'Table', 'Blank page'],
+    ['Text', 'Image', 'Shape', 'Table'],
   );
   // Right-click context menu keeps optional flow inclusion
   assert.equal(tr.ctxIncludeLayout, 'Akışa dahil et');
@@ -151,7 +152,7 @@ test('fix127: Emoji popover smoothness CSS & explicit img dimensions + all modif
     '../src/ui/workspace/shapeInteractions.js',
     '../src/ui/ribbon/ribbonDefs.js',
     '../src/app/editCommands.js',
-    '../src/ui/workspace/pageView.js',
+    '../src/ui/workspace/pdfPageView.js',
     '../src/ui/workspace/interactions.js',
     '../src/ui/workspace/floatingToolbar.js',
     '../src/main.js',
