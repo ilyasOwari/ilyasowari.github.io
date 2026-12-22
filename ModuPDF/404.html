@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="refresh" content="0; url=/">
+  <title>ModuPDF</title>
+  <script>
+    (function () {
+      var segs = (window.location.pathname || '/').split('/').filter(Boolean);
+      var isUuid = function (s) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s); };
+      var target = (segs.length >= 2 && !isUuid(segs[0])) ? ('/' + segs[0] + '/') : '/';
+      window.location.replace(target);
+    })();
+  </script>
+</head>
+<body style="font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;color:#334155;">
+  <p>Yönlendiriliyor… <a href="./" style="color:#2563eb;">Ana sayfaya dön</a></p>
+</body>
+</html>

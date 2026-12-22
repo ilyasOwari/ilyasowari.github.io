@@ -1,0 +1,544 @@
+// Mobile / Vertical (<= 2:3) Ergonomic Shell:
+// Minimal Top Bar (Geri · İleri · Çoklu · Belge adı... · Metin · Aç · Kaydet)
+// + Floating Status Pills (Active Tool / Multi-Select / Paste)
+// + Two-Tier Bottom Dock (Contextual Selection or Category Tools + 6 Color Tabs).
+import { h, clear } from '../common/dom.js';
+import { t } from '../../i18n/i18n.js';
+import { toast } from '../common/toast.js';
+import { icon } from '../../../assets/icons/icons.js';
+import {
+  getUiModePref, setUiModePref, resolveMobileUi,
+  isTouchDevice, isWideMobileViewport,
+  getTextOnlyPref, setTextOnlyPref,
+} from './mobileMode.js';
+import {
+  MOBILE_TABS, MOBILE_PC_TAB, MOBILE_SINGLE_ACTIONS, MOBILE_MULTI_ACTIONS,
+} from './mobileDefs.js';
+import { openAdvancedSheet, openSaveSheet, closeMobileSheet } from './mobileSheets.js';
+import { MobileDepotTray } from './mobileDepotTray.js';
+import { isLinkSelection } from '../../model/blockLinks.js';
+
+const LONG_PRESS_MS = 460;
+
+export class MobileShell {
+  constructor(app) {
+    this.app = app;
+    this.pref = getUiModePref();
+    this.active = false;
+    this.activeTab = 'blocks';
+    this.depotOpen = false;
+    this.depotTray = new MobileDepotTray(app);
+    this.forceCategoryTab = false;
+    this.pasteDismissedSeq = -1;
+    this._lastSelSig = '';
+    this._beforeAfterToggled = false;
+    this.topEl = null;
+    this.dockEl = null;
+    this.pillsEl = null;
+    this.toolsEl = null;
+    this.tabsEl = null;
+    this.edgeDepotEl = null;
+    this.topBtns = new Map();
+    this.toolBtns = new Map();
+    this.tabBtns = new Map();
+    this._mounted = false;
+    this._onResize = () => this.syncViewport();
+    if (typeof window !== 'undefined') window.addEventListener('resize', this._onResize);
+    this.syncViewport({ initial: true });
+    // Restore text-only preference (defaults false; active only while in Mobile UI)
+    this.setTextOnly(getTextOnlyPref(), { silent: true });
+  }
+
+  mount() {
+    if (this._mounted || typeof document === 'undefined') return;
+    this._mounted = true;
+    const appEl = document.getElementById('app');
+    if (!appEl) return;
+    this.topEl = h('header', { id: 'mobile-topbar', class: 'm-topbar', 'data-testid': 'mobile-topbar', hidden: true });
+    this.pillsEl = h('div', { id: 'mobile-pills', class: 'm-pills', 'data-testid': 'mobile-pills', hidden: true });
+    this.toolsEl = h('div', { class: 'm-tools', 'data-testid': 'mobile-tools' });
+    this.tabsEl = h('div', { class: 'm-tabs', 'data-testid': 'mobile-tabs' });
+    this.dockEl = h('nav', { id: 'mobile-dock', class: 'm-dock', 'data-testid': 'mobile-dock', hidden: true }, this.toolsEl, this.tabsEl);
+    this.edgeDepotEl = h('button', {
+      type: 'button', id: 'mobile-edge-depot', class: 'm-edge-depot',
+      'data-testid': 'm-edge-depot', hidden: true,
+      onclick: (e) => { e.stopPropagation(); this.toggleDepot(); },
+    });
+    const ribbonEl = document.getElementById('ribbon');
+    if (ribbonEl && ribbonEl.parentNode === appEl) appEl.insertBefore(this.topEl, ribbonEl);
+    else appEl.prepend(this.topEl);
+    appEl.append(this.edgeDepotEl, this.pillsEl, this.dockEl);
+    this.renderStatic();
+  }
+
+  setUiModePref(mode) {
+    this.pref = setUiModePref(mode);
+    this.syncViewport();
+  }
+
+  setTextOnly(on, { silent = false } = {}) {
+    const v = setTextOnlyPref(on);
+    this.app.textOnlyMode = v;
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.classList.toggle('text-only-mode', !!v);
+    }
+    if (v && this.app.session && this.app.session.selection.ids.size) {
+      this.app.filterSelectionForTextOnly && this.app.filterSelectionForTextOnly();
+    }
+    if (!silent) toast(t(v ? 'mTextOnlyOn' : 'mTextOnlyOff'));
+    if (this.app.ribbon) this.app.ribbon.update();
+    if (this.app.syncTextOnlyBanner) this.app.syncTextOnlyBanner();
+    this.sync();
+  }
+
+  toggleDepot() {
+    this.depotOpen = !this.depotOpen;
+    if (!this.depotOpen) this.depotTray.closePreview();
+    this.sync();
+  }
+
+  setMultiSelect(on) {
+    const v = !!on;
+    this.app.mobileMultiSelect = v;
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.classList.toggle('m-multi-active', v);
+    }
+    this.sync();
+  }
+
+  syncViewport({ initial = false } = {}) {
+    const w = typeof window !== 'undefined' ? window.innerWidth : 1280;
+    const hgt = typeof window !== 'undefined' ? window.innerHeight : 800;
+    const next = resolveMobileUi(this.pref, w, hgt, isTouchDevice());
+    this.isWide = isWideMobileViewport(w);
+    const changed = next !== this.active;
+    this.active = next;
+    if (typeof document !== 'undefined') {
+      document.body && document.body.classList.toggle('mobile-ui', next);
+      document.body && document.body.classList.toggle('text-only-mode', !!this.app.textOnlyMode);
+      document.documentElement && document.documentElement.classList.toggle('mobile-ui', next);
+    }
+    if (changed && !initial) {
+      closeMobileSheet();
+      if (!next && this.app.mobileMultiSelect) this.setMultiSelect(false);
+      if (this.app.session) {
+        if (next && this.app.sidebar && !this.app.sidebar.collapsed) this.app.sidebar.setCollapsed(true);
+        if (this.app.floating) this.app.floating.show();
+        if (!next && this.app.ribbon) this.app.ribbon.fit();
+        requestAnimationFrame(() => {
+          if (this.app.workspace && this.app.session) this.app.workspace.fitWidth(next ? 1.5 : 1.5);
+        });
+      }
+    }
+    if (this.app.syncTextOnlyBanner) this.app.syncTextOnlyBanner();
+    this.sync();
+  }
+
+  relabel() {
+    if (!this._mounted) return;
+    this.renderStatic();
+    this.sync();
+  }
+
+  renderStatic() {
+    if (!this.topEl || !this.tabsEl) return;
+    clear(this.topEl);
+    this.topBtns.clear();
+
+    const mkTopBtn = (key, ic, labelKey, onClick, cls = '') => {
+      const b = h('button', {
+        type: 'button',
+        class: 'm-top-btn ' + cls,
+        'data-testid': 'm-top-' + key,
+        'aria-label': t(labelKey || key),
+        title: t(labelKey || key),
+        onclick: (e) => { e.stopPropagation(); onClick(b, e); },
+      });
+      b.innerHTML = icon(ic, 'icon icon-sm') + (labelKey ? `<span>${t(labelKey)}</span>` : '');
+      this.topBtns.set(key, b);
+      return b;
+    };
+
+    const undoBtn = mkTopBtn('undo', 'undo', null, () => this.app.cmd('undo'), 'm-top-ic m-top-box');
+    undoBtn.title = t('undo'); undoBtn.setAttribute('aria-label', t('undo'));
+    const redoBtn = mkTopBtn('redo', 'redo', null, () => this.app.cmd('redo'), 'm-top-ic m-top-box');
+    redoBtn.title = t('redo'); redoBtn.setAttribute('aria-label', t('redo'));
+    const multiBtn = mkTopBtn('multi', 'multiSelect', 'mMultiBtn', () => this.setMultiSelect(!this.app.mobileMultiSelect), 'm-top-toggle m-top-box');
+    multiBtn.title = t('mMultiTip');
+    const findBtn = mkTopBtn('find', 'search', 'findBtn', () => this.app.cmd('findText'), 'm-top-box');
+
+    // Before/After Compare button (replaces redundant Browse/Edit pill now that Tap-to-Select-First is active)
+    const compareBtn = h('button', {
+      type: 'button',
+      class: 'm-top-btn m-top-toggle m-top-box m-top-compare',
+      'data-testid': 'm-top-compare',
+      'aria-label': t('mCompareBtn'),
+      title: t('mCompareTip'),
+      html: icon('beforeAfter', 'icon icon-sm') + `<span>${t('mCompareBtn')}</span>`,
+    });
+    {
+      let downAt = 0;
+      compareBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        downAt = Date.now();
+        if (!this._beforeAfterToggled) this.app.setBeforeAfter(true);
+      });
+      const release = (e) => {
+        if (!downAt) return;
+        if (e) e.stopPropagation();
+        const elapsed = Date.now() - downAt;
+        downAt = 0;
+        if (elapsed < 240) {
+          this._beforeAfterToggled = !this._beforeAfterToggled;
+          this.app.setBeforeAfter(this._beforeAfterToggled);
+        } else {
+          this._beforeAfterToggled = false;
+          this.app.setBeforeAfter(false);
+        }
+        compareBtn.classList.toggle('active', !!this._beforeAfterToggled);
+      };
+      compareBtn.addEventListener('pointerup', release);
+      compareBtn.addEventListener('pointercancel', release);
+    }
+    this.topBtns.set('compare', compareBtn);
+    this.modePill = null;
+    this.titleBtn = null;
+
+    const textBtn = mkTopBtn('textOnly', 'textOnly', 'mTextOnlyBtn', () => this.setTextOnly(!this.app.textOnlyMode), 'm-top-toggle m-top-box');
+    textBtn.title = t('mTextOnlyTip');
+    const openBtn = mkTopBtn('open', 'open', 'open', () => this.app.cmd('open'), 'm-top-box');
+    const saveBtn = mkTopBtn('save', 'save', 'mSaveBtn', () => openSaveSheet(this.app), 'm-top-save');
+
+    this.topEl.append(undoBtn, redoBtn, multiBtn, textBtn, findBtn, compareBtn, openBtn, saveBtn);
+
+    // Fixed left-edge vertical Depo tab (right below collapsed Pages '>' strip)
+    this.depotBadgeEl = null;
+    if (this.edgeDepotEl) {
+      clear(this.edgeDepotEl);
+      this.edgeDepotEl.title = t('mDepotBtn');
+      this.edgeDepotEl.setAttribute('aria-label', t('mDepotBtn'));
+      this.edgeDepotEl.innerHTML = `<span class="m-edge-depot-lbl">${t('mDepotBtn')}</span>`;
+      this.depotBadgeEl = h('span', { class: 'm-edge-depot-badge', 'data-testid': 'm-depot-badge', hidden: true }, '0');
+      this.edgeDepotEl.append(this.depotBadgeEl);
+    }
+
+    // Lower category tabs (4 on phone, +5th PC Modu tab on tablet/wide >= 540px)
+    clear(this.tabsEl);
+    this.tabBtns.clear();
+    const allTabs = [...MOBILE_TABS, MOBILE_PC_TAB];
+    for (const tab of allTabs) {
+      const b = h('button', {
+        type: 'button',
+        class: 'm-tab' + (tab.id === MOBILE_PC_TAB.id ? ' m-tab-pc' : ''),
+        'data-tab': tab.id,
+        'data-testid': 'm-tab-' + tab.id,
+        style: `--m-tab-color: ${tab.color}`,
+        onclick: () => this.onTabClick(tab),
+      });
+      b.innerHTML = `<span class="m-tab-ic">${icon(tab.icon, 'icon icon-sm')}</span><span class="m-tab-lbl">${t(tab.label)}</span>`;
+      this.tabBtns.set(tab.id, b);
+      this.tabsEl.append(b);
+    }
+  }
+
+  onTabClick(tab) {
+    if (tab.action === 'toggleDepot') {
+      this.depotOpen = !this.depotOpen;
+      if (!this.depotOpen) this.depotTray.closePreview();
+      this.sync();
+      return;
+    }
+    if (tab.action === 'uiMode:pc') {
+      this.depotOpen = false;
+      this.depotTray.closePreview();
+      this.setUiModePref('pc');
+      return;
+    }
+    this.depotOpen = false;
+    this.depotTray.closePreview();
+    const tabId = tab.id;
+    const hasSel = !!(this.app.session && this.app.session.selection && this.app.session.selection.ids.size);
+    if (hasSel && this.forceCategoryTab && this.activeTab === tabId) {
+      this.forceCategoryTab = false;
+    } else {
+      this.activeTab = tabId;
+      if (hasSel) this.forceCategoryTab = true;
+    }
+    this.sync();
+  }
+
+  showDocInfo() {
+    const s = this.app.session;
+    if (!s) return;
+    const curId = this.app.workspace && this.app.workspace.currentPageId();
+    const cur = Math.max(1, (s.pages || []).findIndex((p) => p.id === curId) + 1);
+    const total = (s.pages || []).length || 1;
+    toast(t('mDocInfoToast').replace('{name}', `${s.name}.pdf`).replace('{cur}', String(cur)).replace('{total}', String(total)));
+  }
+
+  makeToolButton(it) {
+    const b = h('button', {
+      type: 'button',
+      class: 'm-tool' + (it.primary ? ' primary' : '') + (it.danger ? ' danger' : ''),
+      'data-cmd': it.cmd,
+      'data-testid': 'm-tool-' + it.cmd.replace(/[^a-zA-Z0-9_-]/g, '_'),
+    });
+    b.innerHTML = `<i class="m-tool-ic">${icon(it.icon, 'icon icon-sm')}</i><span>${t(it.label)}</span>`;
+
+    if (it.hold) {
+      let downAt = 0;
+      b.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        downAt = Date.now();
+        if (!this._beforeAfterToggled) this.app.setBeforeAfter(true);
+      });
+      const release = () => {
+        if (!downAt) return;
+        const elapsed = Date.now() - downAt;
+        downAt = 0;
+        if (elapsed < 240) {
+          this._beforeAfterToggled = !this._beforeAfterToggled;
+          this.app.setBeforeAfter(this._beforeAfterToggled);
+        } else {
+          this._beforeAfterToggled = false;
+          this.app.setBeforeAfter(false);
+        }
+        b.classList.toggle('active', this._beforeAfterToggled);
+      };
+      b.addEventListener('pointerup', release);
+      b.addEventListener('pointercancel', release);
+      this.toolBtns.set(it.cmd, b);
+      return b;
+    }
+
+    let holdTimer = 0;
+    let longFired = false;
+    if (it.stickyTool) {
+      b.addEventListener('pointerdown', () => {
+        longFired = false;
+        clearTimeout(holdTimer);
+        holdTimer = setTimeout(() => {
+          longFired = true;
+          this.app.cmd('stickyTool', { tool: it.stickyTool });
+          if (this.app.toolSticky) toast(t('mToolStickyOn'));
+        }, LONG_PRESS_MS);
+      });
+      const clearHold = () => { clearTimeout(holdTimer); holdTimer = 0; };
+      b.addEventListener('pointerup', clearHold);
+      b.addEventListener('pointerleave', clearHold);
+      b.addEventListener('pointercancel', clearHold);
+    }
+
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (longFired) { longFired = false; return; }
+      if (it.cmd === 'mobileAdvanced') { openAdvancedSheet(this.app); return; }
+      if (it.cmd === 'toggleDepot') {
+        if (this.app.depotPanel) this.app.depotPanel.toggle();
+        this.sync();
+        return;
+      }
+      if (it.cmd === 'uiMode:pc') {
+        this.setUiModePref('pc');
+        return;
+      }
+      if (it.cmd === 'mobilePaste') {
+        if (this.app.pasteAtVisibleCenter) this.app.pasteAtVisibleCenter();
+        this.sync();
+        return;
+      }
+      this.app.cmd(it.cmd, { anchor: b, event: e });
+      if (this.app.mobileMultiSelect && (it.cmd === 'merge' || it.cmd === 'addToDepot' || it.cmd === 'delete')) {
+        this.setMultiSelect(false);
+      }
+    });
+    this.toolBtns.set(it.cmd, b);
+    return b;
+  }
+
+  renderToolsRow(mode, { canUngroup = false } = {}) {
+    if (!this.toolsEl) return;
+    if (mode === 'depot') {
+      this._toolsSig = 'depot';
+      this.toolBtns.clear();
+      this.toolsEl.classList.remove('is-contextual');
+      this.toolsEl.classList.add('is-depot-tray');
+      this.depotTray.renderInto(this.toolsEl);
+      return;
+    }
+    this.toolsEl.classList.remove('is-depot-tray');
+    this.depotTray.closePreview();
+    const ocrOn = !!(this.app.experimentalOcrEnabled && this.app.experimentalOcrEnabled());
+    const hasClip = !!(this.app.copiedBlocks && this.app.copiedBlocks.blocks && this.app.copiedBlocks.blocks.length);
+    const canRestoreArea = ocrOn && !!(this.app.cmdState && this.app.cmdState('tool:restoreArea').enabled);
+    const wide = !!this.isWide;
+    const rawItems = mode === 'single'
+      ? (canUngroup
+        ? [MOBILE_SINGLE_ACTIONS[0], { cmd: 'ungroup', icon: 'ungroup', label: 'ungroup' }, ...MOBILE_SINGLE_ACTIONS.slice(1)]
+        : MOBILE_SINGLE_ACTIONS)
+      : mode === 'multi'
+        ? MOBILE_MULTI_ACTIONS
+        : (MOBILE_TABS.find((tb) => tb.id === this.activeTab) || MOBILE_TABS[0]).items;
+    const items = rawItems.filter((it) => (!it.requireOcr || ocrOn) && (!it.requireClip || hasClip) && (!it.requireRestoreArea || canRestoreArea) && !(wide && it.cmd === 'uiMode:pc'));
+
+    const sig = `${mode}:${mode === 'tab' ? this.activeTab : ''}:${ocrOn ? 1 : 0}:${hasClip ? 1 : 0}:${canRestoreArea ? 1 : 0}:${wide ? 1 : 0}:${canUngroup ? 1 : 0}`;
+    if (this._toolsSig !== sig) {
+      this._toolsSig = sig;
+      clear(this.toolsEl);
+      this.toolBtns.clear();
+      this.toolsEl.classList.toggle('is-contextual', mode !== 'tab');
+      for (const it of items) this.toolsEl.append(this.makeToolButton(it));
+      this.toolsEl.scrollLeft = 0;
+    }
+
+    for (const [cmd, btn] of this.toolBtns) {
+      if (cmd === 'mobileAdvanced') {
+        btn.disabled = !(this.app.session && this.app.session.selection.ids.size);
+        continue;
+      }
+      if (cmd === 'toggleDepot') {
+        btn.disabled = !this.app.depotPanel;
+        btn.classList.toggle('active', !!(this.app.depotPanel && this.app.depotPanel.isOpen && this.app.depotPanel.isOpen()));
+        continue;
+      }
+      if (cmd === 'uiMode:pc') { btn.disabled = false; continue; }
+      if (cmd === 'mobilePaste') {
+        btn.disabled = !(this.app.copiedBlocks && this.app.copiedBlocks.blocks && this.app.copiedBlocks.blocks.length);
+        continue;
+      }
+      if (cmd === 'beforeAfter') { btn.classList.toggle('active', this._beforeAfterToggled); continue; }
+      const st = this.app.cmdState(cmd);
+      btn.disabled = !st.enabled;
+      btn.classList.toggle('active', !!st.active);
+      btn.classList.toggle('sticky', !!st.sticky);
+    }
+  }
+
+  dismissPastePill() {
+    this.pasteDismissedSeq = this.app._copySeq || 0;
+  }
+
+  renderPills() {
+    if (!this.pillsEl) return;
+    clear(this.pillsEl);
+    const s = this.app.session;
+    if (!s || !this.active) { this.pillsEl.hidden = true; return; }
+    let count = 0;
+
+    // 1. Active drawing tool status pill (with 1-tap Sürekli lock + İptal)
+    const tool = s.tool;
+    if (tool && tool !== 'select') {
+      const labelMap = {
+        split: t('split'), crop: t('crop'), lassoCrop: t('crop'), shapeCrop: t('crop'),
+        cover: t('cover'), erase: t('erase'), scanArea: t('scanMenuLabel'),
+        restoreArea: t('restoreAreaShort'), insertSpot: t('ctxPasteAction'),
+      };
+      const stickyCapable = ['split', 'crop', 'cover', 'erase', 'scanArea', 'restoreArea'].includes(tool);
+      const pill = h('div', { class: 'm-pill m-pill-tool', 'data-testid': 'm-tool-pill' },
+        h('span', { class: 'm-pill-txt' }, labelMap[tool] || tool),
+        ...(stickyCapable ? [h('button', {
+          type: 'button',
+          class: 'm-pill-btn' + (this.app.toolSticky ? ' active' : ''),
+          onclick: () => {
+            this.app.toolSticky = !this.app.toolSticky;
+            if (this.app.toolSticky) toast(t('mToolStickyOn'));
+            this.sync();
+          },
+        }, t('mToolSticky'))] : []),
+        h('button', {
+          type: 'button', class: 'm-pill-btn danger',
+          onclick: () => this.app.setTool('select'),
+        }, t('mToolCancel')),
+      );
+      this.pillsEl.append(pill);
+      count++;
+    }
+
+    // 2. Multi-select indicator pill
+    if (this.app.mobileMultiSelect) {
+      const n = s.selection ? s.selection.ids.size : 0;
+      this.pillsEl.append(h('div', { class: 'm-pill m-pill-multi', 'data-testid': 'm-multi-pill' },
+        h('span', { class: 'm-pill-txt' }, t('mMultiStatus').replace('{n}', String(n))),
+        h('button', { type: 'button', class: 'm-pill-btn primary', onclick: () => this.setMultiSelect(false) }, t('mMultiDone')),
+      ));
+      count++;
+    }
+
+    this.pillsEl.hidden = count === 0;
+  }
+
+  sync() {
+    if (!this._mounted) return;
+    const s = this.app.session;
+    const welcomeVisible = typeof document !== 'undefined' && document.getElementById('welcome') && !document.getElementById('welcome').hidden;
+    const show = !!(this.active && s && !welcomeVisible);
+    if (this.topEl) this.topEl.hidden = !show;
+    if (this.dockEl) this.dockEl.hidden = !show;
+    const sbOpen = !!(this.app.sidebar && !this.app.sidebar.collapsed);
+    if (this.edgeDepotEl) this.edgeDepotEl.hidden = !(show && !sbOpen);
+    if (!show) {
+      if (this.pillsEl) this.pillsEl.hidden = true;
+      this.depotOpen = false;
+      this.depotTray.closePreview();
+      closeMobileSheet();
+      return;
+    }
+
+    // Reset category override & depot tray whenever selection changes
+    const selIds = s.selection ? [...s.selection.ids] : [];
+    const selSig = (s.selection?.pageId || '') + ':' + selIds.join(',');
+    if (selSig !== this._lastSelSig) {
+      this._lastSelSig = selSig;
+      this.forceCategoryTab = false;
+      if (selIds.length) { this.depotOpen = false; this.depotTray.closePreview(); }
+    }
+
+    // Update top bar buttons & Compare toggle
+    const undoBtn = this.topBtns.get('undo');
+    if (undoBtn) undoBtn.disabled = !this.app.cmdState('undo').enabled;
+    const redoBtn = this.topBtns.get('redo');
+    if (redoBtn) redoBtn.disabled = !this.app.cmdState('redo').enabled;
+    const multiBtn = this.topBtns.get('multi');
+    if (multiBtn) multiBtn.classList.toggle('active', !!this.app.mobileMultiSelect);
+    const compareBtn = this.topBtns.get('compare');
+    if (compareBtn) compareBtn.classList.toggle('active', !!this._beforeAfterToggled);
+    const textBtn = this.topBtns.get('textOnly');
+    if (textBtn) textBtn.classList.toggle('active', !!this.app.textOnlyMode);
+
+    // Determine upper row mode — a linked pair (e.g. speech bubble + text via `_link`)
+    // counts as ONE editable unit just like desktop FloatingToolbar, never multi-merge.
+    const selPage = s.selection?.pageId ? s.pageById(s.selection.pageId) : null;
+    const selBlocks = selPage
+      ? selIds.map((id) => (selPage.blocks || []).find((b) => b.id === id)).filter(Boolean)
+      : [];
+    const isLink = isLinkSelection(selPage, selBlocks);
+    const rowMode = this.depotOpen
+      ? 'depot'
+      : (!this.forceCategoryTab && (selIds.length === 1 || isLink))
+        ? 'single'
+        : (!this.forceCategoryTab && selIds.length >= 2)
+          ? 'multi'
+          : 'tab';
+    const canUngroup = rowMode === 'single' && !!this.app.cmdState('ungroup').enabled;
+    this.renderToolsRow(rowMode, { canUngroup });
+
+    // Sync 4-tab (phone) vs 5-tab (tablet/wide with PC Modu) layout & left-edge Depo badge
+    const pcTabBtn = this.tabBtns.get(MOBILE_PC_TAB.id);
+    if (pcTabBtn) pcTabBtn.hidden = !this.isWide;
+    if (this.tabsEl) this.tabsEl.classList.toggle('has-pc-tab', !!this.isWide);
+
+    const depotCount = this.app.depot && this.app.depot.count ? this.app.depot.count() : 0;
+    if (this.edgeDepotEl) this.edgeDepotEl.classList.toggle('active', !!this.depotOpen);
+    if (this.depotBadgeEl) {
+      this.depotBadgeEl.hidden = depotCount <= 0;
+      this.depotBadgeEl.textContent = depotCount > 99 ? '99+' : String(depotCount);
+    }
+
+    // Highlight active category tab
+    for (const [id, btn] of this.tabBtns) {
+      if (id === MOBILE_PC_TAB.id) btn.classList.remove('active');
+      else btn.classList.toggle('active', rowMode === 'tab' && id === this.activeTab);
+    }
+    this.renderPills();
+  }
+}

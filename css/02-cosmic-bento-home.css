@@ -1,208 +1,566 @@
 /* ==========================================================================
-   ELT OWARI — 02 Polished Cosmic Frosted Glass 4+2 Bento Home & Portal Hubs
+   İlyas Owari — 02 Sleek 3-Card Dark Portal, Education Hub & Programs
    ========================================================================== */
 
+/* Top Glass Header */
 .top-glass-header {
-  height: 76px;
-  min-height: 76px;
+  position: sticky;
+  top: 0;
+  height: 68px;
+  min-height: 68px;
   width: 100%;
-  padding: 0 42px;
-  background: rgba(11, 17, 44, 0.45);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 0 32px;
+  background: var(--header-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   align-items: center;
   justify-content: space-between;
   z-index: 100;
 }
 
-.brand-logo-group { display: flex; align-items: center; gap: 14px; cursor: pointer; }
+.brand-logo-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  cursor: pointer;
+  text-decoration: none;
+}
 .brand-monogram {
-  width: 44px; height: 44px; flex-shrink: 0;
-  filter: drop-shadow(0 2px 10px rgba(255, 255, 255, 0.25));
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 10px rgba(139, 92, 246, 0.35));
 }
-.brand-text-stack { display: flex; flex-direction: column; }
-.brand-title { font-size: 23px; font-weight: 800; letter-spacing: 0.04em; color: #ffffff; line-height: 1.05; }
-.brand-subtitle { font-size: 13px; font-weight: 500; color: #cbd5e1; text-align: right; display: block; margin-top: 2px; }
-
-.header-right-controls { display: flex; align-items: center; gap: 12px; }
-
-.header-icon-btn {
-  width: 38px; height: 38px; border-radius: 50%;
-  background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 16px;
-}
-.header-icon-btn:hover { background: rgba(255, 255, 255, 0.2); transform: translateY(-1px); }
-
-.teacher-avatar-btn {
-  width: 42px; height: 42px; border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.35); overflow: hidden;
-  background: #334155; display: flex; align-items: center; justify-content: center;
-}
-.teacher-avatar-btn svg { width: 100%; height: 100%; }
-
-/* Home Bento Layout */
-.home-bento-stage {
-  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 8px 24px 18px;
-}
-
-.home-section-heading {
-  font-size: clamp(24px, 2.4vw, 38px); font-weight: 700; color: #ffffff;
-  text-align: center; margin: 6px 0 clamp(14px, 2.2vh, 24px); text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
-}
-
-.cosmic-bento-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  grid-template-rows: minmax(205px, 33vh) minmax(126px, 18vh);
-  gap: clamp(12px, 1.8vw, 24px);
-  width: min(1320px, 92vw);
-  margin: 0 auto 2.5vh auto;
-}
-
-.bento-grade-card {
-  position: relative;
-  border-radius: 22px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  padding: clamp(18px, 2.8vh, 34px) clamp(10px, 1.4vw, 20px) clamp(16px, 2.4vh, 26px);
-  cursor: pointer;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
-  overflow: hidden;
-}
-
-.bento-grade-card:hover { transform: translateY(-6px) scale(1.015); }
-
-.grade-rosette-svg {
-  width: clamp(64px, 7.2vw, 96px);
-  height: clamp(64px, 7.2vw, 96px);
-  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.24));
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.bento-grade-card:hover .grade-rosette-svg { transform: rotate(18deg) scale(1.08); }
-
-.grade-card-title { font-size: clamp(20px, 2.3vw, 32px); font-weight: 800; letter-spacing: -0.01em; text-align: center; }
-.card-pill-bar { width: clamp(48px, 5vw, 68px); height: 9px; border-radius: 999px; }
-
-/* Card 1: 5. Sınıf (Refined Neon Purple Glow) */
-.grade-card-5 {
-  background: linear-gradient(160deg, rgba(216, 180, 254, 0.30) 0%, rgba(126, 34, 206, 0.18) 100%);
-  border: 2px solid rgba(233, 213, 255, 0.85);
-  box-shadow: 0 0 34px rgba(192, 132, 252, 0.46), inset 0 1px 3px rgba(255, 255, 255, 0.42);
-}
-.grade-card-5 .grade-card-title { color: #ffffff; }
-.grade-card-5 .card-pill-bar { background: rgba(255, 255, 255, 0.24); border: 1px solid rgba(255, 255, 255, 0.2); }
-
-/* Card 2: 6. Sınıf (Silky Aqua-Lavender Gradient) */
-.grade-card-6 {
-  background: linear-gradient(160deg, rgba(56, 189, 248, 0.28) 0%, rgba(30, 64, 175, 0.24) 100%);
-  border: 1.5px solid rgba(186, 230, 253, 0.55);
-  box-shadow: 0 14px 32px rgba(14, 165, 233, 0.25), inset 0 1px 2px rgba(255, 255, 255, 0.25);
-}
-.grade-card-6 .grade-card-title { color: #ffffff; }
-.grade-card-6 .card-pill-bar { background: rgba(255, 255, 255, 0.22); border: 1px solid rgba(255, 255, 255, 0.16); }
-
-/* Card 3: 7. Sınıf */
-.grade-card-7 {
-  background: linear-gradient(160deg, rgba(100, 116, 139, 0.38) 0%, rgba(51, 65, 85, 0.28) 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.26);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.32), inset 0 1px 2px rgba(255, 255, 255, 0.18);
-}
-.grade-card-7 .grade-card-title { color: #ffffff; }
-.grade-card-7 .card-pill-bar { background: rgba(255, 255, 255, 0.22); border: 1px solid rgba(255, 255, 255, 0.16); }
-
-/* Card 4: 8. Sınıf (Refined Vivid Neon-Orchid Halo) */
-.grade-card-8 {
-  background: linear-gradient(160deg, rgba(139, 92, 246, 0.32) 0%, rgba(88, 28, 135, 0.26) 100%);
-  border: 2px solid rgba(240, 171, 252, 0.9);
-  box-shadow: 0 0 38px rgba(217, 70, 239, 0.54), inset 0 1px 3px rgba(255, 255, 255, 0.42);
-}
-.grade-card-8 .grade-card-title { color: #ffffff; }
-.grade-card-8 .card-pill-bar { background: rgba(255, 255, 255, 0.24); border: 1px solid rgba(255, 255, 255, 0.2); }
-
-/* Row 2: Wide Hub Cards */
-.bento-wide-card {
-  grid-column: span 2;
-  border-radius: 22px;
-  background: linear-gradient(180deg, rgba(71, 85, 105, 0.48) 0%, rgba(30, 41, 59, 0.58) 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.26);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  padding: clamp(14px, 2vh, 20px) clamp(18px, 2.8vw, 36px) clamp(14px, 2.2vh, 24px);
-  cursor: pointer;
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.34), inset 0 1px 2px rgba(255, 255, 255, 0.2);
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
-}
-.bento-wide-card:hover { transform: translateY(-5px); border-color: rgba(255, 255, 255, 0.48); box-shadow: 0 20px 44px rgba(99, 102, 241, 0.3); }
-.wide-card-heading { font-size: clamp(18px, 2vw, 27px); font-weight: 800; color: #ffffff; letter-spacing: 0.03em; }
-.wide-icon-row { display: flex; width: 100%; justify-content: space-around; align-items: center; }
-.wide-vector-svg { height: clamp(34px, 4.2vw, 54px); width: auto; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.28)); transition: transform 0.22s ease; }
-.bento-wide-card:hover .wide-vector-svg { transform: scale(1.07); }
-
-/* Portal Drill-Down Explorer & Hubs */
-.explorer-workspace { width: min(1320px, 92vw); margin: 22px auto 40px; display: flex; flex-direction: column; gap: 18px; }
-.explorer-toolbar {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 16px 22px; border-radius: 18px; background: rgba(15, 23, 42, 0.56);
-  border: 1px solid rgba(255, 255, 255, 0.16); backdrop-filter: blur(16px);
-}
-.explorer-left-nav, .explorer-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-.breadcrumb-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 14px; color: var(--text-muted); }
-.breadcrumb-crumb { padding: 5px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.09); color: #ffffff; font-weight: 600; }
-.breadcrumb-crumb:hover { background: rgba(255, 255, 255, 0.18); }
-.explorer-search {
-  width: 220px; padding: 9px 14px; border-radius: 10px;
-  background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(255, 255, 255, 0.2); color: #ffffff; font-size: 13px;
-}
-
-.explorer-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 18px; }
-.folder-card, .material-card, .program-card {
-  position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
-  padding: 18px; border-radius: 18px; background: rgba(30, 41, 59, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.16); backdrop-filter: blur(16px);
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-.folder-card:hover, .material-card:hover, .program-card:hover {
-  transform: translateY(-3px); border-color: rgba(168, 85, 247, 0.58); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
-}
-
-.program-card.featured-flagship {
-  grid-column: 1 / -1;
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.32), rgba(217, 70, 239, 0.24), rgba(15, 23, 42, 0.75));
-  border: 2px solid rgba(240, 171, 252, 0.8);
-  box-shadow: 0 0 36px rgba(168, 85, 247, 0.32);
-}
-
-.card-badge-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.pill-tag {
-  display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 99px;
-  font-size: 11px; font-weight: 700; background: rgba(99, 102, 241, 0.28);
-  border: 1px solid rgba(129, 140, 248, 0.5); color: #e0e7ff;
-}
-.pill-tag.flagship-badge {
-  background: linear-gradient(135deg, #f59e0b, #d946ef);
-  border-color: rgba(255, 255, 255, 0.45);
+.brand-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   color: #ffffff;
 }
 
-.card-meta-dates { font-size: 11px; color: #94a3b8; display: flex; flex-direction: column; gap: 2px; }
-.card-footer-btns { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
-.icon-mini-btn { padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; background: rgba(255, 255, 255, 0.09); color: #e2e8f0; }
-.icon-mini-btn:hover { background: rgba(255, 255, 255, 0.2); }
+.header-right-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 
-@media (max-width: 680px) {
-  body.view-home { overflow-y: auto; height: auto; }
-  body.view-home #app-shell { height: auto; min-height: 100vh; }
-  .cosmic-bento-grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: auto; }
+.header-pill-btn {
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  color: #cbd5e1;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.header-pill-btn:hover {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+.header-pill-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.teacher-avatar-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
+  overflow: hidden;
+  background: #2c314c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.teacher-avatar-btn:hover {
+  border-color: rgba(167, 139, 250, 0.72);
+  transform: translateY(-1px);
+}
+.teacher-avatar-btn svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Home Stage */
+.home-portal-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 24px 48px;
+}
+
+.home-section-heading {
+  font-size: clamp(28px, 3.2vw, 42px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  text-align: center;
+  line-height: 1.15;
+}
+
+.home-section-subtitle {
+  margin-top: 8px;
+  margin-bottom: clamp(26px, 4.4vh, 42px);
+  font-size: 14.5px;
+  font-weight: 450;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* 3-Card Portal Grid */
+.portal-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 24px);
+  width: min(1060px, 92vw);
+}
+
+.portal-hub-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+  height: clamp(240px, 33vh, 300px);
+  padding: 28px 22px;
+  border-radius: var(--radius-card);
+  background:
+    radial-gradient(240px 140px at 50% 0%, rgba(167, 139, 250, 0.08) 0%, transparent 72%),
+    var(--card-bg);
+  border: 1px solid var(--card-border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease, background 0.24s ease;
+}
+
+.portal-hub-card:hover {
+  transform: translateY(-5px);
+  background:
+    radial-gradient(260px 160px at 50% 0%, rgba(167, 139, 250, 0.14) 0%, transparent 72%),
+    var(--card-bg-hover);
+  border-color: var(--card-border-hover);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.44), 0 0 28px rgba(139, 92, 246, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* Flagship Center Card (ModuPDF) */
+.portal-hub-card.is-featured {
+  background:
+    radial-gradient(280px 160px at 50% 24%, rgba(79, 125, 249, 0.14) 0%, rgba(225, 45, 84, 0.08) 52%, transparent 78%),
+    rgba(24, 24, 48, 0.84);
+  border-color: rgba(167, 139, 250, 0.34);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.46),
+    0 0 34px rgba(99, 102, 241, 0.18),
+    0 12px 36px rgba(225, 45, 84, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.portal-hub-card.is-featured:hover {
+  border-color: rgba(244, 114, 182, 0.56);
+  box-shadow:
+    0 24px 56px rgba(0, 0, 0, 0.52),
+    0 0 40px rgba(129, 140, 248, 0.28),
+    0 14px 40px rgba(225, 45, 84, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.hub-free-badge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #f8fafc;
+  background: linear-gradient(135deg, rgba(79, 125, 249, 0.32), rgba(225, 45, 84, 0.34));
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.portal-card-icon-wrap {
+  width: 86px;
+  height: 86px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.portal-hub-card:hover .portal-card-icon-wrap {
+  transform: scale(1.07);
+}
+
+.portal-card-svg {
+  width: 86px;
+  height: 76px;
+  display: block;
+}
+
+.portal-card-img {
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 8px 20px rgba(225, 45, 84, 0.22)) drop-shadow(0 4px 14px rgba(79, 125, 249, 0.25));
+}
+
+.portal-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.portal-card-title {
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+}
+.portal-card-desc {
+  font-size: 13.5px;
+  font-weight: 450;
+  color: var(--text-muted);
+}
+
+/* Sub-Pages (Eğitim, 5–8. Sınıf, Programlar) */
+.explorer-workspace {
+  width: min(1060px, 92vw);
+  margin: 26px auto 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.explorer-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: rgba(16, 18, 36, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.explorer-left-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.explorer-left-nav svg {
+  width: 16px;
+  height: 16px;
+}
+
+.breadcrumb-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--text-subtle);
+}
+.breadcrumb-crumb {
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  font-weight: 600;
+  font-size: 13px;
+}
+.breadcrumb-crumb:hover {
+  background: rgba(255, 255, 255, 0.13);
+  color: #ffffff;
+}
+.breadcrumb-current {
+  padding: 5px 10px;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+/* Education Grade Grid (5, 6, 7, 8) */
+.edu-grade-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(14px, 1.8vw, 20px);
+}
+
+.edu-grade-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 34px 18px;
+  border-radius: var(--radius-card);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32);
+  cursor: pointer;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+}
+.edu-grade-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--grade-border, rgba(167, 139, 250, 0.55));
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42), 0 0 26px var(--grade-glow, rgba(139, 92, 246, 0.22));
+}
+
+.edu-grade-num {
+  width: 68px;
+  height: 68px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  font-weight: 800;
+  color: #ffffff;
+  background: var(--grade-bg);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 10px 26px var(--grade-glow);
+}
+
+.edu-grade-5 { --grade-bg: linear-gradient(135deg, #6366f1, #8b5cf6); --grade-glow: rgba(129, 140, 248, 0.32); --grade-border: rgba(165, 180, 252, 0.56); }
+.edu-grade-6 { --grade-bg: linear-gradient(135deg, #0ea5e9, #3b82f6); --grade-glow: rgba(56, 189, 248, 0.30); --grade-border: rgba(125, 211, 252, 0.56); }
+.edu-grade-7 { --grade-bg: linear-gradient(135deg, #8b5cf6, #c084fc); --grade-glow: rgba(192, 132, 252, 0.32); --grade-border: rgba(216, 180, 254, 0.56); }
+.edu-grade-8 { --grade-bg: linear-gradient(135deg, #ec4899, #f43f5e); --grade-glow: rgba(244, 63, 94, 0.30); --grade-border: rgba(253, 164, 175, 0.56); }
+
+.edu-grade-title {
+  font-size: 20px;
+  font-weight: 750;
+  color: #ffffff;
+}
+.edu-grade-sub {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+/* Empty State Card */
+.empty-state-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  padding: 64px 28px;
+  border-radius: var(--radius-card);
+  background: var(--card-bg);
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.empty-state-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #f1f5f9;
+}
+.empty-state-desc {
+  font-size: 14px;
+  color: var(--text-muted);
+  max-width: 420px;
+  line-height: 1.5;
+}
+
+/* Programs Flagship Showcase */
+.program-flagship-card {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 32px;
+  border-radius: var(--radius-card);
+  background:
+    radial-gradient(360px 220px at 8% 50%, rgba(79, 125, 249, 0.16) 0%, rgba(225, 45, 84, 0.10) 56%, transparent 80%),
+    rgba(20, 22, 42, 0.84);
+  border: 1px solid rgba(167, 139, 250, 0.34);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.42), 0 0 32px rgba(99, 102, 241, 0.16);
+}
+.program-flagship-icon {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 10px 22px rgba(225, 45, 84, 0.25)) drop-shadow(0 4px 14px rgba(79, 125, 249, 0.28));
+}
+.program-flagship-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.program-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pill-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #e0e7ff;
+  background: rgba(99, 102, 241, 0.22);
+  border: 1px solid rgba(129, 140, 248, 0.42);
+}
+.program-version {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.program-flagship-title {
+  font-size: 26px;
+  font-weight: 800;
+  color: #ffffff;
+}
+.program-flagship-desc {
+  font-size: 14.5px;
+  color: #cbd5e1;
+  line-height: 1.55;
+  max-width: 600px;
+}
+.program-flagship-actions {
+  margin-top: 6px;
+}
+
+/* About Modal Text */
+.about-text {
+  font-size: 14.5px;
+  color: #cbd5e1;
+  line-height: 1.62;
+  margin-bottom: 14px;
+}
+.about-meta-box {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.about-meta-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+}
+.about-meta-sub {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Mobile Responsive */
+@media (max-width: 720px) {
+  .top-glass-header {
+    height: 60px;
+    min-height: 60px;
+    padding: 0 16px;
+  }
+  .brand-title {
+    font-size: 16.5px;
+  }
+  .home-portal-stage {
+    padding: 20px 16px 32px;
+  }
+  .home-section-subtitle {
+    margin-bottom: 24px;
+    font-size: 13.5px;
+  }
+  .portal-hub-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    width: 100%;
+    max-width: 440px;
+  }
+  .portal-hub-card {
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: left;
+    height: auto;
+    padding: 18px 20px;
+    gap: 18px;
+  }
+  .portal-card-icon-wrap {
+    width: 60px;
+    height: 60px;
+  }
+  .portal-card-svg {
+    width: 58px;
+    height: 52px;
+  }
+  .portal-card-img {
+    width: 56px;
+    height: 56px;
+  }
+  .portal-card-title {
+    font-size: 18.5px;
+  }
+  .portal-card-desc {
+    font-size: 13px;
+  }
+  .hub-free-badge {
+    top: 12px;
+    right: 12px;
+    font-size: 10px;
+    padding: 3px 8px;
+  }
+  .edu-grade-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .edu-grade-card {
+    padding: 26px 14px;
+  }
+  .program-flagship-card {
+    flex-direction: column;
+    text-align: center;
+    padding: 24px 20px;
+    gap: 18px;
+  }
+  .program-badge-row {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 460px) {
+  .header-pill-btn .hdr-fs-label {
+    display: none;
+  }
+  .header-pill-btn[data-fs-btn] {
+    padding: 0 9px;
+  }
 }
