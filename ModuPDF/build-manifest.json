@@ -1,21 +1,21 @@
 {
-  "builtAt": "2026-12-23T19:38:12.122Z",
+  "builtAt": "2026-12-23T19:58:53.618Z",
   "obfuscated": true,
   "appModules": 305,
   "workerModules": 1,
   "storyWorkerModules": 71,
   "files": {
     "app.min.js": {
-      "bytes": 2910137,
-      "sha256": "5f084eac2c00ab42"
+      "bytes": 2910036,
+      "sha256": "f54205b559ef9fbd"
     },
     "paddleWorker.min.js": {
       "bytes": 9486,
       "sha256": "0a27332472e540dc"
     },
     "storyPixelWorker.min.js": {
-      "bytes": 599320,
-      "sha256": "fbbd7502840303ef"
+      "bytes": 599240,
+      "sha256": "8325b83ae35f240a"
     },
     "app.min.css": {
       "bytes": 214208,
