@@ -1,0 +1,605 @@
+[
+  {
+    "id": "Fredoka",
+    "family": "Fredoka",
+    "name": "Fredoka",
+    "category": "display",
+    "weights": [
+      400,
+      600,
+      700
+    ],
+    "italic": false,
+    "turkish": true,
+    "picker": true,
+    "license": "OFL-1.1",
+    "fallbackFile": "Nunito-Bold.ttf",
+    "css2Url": "https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap",
+    "aliases": [
+      "fredoka",
+      "minnieplay",
+      "minnie",
+      "brevia",
+      "rounded display",
+      "bubble"
+    ],
+    "ttfUrls": {
+      "default": "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/fredoka/Fredoka%5Bwdth%2Cwght%5D.ttf"
+    }
+  },
+  {
+    "id": "PatrickHand",
+    "family": "Patrick Hand",
+    "name": "Patrick Hand",
+    "category": "handwriting",
+    "weights": [
+      400
+    ],
+    "italic": false,
+    "turkish": true,
+    "picker": true,
+    "license": "OFL-1.1",
+    "fallbackFile": "ComicRelief-Regular.ttf",
+    "css2Url": "https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap",
+    "aliases": [
+      "patrick hand",
+      "patrickhand",
+      "handwriting",
+      "classroom"
+    ],
+    "ttfUrls": {
+      "default": "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/patrickhand/PatrickHand-Regular.ttf"
+    }
+  },
+  {
+    "id": "Pacifico",
+    "family": "Pacifico",
+    "name": "Pacifico",
+    "category": "handwriting",
+    "weights": [
+      400
+    ],
+    "italic": false,
+    "turkish": true,
+    "picker": true,
+    "license": "OFL-1.1",
+    "fallbackFile": "ComicRelief-Regular.ttf",
+    "css2Url": "https://fonts.googleapis.com/css2?family=Pacifico&display=swap",
+    "aliases": [
+      "pacifico",
+      "brush script",
+      "script",
+      "cursive"
+    ],
+    "ttfUrls": {
+      "default": "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/pacifico/Pacifico-Regular.ttf"
+    }
+  },
+  {
+    "id": "LondrinaSolid",
+    "family": "Londrina Solid",
+    "name": "Londrina Solid",
+    "category": "display",
+    "weights": [
+      400,
+      900
+    ],
+    "italic": false,
+    "turkish": true,
+    "picker": true,
+    "license": "OFL-1.1",
+    "fallbackFile": "ArchivoBlack-Regular.ttf",
+    "css2Url": "https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@400;900&display=swap",
+    "aliases": [
+      "londrina",
+      "londrina solid",
+      "londrinasolid",
+      "poster",
+      "chunky"
+    ],
+    "ttfUrls": {
+      "400": "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/londrinasolid/LondrinaSolid-Regular.ttf",
+      "900": "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/londrinasolid/LondrinaSolid-Black.ttf",
+      "default": "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/londrinasolid/LondrinaSolid-Regular.ttf"
+    }
+  },
+  {
+    "id": "ShantellSans",
+    "family": "Shantell Sans",
+    "name": "Shantell Sans",
+    "category": "handwriting",
+    "weights": [
+      400,
+      700
+    ],
+    "italic": true,
+    "turkish": true,
+    "picker": true,
+    "license": "OFL-1.1",
+    "fallbackFile": "ComicRelief-Regular.ttf",
+    "css2Url": "https://fonts.googleapis.com/css2?family=Shantell+Sans:ital,wght@0,400;0,700;1,400&display=swap",
+    "aliases": [
+      "shantell",
+      "shantell sans",
+      "shantellsans"
+    ],
+    "ttfUrls": {
+      "default": "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/shantellsans/ShantellSans%5BBNCE%2CINFM%2CSPAC%2Cwght%5D.ttf",
+      "i": "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/shantellsans/ShantellSans-Italic%5BBNCE%2CINFM%2CSPAC%2Cwght%5D.ttf"
+    }
+  },
+  {
+    "id": "Gluten",
+    "family": "Gluten",
+    "name": "Gluten",
+    "category": "display",
+    "weights": [
+      400,
+      700,
+      800
+    ],
+    "italic": false,
+    "turkish": true,
+    "picker": false,
+    "license": "OFL-1.1",
+    "fallbackFile": "ComicRelief-Bold.ttf",
+    "css2Url": "https://fonts.googleapis.com/css2?family=Gluten:wght@400;700;800&display=swap",
+    "aliases": [
+      "gluten"
+    ],
+    "ttfUrls": {
+      "default": "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/gluten/Gluten%5Bslnt%2Cwght%5D.ttf"
+    }
+  },
+  {
+    "id": "LuckiestGuy",
+    "family": "Luckiest Guy",
+    "name": "Luckiest Guy",
+    "category": "display",
+    "weights": [
+      400
+    ],
+    "italic": false,
+    "turkish": true,
+    "picker": false,
+    "license": "Apache-2.0",
+    "fallbackFile": "ArchivoBlack-Regular.ttf",
+    "css2Url": "https://fonts.googleapis.com/css2?family=Luckiest+Guy&display=swap",
+    "aliases": [
+      "luckiest guy",
+      "luckiestguy"
+    ],
+    "ttfUrls": {
+      "default": "https://cdn.jsdelivr.net/gh/google/fonts@main/apache/luckiestguy/LuckiestGuy-Regular.ttf"
+    }
+  },
+  {
+    "id": "Baloo2",
+    "family": "Baloo 2",
+    "name": "Baloo 2",
+    "category": "display",
+    "weights": [
+      400,
+      600,
+      700
+    ],
+    "italic": false,
+    "turkish": true,
+    "picker": false,
+    "license": "OFL-1.1",
+    "fallbackFile": "Nunito-Bold.ttf",
+    "css2Url": "https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700&display=swap",
+    "aliases": [
+      "baloo",
+      "baloo 2",
+      "baloo2"
+    ],
+    "ttfUrls": {
+      "default": "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/baloo2/Baloo2%5Bwght%5D.ttf"
+    }
+  },
+  {
+    "id": "Bungee",
+    "family": "Bungee",
+    "name": "Bungee",
+    "category": "display",
+    "weights": [
+      400
+    ],
+    "italic": false,
+    "turkish": true,
+    "picker": false,
+    "license": "OFL-1.1",
+    "fallbackFile": "ArchivoBlack-Regular.ttf",
+    "css2Url": "https://fonts.googleapis.com/css2?family=Bungee&display=swap",
+    "aliases": [
+      "bungee"
+    ],
+    "ttfUrls": {
+      "default": "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/bungee/Bungee-Regular.ttf"
+    }
+  },
+  {
+    "id": "Caveat",
+    "family": "Caveat",
+    "name": "Caveat",
+    "category": "handwriting",
+    "weights": [
+      400,
+      700
+    ],
+    "italic": false,
+    "turkish": true,
+    "picker": false,
+    "license": "OFL-1.1",
+    "fallbackFile": "ComicRelief-Regular.ttf",
+    "css2Url": "https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap",
+    "aliases": [
+      "caveat"
+    ],
+    "ttfUrls": {
+      "default": "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/caveat/Caveat%5Bwght%5D.ttf"
+    }
+  },
+  {
+    "id": "Comfortaa",
+    "family": "Comfortaa",
+    "name": "Comfortaa",
+    "category": "display",
+    "weights": [
+      400,
+      700
+    ],
+    "italic": false,
+    "turkish": true,
+    "picker": false,
+    "license": "OFL-1.1",
+    "fallbackFile": "VarelaRound-Regular.ttf",
+    "css2Url": "https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap",
+    "aliases": [
+      "comfortaa"
+    ],
+    "ttfUrls": {
+      "default": "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/comfortaa/Comfortaa%5Bwght%5D.ttf"
+    }
+  },
+  {
+    "id": "DancingScript",
+    "family": "Dancing Script",
+    "name": "Dancing Script",
+    "category": "handwriting",
+    "weights": [
+      400,
+      700
+    ],
+    "italic": false,
+    "turkish": true,
+    "picker": false,
+    "license": "OFL-1.1",
+    "fallbackFile": "ComicRelief-Regular.ttf",
+    "css2Url": "https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&display=swap",
+    "aliases": [
+      "dancing script",
+      "dancingscript"
+    ],
+    "ttfUrls": {
+      "default": "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/dancingscript/DancingScript%5Bwght%5D.ttf"
+    }
+  },
+  {
+    "id": "IndieFlower",
+    "family": "Indie Flower",
+    "name": "Indie Flower",
+    "category": "handwriting",
+    "weights": [
+      400
+    ],
+    "italic": false,
+    "turkish": false,
+    "picker": false,
+    "license": "OFL-1.1",
+    "fallbackFile": "ComicRelief-Regular.ttf",
+    "css2Url": "https://fonts.googleapis.com/css2?family=Indie+Flower&display=swap",
+    "aliases": [
+      "indie flower",
+      "indieflower"
+    ],
+    "ttfUrls": {
+      "default": "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/indieflower/IndieFlower-Regular.ttf"
+    }
+  },
+  {
+    "id": "Lobster",
+    "family": "Lobster",
+    "name": "Lobster",
+    "category": "display",
+    "weights": [
+      400
+    ],
+    "italic": false,
+    "turkish": true,
+    "picker": false,
+    "license": "OFL-1.1",
+    "fallbackFile": "ArchivoBlack-Regular.ttf",
+    "css2Url": "https://fonts.googleapis.com/css2?family=Lobster&display=swap",
+    "aliases": [
+      "lobster"
+    ],
+    "ttfUrls": {
+      "default": "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/lobster/Lobster-Regular.ttf"
+    }
+  },
+  {
+    "id": "Merriweather",
+    "family": "Merriweather",
+    "name": "Merriweather",
+    "category": "serif",
+    "weights": [
+      400,
+      700
+    ],
+    "italic": true,
+    "turkish": true,
+    "picker": false,
+    "license": "OFL-1.1",
+    "fallbackFile": "Caladea-Regular.ttf",
+    "css2Url": "https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;1,400;1,700&display=swap",
+    "aliases": [
+      "merriweather",
+      "georgia"
+    ],
+    "ttfUrls": {
+      "default": "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/merriweather/Merriweather%5Bopsz%2Cwdth%2Cwght%5D.ttf"
+    }
+  },
+  {
+    "id": "Oswald",
+    "family": "Oswald",
+    "name": "Oswald",
+    "category": "sans-serif",
+    "weights": [
+      400,
+      700
+    ],
+    "italic": false,
+    "turkish": true,
+    "picker": false,
+    "license": "OFL-1.1",
+    "fallbackFile": "ArchivoBlack-Regular.ttf",
+    "css2Url": "https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&display=swap",
+    "aliases": [
+      "oswald",
+      "bebas",
+      "bebas neue",
+      "condensed"
+    ],
+    "ttfUrls": {
+      "default": "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/oswald/Oswald%5Bwght%5D.ttf"
+    }
+  },
+  {
+    "id": "PlayfairDisplay",
+    "family": "Playfair Display",
+    "name": "Playfair Display",
+    "category": "serif",
+    "weights": [
+      400,
+      700
+    ],
+    "italic": true,
+    "turkish": true,
+    "picker": false,
+    "license": "OFL-1.1",
+    "fallbackFile": "Tinos-Regular.ttf",
+    "css2Url": "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap",
+    "aliases": [
+      "playfair",
+      "playfair display",
+      "didot",
+      "bodoni"
+    ],
+    "ttfUrls": {
+      "default": "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf"
+    }
+  },
+  {
+    "id": "Poppins",
+    "family": "Poppins",
+    "name": "Poppins",
+    "category": "sans-serif",
+    "weights": [
+      400,
+      600,
+      700
+    ],
+    "italic": true,
+    "turkish": true,
+    "picker": false,
+    "license": "OFL-1.1",
+    "fallbackFile": "Montserrat-Regular.ttf",
+    "css2Url": "https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,600;0,700;1,400&display=swap",
+    "aliases": [
+      "poppins",
+      "avenir",
+      "century gothic",
+      "centurygothic",
+      "futura"
+    ],
+    "ttfUrls": {
+      "400": "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/poppins/Poppins-Regular.ttf",
+      "700": "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/poppins/Poppins-Bold.ttf",
+      "default": "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/poppins/Poppins-Regular.ttf"
+    }
+  },
+  {
+    "id": "Quicksand",
+    "family": "Quicksand",
+    "name": "Quicksand",
+    "category": "sans-serif",
+    "weights": [
+      400,
+      600,
+      700
+    ],
+    "italic": false,
+    "turkish": true,
+    "picker": false,
+    "license": "OFL-1.1",
+    "fallbackFile": "Nunito-Regular.ttf",
+    "css2Url": "https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap",
+    "aliases": [
+      "quicksand"
+    ],
+    "ttfUrls": {
+      "default": "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/quicksand/Quicksand%5Bwght%5D.ttf"
+    }
+  },
+  {
+    "id": "Raleway",
+    "family": "Raleway",
+    "name": "Raleway",
+    "category": "sans-serif",
+    "weights": [
+      400,
+      700
+    ],
+    "italic": true,
+    "turkish": true,
+    "picker": false,
+    "license": "OFL-1.1",
+    "fallbackFile": "Montserrat-Regular.ttf",
+    "css2Url": "https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,400;0,700;1,400&display=swap",
+    "aliases": [
+      "raleway"
+    ],
+    "ttfUrls": {
+      "default": "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/raleway/Raleway%5Bwght%5D.ttf"
+    }
+  },
+  {
+    "id": "Rubik",
+    "family": "Rubik",
+    "name": "Rubik",
+    "category": "sans-serif",
+    "weights": [
+      400,
+      700
+    ],
+    "italic": true,
+    "turkish": true,
+    "picker": false,
+    "license": "OFL-1.1",
+    "fallbackFile": "Nunito-Regular.ttf",
+    "css2Url": "https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,700;1,400&display=swap",
+    "aliases": [
+      "rubik"
+    ],
+    "ttfUrls": {
+      "default": "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/rubik/Rubik%5Bwght%5D.ttf"
+    }
+  },
+  {
+    "id": "SourceSans3",
+    "family": "Source Sans 3",
+    "name": "Source Sans 3",
+    "category": "sans-serif",
+    "weights": [
+      400,
+      700
+    ],
+    "italic": true,
+    "turkish": true,
+    "picker": false,
+    "license": "OFL-1.1",
+    "fallbackFile": "OpenSans-Regular.ttf",
+    "css2Url": "https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,700;1,400&display=swap",
+    "aliases": [
+      "source sans",
+      "sourcesans",
+      "source sans pro",
+      "myriad",
+      "myriad pro"
+    ],
+    "ttfUrls": {
+      "default": "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/sourcesans3/SourceSans3%5Bwght%5D.ttf"
+    }
+  },
+  {
+    "id": "Ubuntu",
+    "family": "Ubuntu",
+    "name": "Ubuntu",
+    "category": "sans-serif",
+    "weights": [
+      400,
+      700
+    ],
+    "italic": true,
+    "turkish": true,
+    "picker": false,
+    "license": "OFL-1.1",
+    "fallbackFile": "FiraSans-Regular.ttf",
+    "css2Url": "https://fonts.googleapis.com/css2?family=Ubuntu:ital,wght@0,400;0,700;1,400&display=swap",
+    "aliases": [
+      "ubuntu"
+    ],
+    "ttfUrls": {
+      "400": "https://cdn.jsdelivr.net/gh/google/fonts@main/ufl/ubuntu/Ubuntu-Regular.ttf",
+      "700": "https://cdn.jsdelivr.net/gh/google/fonts@main/ufl/ubuntu/Ubuntu-Bold.ttf",
+      "default": "https://cdn.jsdelivr.net/gh/google/fonts@main/ufl/ubuntu/Ubuntu-Regular.ttf"
+    }
+  },
+  {
+    "id": "EBGaramond",
+    "family": "EB Garamond",
+    "name": "EB Garamond",
+    "category": "serif",
+    "weights": [
+      400,
+      700
+    ],
+    "italic": true,
+    "turkish": true,
+    "picker": false,
+    "license": "OFL-1.1",
+    "fallbackFile": "Tinos-Regular.ttf",
+    "css2Url": "https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,700;1,400&display=swap",
+    "aliases": [
+      "garamond",
+      "eb garamond",
+      "palatino",
+      "minion",
+      "book antiqua",
+      "texgyrebonum",
+      "bookman"
+    ],
+    "ttfUrls": {
+      "default": "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/ebgaramond/EBGaramond%5Bwght%5D.ttf"
+    }
+  },
+  {
+    "id": "Inter",
+    "family": "Inter",
+    "name": "Inter",
+    "category": "sans-serif",
+    "weights": [
+      400,
+      600,
+      700
+    ],
+    "italic": false,
+    "turkish": true,
+    "picker": false,
+    "license": "OFL-1.1",
+    "fallbackFile": "Carlito-Regular.ttf",
+    "css2Url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap",
+    "aliases": [
+      "inter",
+      "sf pro",
+      "san francisco",
+      "system ui"
+    ],
+    "ttfUrls": {
+      "default": "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/inter/Inter%5Bopsz%2Cwght%5D.ttf"
+    }
+  }
+]

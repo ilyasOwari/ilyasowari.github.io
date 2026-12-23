@@ -1,24 +1,21 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ModuPDF" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
   <!-- Cross-origin isolation for multi-threaded OCR (onnxruntime-web) on hosts
        that cannot send COOP/COEP headers (GitHub Pages). Must run first. When the
        server already sends the headers (launch.mjs), it does nothing. -->
   <script src="coi-serviceworker.js"></script>
-  <title>ModuPDF — İlyas S. KATIRCI</title>
+  <title>ModuPDF</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="src/styles/base.css" />
-  <link rel="stylesheet" href="src/styles/ribbon.css" />
-  <link rel="stylesheet" href="src/styles/workspace.css" />
-  <link rel="stylesheet" href="src/styles/blocks.css" />
-  <link rel="stylesheet" href="src/styles/modals.css" />
-  <link rel="stylesheet" href="src/styles/modalsSize.css" />
-  <link rel="stylesheet" href="src/styles/depot.css" />
-  <link rel="stylesheet" href="src/styles/mobile.css" />
-  <link rel="stylesheet" href="src/styles/mobileModals.css" />
-  <link rel="stylesheet" href="src/styles/mobileAe.css" />
+  <link rel="stylesheet" href="app.min.css" />
 </head>
 <body>
   <div id="app" class="app">
@@ -68,6 +65,7 @@
       setTimeout(function () { if (!window.__pfReady) window.__pfFail('başlatma zaman aşımı'); }, 12000);
     })();
   </script>
-  <script type="module" src="src/main.js" onerror="window.__pfFail && window.__pfFail('src/main.js yüklenemedi')"></script>
+  <script src="saas-config.js"></script>
+  <script type="module" src="app.min.js" onerror="window.__pfFail && window.__pfFail('app.min.js yüklenemedi')"></script>
 </body>
 </html>

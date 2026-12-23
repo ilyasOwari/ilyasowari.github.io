@@ -3,13 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="refresh" content="0; url=/">
+  <meta http-equiv="refresh" content="2; url=./">
   <title>ModuPDF</title>
   <script>
     (function () {
+      var host = String(window.location.hostname || '').toLowerCase();
       var segs = (window.location.pathname || '/').split('/').filter(Boolean);
       var isUuid = function (s) { return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s); };
-      var target = (segs.length >= 2 && !isUuid(segs[0])) ? ('/' + segs[0] + '/') : '/';
+      var target = '/';
+      var appIdx = -1;
+      for (var i = 0; i < segs.length; i++) {
+        if (/^modupdf$/i.test(segs[i])) { appIdx = i; break; }
+      }
+      if (appIdx >= 0) {
+        target = '/' + segs.slice(0, appIdx + 1).join('/') + '/';
+      } else if (host === 'ilyasowari.github.io' && segs[0] === 'apps') {
+        target = '/apps/ModuPDF/';
+      } else if (host === 'ilyasowari.com' || host === 'www.ilyasowari.com') {
+        target = '/ModuPDF/';
+      } else if (segs.length >= 2 && !isUuid(segs[0])) {
+        target = '/' + segs[0] + '/';
+      }
       window.location.replace(target);
     })();
   </script>
