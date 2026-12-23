@@ -1,5 +1,5 @@
-// ModuPDF Service Worker — Network-First shell with offline fallback + COOP/COEP preservation.
-const CACHE_NAME = 'modupdf-shell-v1';
+// ModuPDF Service Worker — Network-First shell with offline fallback + safe COOP/COEP (iOS PWA safe).
+const CACHE_NAME = 'modupdf-shell-v2';
 let coepCredentialless = true;
 
 function shouldSkip(req, url) {
@@ -7,6 +7,8 @@ function shouldSkip(req, url) {
   if (req.cache === 'only-if-cached' && req.mode !== 'same-origin') return true;
   if (url.origin !== self.location.origin) return true;
   if (url.pathname.includes('/__pdfflow')) return true;
+  // Never intercept PDFs or heavy binary models — avoids iOS WebKit PWA stream aborts.
+  if (/\.(?:pdf|wasm|onnx|bin)$/i.test(url.pathname)) return true;
   return false;
 }
 
@@ -15,7 +17,12 @@ function isCacheableShell(req, url) {
   return /\.(?:html|js|mjs|css|svg|png|json|woff2|ttf)$/i.test(url.pathname);
 }
 
-function withIsolationHeaders(response) {
+function needsIsolationHeaders(req) {
+  return req.mode === 'navigate' || req.destination === 'document' || req.destination === 'worker' || req.destination === 'sharedworker';
+}
+
+function withIsolationHeaders(req, response) {
+  if (!needsIsolationHeaders(req)) return response;
   if (!response || response.status === 0 || response.type === 'opaque') return response;
   try {
     const headers = new Headers(response.headers);
@@ -77,13 +84,13 @@ self.addEventListener('fetch', (event) => {
         const clone = netRes.clone();
         caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});
       }
-      return withIsolationHeaders(netRes);
+      return withIsolationHeaders(req, netRes);
     } catch {
       const cached = await caches.match(req);
-      if (cached) return withIsolationHeaders(cached);
+      if (cached) return withIsolationHeaders(req, cached);
       if (req.mode === 'navigate') {
         const fallback = await caches.match('./index.html') || await caches.match('./');
-        if (fallback) return withIsolationHeaders(fallback);
+        if (fallback) return withIsolationHeaders(req, fallback);
       }
       throw new Error('offline');
     }
