@@ -2,7 +2,7 @@
 import { getScanPrefs, setScanPrefs, isExperimentalOcrEnabled } from '../../engines/ocr/paddle.js';
 import { getMobileAutoKbPref, setMobileAutoKbPref } from '../mobile/mobileMode.js';
 import { parsePageRange } from '../../app/ocrBatch.js';
-import { APP_VERSION } from '../../core/version.js';
+import { APP_VERSION } from '../../core/appVersion.js';
 import { h } from '../common/dom.js';
 import { t, getLang, setLang } from '../../i18n/i18n.js';
 import { openModal } from '../common/modal.js';
@@ -55,7 +55,7 @@ export function openSettings(app) {
         title: t('siteVisitTip'),
         'data-testid': 'settings-site-link',
       }, 'ilyasowari.com ↗')),
-    h('div', { class: 'version', style: { marginTop: '10px' } }, `${t('version')} ${APP_VERSION}`));
+    h('div', { class: 'version', 'data-testid': 'settings-version', style: { marginTop: '10px' } }, `${t('version')} ${APP_VERSION}`));
   const ok = h('button', { class: 'btn primary', 'data-testid': 'settings-ok' }, t('ok'));
   const foot = h('div', { class: 'modal-foot' }, h('div', { class: 'grow' }), ok);
   const m = openModal({ title: t('settingsTitle'), body, foot, closeOnBackdrop: true });

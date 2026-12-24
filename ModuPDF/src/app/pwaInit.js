@@ -1,4 +1,5 @@
 // PWA standalone safe-area detection & lightweight Service Worker registration.
+import { APP_ASSET_V } from '../core/appVersion.js';
 
 export function isStandalonePwa(win = typeof window !== 'undefined' ? window : null, nav = typeof navigator !== 'undefined' ? navigator : null) {
   if (!win) return false;
@@ -37,7 +38,7 @@ export function initPwa() {
   if (!canRegisterSw()) return;
   const reg = () => {
     try {
-      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      navigator.serviceWorker.register(`./sw.js?v=${APP_ASSET_V}`, { scope: './' }).then((r) => { if (r && typeof r.update === 'function') r.update().catch(() => {}); }).catch(() => {});
     } catch { /* ignore */ }
   };
   if (document.readyState === 'complete') reg();

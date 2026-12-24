@@ -1,26 +1,29 @@
-// fix210: mobile text "Düzenle" — while the keyboard is open (ae-kb-open) the bottom dock is hidden and a
-// single compact strip sits right under the header (İptal | Düzenle | ✓ Uygula):
-//   Level 1: [⌨️] [Metin] [Paragraf] [Aralık] [Biçim] [Renk] [Köprü] [Sembol] [Emoji]   (pills scroll horizontally)
-//   Level 2: [⌨️] [←] [that category's REAL controls, moved here, scroll horizontally]
-// The real bottom-dock controls (and their handlers / selection / undo logic) are MOVED into the strip and
-// moved back to their exact original places when the keyboard closes, so nothing is duplicated.
-// Taps inside the strip never take focus away from the text (keyboard stays open), except real inputs.
+// fix211: mobile text "Düzenle" — while the keyboard is open (ae-kb-open), the bottom dock is hidden
+// and a SINGLE horizontal scrollable strip appears directly below .modal-head:
+//   Far left (pinned outside horizontal scroll):
+//     [⌨️] (Klavyeyi Kapat) + [←] (visible whenever any category is expanded, 1-tap collapse)
+//   Horizontal track:
+//     Same icon-above-label category boxes as bottom dock:
+//       [Metin] [Paragraf] [Aralık] [Biçim] [Sembol] [Emoji]
+//     Tapping any category expands ONLY that category inline directly to its right:
+//       [⌨️] [←] ... [Metin (active) | B I U x² x₂ · − 18,5 + · Renk · Font · Köprü] [Paragraf] ...
+//     Tapping another category closes the previous one and opens the new one inline to its right.
+//     Real controls (row1Main, drawers, font list) are MOVED (never duplicated) and restored when closed.
 
 const SVG_BACK = '<svg class="icon icon-sm" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 4.2 6.5 9l5 4.8"/></svg>';
 const FOCUSABLE = 'input, textarea, select, [contenteditable="true"], [contenteditable=""]';
 
 export function setupMobileAeKbTopBar({
   modalEl, h, t, row1Main, kbCloseBtn, drawers, tabBtns, getActiveTab, setTab, onCloseKeyboard, cleanups,
-  textLabelKey = 'rbInsertText',
 }) {
   if (!modalEl || !row1Main) return null;
   const keep = (e) => {
     const tg = e.target;
-    if (tg && tg.closest && tg.closest(FOCUSABLE)) return; // size / spacing / link inputs need focus
+    if (tg && tg.closest && tg.closest(FOCUSABLE)) return;
     e.preventDefault();
   };
 
-  // Pinned left buttons
+  // Pinned left controls (outside horizontal scroll)
   const kbBtn = h('button', {
     type: 'button', class: 'm-ae-kb-top-kb', 'data-testid': 'm-ae-kb-top-kb',
     'aria-label': t('mAeCloseKb'), title: t('mAeCloseKb'), html: kbCloseBtn ? kbCloseBtn.innerHTML : '⌨',
@@ -29,12 +32,10 @@ export function setupMobileAeKbTopBar({
   const backBtn = h('button', {
     type: 'button', class: 'm-ae-kb-top-back', 'data-testid': 'm-ae-kb-top-back',
     'aria-label': t('mAeTopBack'), title: t('mAeTopBack'), html: SVG_BACK, hidden: true,
-    onclick: (e) => { e.stopPropagation(); goLevel1(); },
+    onclick: (e) => { e.stopPropagation(); collapse(); },
   });
-  const cats = h('div', { class: 'm-ae-kb-top-cats', 'data-testid': 'm-ae-kb-top-cats' });
-  const tools = h('div', { class: 'm-ae-kb-top-tools', 'data-testid': 'm-ae-kb-top-tools', hidden: true });
-  const scroll = h('div', { class: 'm-ae-kb-top-scroll' }, cats, tools);
-  const bar = h('div', { class: 'm-ae-kb-top', 'data-testid': 'm-ae-kb-top', hidden: true }, kbBtn, backBtn, scroll);
+  const track = h('div', { class: 'm-ae-kb-top-track', 'data-testid': 'm-ae-kb-top-track' });
+  const bar = h('div', { class: 'm-ae-kb-top', 'data-testid': 'm-ae-kb-top', hidden: true }, kbBtn, backBtn, track);
   bar.addEventListener('pointerdown', keep);
   bar.addEventListener('mousedown', keep);
   bar.addEventListener('pointerdown', (e) => e.stopPropagation());
@@ -43,36 +44,55 @@ export function setupMobileAeKbTopBar({
   if (head && head.parentNode) head.parentNode.insertBefore(bar, head.nextSibling);
   else modalEl.prepend(bar);
 
-  // Level 1 categories: "Metin" = the default Row 1 tools, then Row 1 Color / Link, then the Row 2 tabs.
-  const catDefs = [
-    { key: 'text', label: t(textLabelKey) },
-    { key: 'color', label: t('colorLabel') },
-    { key: 'link', label: t('mAeLink') },
+  // Category boxes matching the exact icon-above-label bottom dock tabs
+  const catOrder = [
+    { key: 'text', label: t('mAeText') },
     { key: 'para', label: t('mAePara') },
     { key: 'space', label: t('mAeSpace') },
     { key: 'format', label: t('mAeFormat') },
     { key: 'symbol', label: t('mAeSymbol') },
     { key: 'emoji', label: t('mAeEmoji') },
-  ].filter((c) => c.key === 'text' || (drawers && drawers[c.key] && (!tabBtns || tabBtns[c.key] !== undefined || c.key === 'color' || c.key === 'link')));
-  const pills = {};
-  for (const c of catDefs) {
-    const p = h('button', {
-      type: 'button', class: 'm-ae-kb-top-pill', 'data-testid': 'm-ae-kb-top-' + c.key, 'data-cat': c.key,
-      onclick: (e) => { e.stopPropagation(); drill(c.key); },
-    }, c.label);
-    pills[c.key] = p;
-    cats.append(p);
+  ].filter((c) => c.key === 'text' || (drawers && drawers[c.key]));
+
+  const groups = {};
+  const catBtns = {};
+  const slots = {};
+
+  for (const c of catOrder) {
+    const srcBtn = tabBtns && tabBtns[c.key];
+    const icoClone = srcBtn && srcBtn.querySelector('.m-ae-ico')
+      ? srcBtn.querySelector('.m-ae-ico').cloneNode(true)
+      : null;
+    const btn = h('button', {
+      type: 'button',
+      class: 'm-ae-kb-top-tab',
+      'data-testid': 'm-ae-kb-top-' + c.key,
+      'data-cat': c.key,
+      onclick: (e) => { e.stopPropagation(); toggleCat(c.key); },
+    }, icoClone, h('span', { class: 'm-ae-lbl' }, c.label));
+    const slot = h('div', {
+      class: 'm-ae-kb-top-expand',
+      'data-testid': 'm-ae-kb-top-expand-' + c.key,
+      hidden: true,
+    });
+    const grp = h('div', { class: 'm-ae-kb-top-group', 'data-cat': c.key }, btn, slot);
+    groups[c.key] = grp;
+    catBtns[c.key] = btn;
+    slots[c.key] = slot;
+    track.append(grp);
   }
 
-  let active = false;      // strip in use (keyboard open)
-  let level2 = null;       // category currently drilled into
-  const moved = [];        // { node, ph } — placeholder marks the original position
-  const moveNode = (node) => {
-    if (!node || !node.parentNode) return;
-    const ph = document.createComment('fix210');
+  let active = false;      // strip active (keyboard open)
+  let expanded = null;     // 'text' | 'para' | 'space' | 'format' | 'symbol' | 'emoji' | null
+  let textSub = null;      // 'color' | 'link' | 'fonts' | null (sub-panel inside expanded 'text')
+  const moved = [];        // { node, ph }
+
+  const moveNode = (node, targetSlot) => {
+    if (!node || !node.parentNode || !targetSlot) return;
+    const ph = document.createComment('fix211');
     node.parentNode.insertBefore(ph, node);
     moved.push({ node, ph });
-    tools.appendChild(node);
+    targetSlot.appendChild(node);
   };
   const restoreMoved = () => {
     for (let i = moved.length - 1; i >= 0; i--) {
@@ -83,73 +103,121 @@ export function setupMobileAeKbTopBar({
     moved.length = 0;
   };
 
-  const fillTools = (cat) => {
+  const fillSlot = (cat, sub = null) => {
     restoreMoved();
-    tools.classList.toggle('is-fonts', cat === 'fonts');
+    const slot = slots[cat];
+    if (!slot) return false;
+    slot.classList.toggle('is-fonts', cat === 'text' && sub === 'fonts');
     if (cat === 'text') {
-      moveNode(row1Main); // keeps .m-ae-row1 styling; its own keyboard-close button is hidden by CSS
-    } else if (cat === 'fonts') {
-      const list = document.querySelector('body > .rt-font-list:not([hidden])');
-      if (!list) return false;
-      for (const ch of [...list.children]) moveNode(ch);
-      list.hidden = true;
+      if (sub === 'fonts') {
+        const list = document.querySelector('body > .rt-font-list:not([hidden])');
+        if (!list) return false;
+        for (const ch of [...list.children]) moveNode(ch, slot);
+        list.hidden = true;
+      } else if ((sub === 'color' || sub === 'link') && drawers[sub]) {
+        moveNode(drawers[sub], slot);
+      } else {
+        moveNode(row1Main, slot);
+      }
     } else {
       const d = drawers[cat];
       if (!d) return false;
-      moveNode(d); // keeps .m-ae-drawer styling; its own back arrow is hidden by CSS
+      moveNode(d, slot);
     }
-    tools.scrollLeft = 0;
     return true;
   };
 
   const render = () => {
-    const inL2 = !!level2;
-    cats.hidden = inL2;
-    tools.hidden = !inL2;
-    backBtn.hidden = !inL2;
-    bar.classList.toggle('is-level2', inL2);
-    bar.dataset.level = inL2 ? '2' : '1';
-    if (inL2) bar.dataset.cat = level2; else delete bar.dataset.cat;
+    const hasOpen = !!expanded;
+    backBtn.hidden = !hasOpen;
+    bar.classList.toggle('has-expanded', hasOpen);
+    if (hasOpen) bar.dataset.cat = expanded; else delete bar.dataset.cat;
+    for (const c of catOrder) {
+      const isOpen = expanded === c.key;
+      catBtns[c.key].classList.toggle('active', isOpen);
+      catBtns[c.key].setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      groups[c.key].classList.toggle('is-open', isOpen);
+      slots[c.key].hidden = !isOpen;
+    }
   };
 
-  function drill(cat) {
-    if (!active) return;
-    if (cat !== 'text' && cat !== 'fonts') {
-      if (getActiveTab() !== cat) setTab(cat); // runs the real drawer setup (recents, link prep, spacing…)
-    } else if (getActiveTab()) setTab(null);
-    level2 = cat;
-    if (!fillTools(cat)) { level2 = cat === 'fonts' ? 'text' : null; if (level2) fillTools(level2); }
+  const scrollGroupIntoView = (cat) => {
+    const grp = groups[cat];
+    if (!grp) return;
+    try {
+      const targetLeft = Math.max(0, grp.offsetLeft - 4);
+      if (typeof track.scrollTo === 'function') track.scrollTo({ left: targetLeft, behavior: 'smooth' });
+      else track.scrollLeft = targetLeft;
+    } catch { track.scrollLeft = Math.max(0, grp.offsetLeft - 4); }
+  };
+
+  function expandCat(cat, sub = null) {
+    if (!active || !groups[cat]) return;
+    if (cat === 'text') {
+      if (sub === 'color' || sub === 'link') {
+        if (getActiveTab() !== sub) setTab(sub);
+      } else if (getActiveTab() !== 'text') {
+        setTab('text');
+      }
+      textSub = sub;
+    } else {
+      textSub = null;
+      if (getActiveTab() !== cat) setTab(cat);
+    }
+    expanded = cat;
+    if (!fillSlot(cat, textSub)) {
+      if (cat === 'text' && textSub === 'fonts') {
+        textSub = null;
+        fillSlot('text', null);
+      } else {
+        expanded = null;
+      }
+    }
     render();
-  }
-  function goLevel1() {
-    if (getActiveTab()) setTab(null);
-    level2 = null;
-    restoreMoved();
-    render();
-    cats.scrollLeft = 0;
+    if (expanded) scrollGroupIntoView(expanded);
   }
 
-  // Font list: instead of the floating overlay, show the fonts inline inside the strip.
-  const onToolsClick = (e) => {
+  function collapse() {
+    expanded = null;
+    textSub = null;
+    restoreMoved();
+    if (getActiveTab() !== 'text') setTab('text');
+    render();
+  }
+
+  function toggleCat(cat) {
+    if (!active) return;
+    if (expanded === cat) collapse();
+    else expandCat(cat);
+  }
+
+  // Inline font picker inside expanded Metin slot (no floating overlay over text)
+  const onTrackClick = (e) => {
     if (!active) return;
     const fb = e.target && e.target.closest ? e.target.closest('.rt-font') : null;
-    if (fb && tools.contains(fb)) {
-      setTimeout(() => { if (active && level2 === 'text') drill('fonts'); }, 0);
+    if (fb && slots.text && slots.text.contains(fb)) {
+      setTimeout(() => { if (active && expanded === 'text') expandCat('text', 'fonts'); }, 0);
       return;
     }
     const fi = e.target && e.target.closest ? e.target.closest('.rt-font-item') : null;
-    if (fi && level2 === 'fonts') setTimeout(() => { if (active) drill('text'); }, 0);
+    if (fi && expanded === 'text' && textSub === 'fonts') {
+      setTimeout(() => { if (active && expanded === 'text') expandCat('text', null); }, 0);
+    }
   };
-  tools.addEventListener('click', onToolsClick);
+  track.addEventListener('click', onTrackClick);
 
-  // Drawers that close themselves (format option, link apply/remove, color reset) -> back to Level 1.
   const onTabChange = () => {
-    if (!active || !level2) return;
+    if (!active || !expanded) return;
     const at = getActiveTab();
-    if (level2 !== 'text' && level2 !== 'fonts' && at !== level2) {
-      if (at) { level2 = at; fillTools(at); render(); } else goLevel1();
-    } else if ((level2 === 'text') && at && at !== 'text') {
-      level2 = at; fillTools(at); render(); // e.g. Color / Köprü button inside Metin
+    if (expanded === 'text') {
+      if (at === 'color' || at === 'link') {
+        if (textSub !== at) { textSub = at; fillSlot('text', at); render(); }
+      } else if (at === 'text' && (textSub === 'color' || textSub === 'link')) {
+        textSub = null; fillSlot('text', null); render();
+      }
+    } else if (at !== expanded) {
+      if (at && groups[at]) { expanded = at; textSub = null; fillSlot(at); render(); scrollGroupIntoView(at); }
+      else collapse();
     }
   };
 
@@ -160,31 +228,37 @@ export function setupMobileAeKbTopBar({
       bar.hidden = false;
       modalEl.classList.add('m-ae-kb-top-on');
       const at = getActiveTab();
-      if (at && drawers[at]) { level2 = at; fillTools(at); } else level2 = null;
+      if (at && at !== 'text' && groups[at]) {
+        expanded = at; textSub = null; fillSlot(at);
+      } else if (at === 'color' || at === 'link') {
+        expanded = 'text'; textSub = at; fillSlot('text', at);
+      } else {
+        expanded = null; textSub = null;
+      }
       render();
     } else if (!open && active) {
       active = false;
-      level2 = null;
+      expanded = null;
+      textSub = null;
       restoreMoved();
-      render();
       bar.hidden = true;
       modalEl.classList.remove('m-ae-kb-top-on');
-      // a font list left open on body would float over the page
-      document.querySelectorAll('body > .rt-font-list').forEach((n) => { n.hidden = true; });
+      render();
     }
   };
-  let mo = null;
-  if (typeof MutationObserver === 'function') {
-    mo = new MutationObserver(sync);
-    mo.observe(modalEl, { attributes: true, attributeFilter: ['class'] });
-  }
+
+  const mo = typeof MutationObserver === 'function' ? new MutationObserver(sync) : null;
+  if (mo) mo.observe(modalEl, { attributes: true, attributeFilter: ['class'] });
   sync();
-  if (cleanups) cleanups.push(() => {
-    if (mo) mo.disconnect();
-    active = false;
-    restoreMoved();
-    bar.remove();
-    modalEl.classList.remove('m-ae-kb-top-on');
-  });
-  return { sync, onTabChange, bar, isActive: () => active };
+
+  if (cleanups) {
+    cleanups.push(() => {
+      if (mo) mo.disconnect();
+      track.removeEventListener('click', onTrackClick);
+      restoreMoved();
+      bar.remove();
+      modalEl.classList.remove('m-ae-kb-top-on');
+    });
+  }
+  return { bar, sync, onTabChange, expandCat, collapse };
 }

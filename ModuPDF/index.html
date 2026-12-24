@@ -13,24 +13,57 @@
   <!-- Cross-origin isolation for multi-threaded OCR (onnxruntime-web) on hosts
        that cannot send COOP/COEP headers (GitHub Pages). Must run first. When the
        server already sends the headers (launch.mjs), it does nothing. -->
+    <script>
+    // fix211: version-gated automatic full cache clear (preserves IndexedDB autosave & localStorage prefs)
+    (function () {
+      var VER = 'v1.0';
+      window.__MODUPDF_VERSION__ = VER;
+      try {
+        var prev = localStorage.getItem('pdfflow.appVersion');
+        var reloaded = sessionStorage.getItem('pdfflow.reloadedForVersion');
+        if (prev === VER || reloaded === VER) return;
+        var isUpgrade = prev !== null && prev !== VER;
+        var jobs = [];
+        var hadOldCache = false;
+        if (typeof caches !== 'undefined' && caches && typeof caches.keys === 'function') {
+          jobs.push(caches.keys().then(function (ks) {
+            for (var i = 0; i < ks.length; i++) {
+              if (ks[i] !== 'modupdf-shell-' + VER) hadOldCache = true;
+            }
+            return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+          }).catch(function () {}));
+        }
+        if (navigator.serviceWorker && typeof navigator.serviceWorker.getRegistrations === 'function') {
+          jobs.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
+            return Promise.all(regs.map(function (r) { return r && typeof r.update === 'function' ? r.update().catch(function () {}) : null; }));
+          }).catch(function () {}));
+        }
+        localStorage.setItem('pdfflow.appVersion', VER);
+        sessionStorage.setItem('pdfflow.reloadedForVersion', VER);
+        Promise.all(jobs).then(function () {
+          if (isUpgrade || hadOldCache) location.reload();
+        });
+      } catch (e) {}
+    })();
+  </script>
   <script src="coi-serviceworker.js"></script>
   <title>ModuPDF</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="src/styles/base.css" />
-  <link rel="stylesheet" href="src/styles/ribbon.css" />
-  <link rel="stylesheet" href="src/styles/workspace.css" />
-  <link rel="stylesheet" href="src/styles/blocks.css" />
-  <link rel="stylesheet" href="src/styles/modals.css" />
-  <link rel="stylesheet" href="src/styles/modalsSize.css" />
-  <link rel="stylesheet" href="src/styles/depot.css" />
-  <link rel="stylesheet" href="src/styles/mobile.css" />
-  <link rel="stylesheet" href="src/styles/mobileModals.css" />
-  <link rel="stylesheet" href="src/styles/mobileAe.css" />
-  <link rel="stylesheet" href="src/styles/mobilePaket2.css" />
-  <link rel="stylesheet" href="src/styles/mobileDockTheme.css" />
-  <link rel="stylesheet" href="src/styles/pwa.css" />
-  <link rel="stylesheet" href="src/styles/inlineTextEdit.css" />
-  <link rel="stylesheet" href="src/styles/fix202Mobile.css" />
+  <link rel="stylesheet" href="src/styles/base.css?v=1.0" />
+  <link rel="stylesheet" href="src/styles/ribbon.css?v=1.0" />
+  <link rel="stylesheet" href="src/styles/workspace.css?v=1.0" />
+  <link rel="stylesheet" href="src/styles/blocks.css?v=1.0" />
+  <link rel="stylesheet" href="src/styles/modals.css?v=1.0" />
+  <link rel="stylesheet" href="src/styles/modalsSize.css?v=1.0" />
+  <link rel="stylesheet" href="src/styles/depot.css?v=1.0" />
+  <link rel="stylesheet" href="src/styles/mobile.css?v=1.0" />
+  <link rel="stylesheet" href="src/styles/mobileModals.css?v=1.0" />
+  <link rel="stylesheet" href="src/styles/mobileAe.css?v=1.0" />
+  <link rel="stylesheet" href="src/styles/mobilePaket2.css?v=1.0" />
+  <link rel="stylesheet" href="src/styles/mobileDockTheme.css?v=1.0" />
+  <link rel="stylesheet" href="src/styles/pwa.css?v=1.0" />
+  <link rel="stylesheet" href="src/styles/inlineTextEdit.css?v=1.0" />
+  <link rel="stylesheet" href="src/styles/fix202Mobile.css?v=1.0" />
 </head>
 <body>
   <div id="app" class="app">
@@ -139,6 +172,6 @@
       if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { setTimeout(resetBrowserZoom, 80); });
     })();
   </script>
-  <script type="module" src="src/main.js" onerror="window.__pfFail && window.__pfFail('src/main.js yüklenemedi')"></script>
+  <script type="module" src="src/main.js?v=1.0" onerror="window.__pfFail && window.__pfFail('src/main.js yüklenemedi')"></script>
 </body>
 </html>

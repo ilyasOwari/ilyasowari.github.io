@@ -15,6 +15,7 @@ import {
 import { EMOJI_FONT_STACK, fluentEmojiSpritePos } from '../../engines/text/emojiGlyphs.js';
 
 const SVG_BACK = '<svg class="icon icon-sm" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 4.2 6.5 9l5 4.8"/></svg>';
+const SVG_TEXT = '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14M12 6v13M9 19h6"/></svg>';
 const SVG_SYM = '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19h5v-2a6.5 6.5 0 1 1 4 0v2h5"/></svg>';
 const SVG_LINK = '<svg class="icon icon-sm" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 10.5a3.5 3.5 0 0 0 5 0l2-2a3.5 3.5 0 0 0-5-5l-1 1"/><path d="M10.5 7.5a3.5 3.5 0 0 0-5 0l-2 2a3.5 3.5 0 0 0 5 5l1-1"/></svg>';
 const SVG_KB = '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M6.5 9.5h.01M10 9.5h.01M13.5 9.5h.01M17 9.5h.01M6.5 12.8h.01M10 12.8h.01M13.5 12.8h.01M17 12.8h.01M8 16h8"/></svg>';
@@ -51,7 +52,7 @@ export function setupMobileAeBar({
   const m = (rt && rt.mobile) || {};
   const keepDown = (e) => e.preventDefault();
   const cleanups = [];
-  let activeTab = null;
+  let activeTab = 'text';
 
   // ---------- Default Row 1: Single swipeable strip (B I U x² x₂ · − 32 + · Color · Font · 🔗 Köprü) ----------
   const colorRow1Btn = h('button', {
@@ -63,7 +64,7 @@ export function setupMobileAeBar({
     onpointerdown: keepDown,
     onclick: (e) => {
       e.stopPropagation();
-      setTab(activeTab === 'color' ? null : 'color');
+      setTab(activeTab === 'color' ? 'text' : 'color');
     },
   });
   const linkRow1Btn = h('button', {
@@ -75,7 +76,7 @@ export function setupMobileAeBar({
     onpointerdown: keepDown,
     onclick: (e) => {
       e.stopPropagation();
-      setTab(activeTab === 'link' ? null : 'link');
+      setTab(activeTab === 'link' ? 'text' : 'link');
     },
     html: SVG_LINK + `<span>${t('mAeLink')}</span>`,
   });
@@ -345,7 +346,7 @@ export function setupMobileAeBar({
     link: linkDrawer,
   };
 
-  // ---------- Row 2: 5 roomy tabs (Paragraf · Aralık · Biçim · Sembol · Emoji; Color & Köprü in Row 1) ----------
+  // ---------- Row 2: 6 tabs (Metin default + Paragraf · Aralık · Biçim · Sembol · Emoji) ----------
   const tabBtns = { color: colorRow1Btn, link: linkRow1Btn };
   const makeTabBtn = (key, labelKey, icoNode) => {
     const btn = h('button', {
@@ -355,7 +356,8 @@ export function setupMobileAeBar({
       onpointerdown: keepDown,
       onclick: (e) => {
         e.stopPropagation();
-        setTab(activeTab === key ? null : key);
+        if (key === 'text') setTab('text');
+        else setTab(activeTab === key ? 'text' : key);
       },
     }, icoNode, h('span', { class: 'm-ae-lbl' }, t(labelKey)));
     tabBtns[key] = btn;
@@ -368,6 +370,7 @@ export function setupMobileAeBar({
   if (!emojiSprBtn) emojiTabIco.style.fontFamily = EMOJI_FONT_STACK;
 
   const row2 = h('div', { class: 'm-ae-row2', 'data-testid': 'm-ae-row2' },
+    makeTabBtn('text', 'mAeText', icoSpan(SVG_TEXT)),
     makeTabBtn('para', 'mAePara', icoSpan(icon('alignLeft', 'icon icon-sm'))),
     makeTabBtn('space', 'mAeSpace', icoSpan(icon('lineSpacing', 'icon icon-sm'))),
     makeTabBtn('format', 'mAeFormat', icoSpan(icon('erase', 'icon icon-sm'))),
@@ -376,18 +379,23 @@ export function setupMobileAeBar({
   );
   row2.addEventListener('pointerdown', (e) => e.stopPropagation());
 
-  let kbTop = null; // fix210
+  let kbTop = null; // fix211
   function setTab(next) {
-    if (activeTab === 'space' && next !== 'space' && m.closeSpacingInline) {
+    const target = next && drawers[next] ? next : 'text';
+    if (activeTab === 'space' && target !== 'space' && m.closeSpacingInline) {
       m.closeSpacingInline();
     }
-    activeTab = next && drawers[next] ? next : null;
-    row1Main.hidden = !!activeTab;
+    activeTab = target;
+    const isTextMain = activeTab === 'text';
+    row1Main.hidden = !isTextMain;
     for (const [k, d] of Object.entries(drawers)) {
       d.hidden = k !== activeTab;
       if (tabBtns[k]) tabBtns[k].classList.toggle('active', k === activeTab);
     }
-    if (kbTop) kbTop.onTabChange(); // fix210
+    if (tabBtns.text) {
+      tabBtns.text.classList.toggle('active', isTextMain || activeTab === 'color' || activeTab === 'link');
+    }
+    if (kbTop) kbTop.onTabChange(); // fix211
     if (activeTab === 'para' && m.syncAlignPop) m.syncAlignPop();
     else if (activeTab === 'space') {
       if (m.openSpacingInline) m.openSpacingInline();
@@ -396,6 +404,7 @@ export function setupMobileAeBar({
     else if (activeTab === 'emoji') ensureEmojiBuilt();
     else if (activeTab === 'link' && m.prepareLinkInline) m.prepareLinkInline();
   }
+  setTab('text');
 
   // Row 1 slot holds default formatting OR whichever drawer is active
   const row1Slot = h('div', { class: 'm-ae-slot', 'data-testid': 'm-ae-slot' },
@@ -436,9 +445,13 @@ export function setupMobileAeBar({
     pendingKbRange = null;
     modalEl.classList.remove('ae-kb-unlocked', 'ae-kb-open');
     applyPaperInputMode(autoKb ? 'text' : 'none');
+    modalEl.classList.remove('m-ae-kb-pin');
+    modalEl.classList.add('m-ae-full');
+    modalEl.style.setProperty('--m-ae-kb-top', '0px');
     modalEl.style.top = '';
     modalEl.style.height = '';
     modalEl.style.maxHeight = '';
+    if (typeof modalEl._mAeVvClose === 'function') modalEl._mAeVvClose();
     if (shouldBlur) {
       const ae = document.activeElement;
       if (ae && modalEl.contains(ae) && typeof ae.blur === 'function') ae.blur();

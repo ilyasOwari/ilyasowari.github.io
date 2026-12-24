@@ -1,5 +1,6 @@
-// ModuPDF Service Worker — Network-First shell with offline fallback + safe COOP/COEP (iOS PWA safe).
-const CACHE_NAME = 'modupdf-shell-v2';
+// ModuPDF Service Worker — Network-First (no-store) shell with offline fallback + safe COOP/COEP (iOS PWA safe).
+const APP_VERSION = 'v1.0';
+const CACHE_NAME = 'modupdf-shell-' + APP_VERSION;
 let coepCredentialless = true;
 
 function shouldSkip(req, url) {
@@ -53,7 +54,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.filter((k) => k.startsWith('modupdf-shell-') && k !== CACHE_NAME).map((k) => caches.delete(k))
+        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
       ))
       .then(() => self.clients.claim())
   );
@@ -79,7 +80,14 @@ self.addEventListener('fetch', (event) => {
   const cacheable = isCacheableShell(req, url);
   event.respondWith((async () => {
     try {
-      const netRes = await fetch(req);
+      let netRes;
+      if (cacheable) {
+        netRes = req.mode === 'navigate'
+          ? await fetch(req.url, { cache: 'no-store', credentials: 'same-origin' })
+          : await fetch(req, { cache: 'no-store' });
+      } else {
+        netRes = await fetch(req);
+      }
       if (cacheable && netRes && netRes.ok && netRes.type === 'basic') {
         const clone = netRes.clone();
         caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});

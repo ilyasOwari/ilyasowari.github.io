@@ -39,4 +39,5 @@ export default {
   inlineEditColor: 'Text Color',
   mToolSingle: 'Single',
   sbGoBack: 'Back to\nHome',
+  mAeText: 'Text',
 };

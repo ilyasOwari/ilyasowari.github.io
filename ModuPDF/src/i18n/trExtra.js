@@ -39,4 +39,5 @@ export default {
   inlineEditColor: 'Metin Rengi',
   mToolSingle: 'Tek',
   sbGoBack: 'Ana Sayfaya\nDön',
+  mAeText: 'Metin',
 };
