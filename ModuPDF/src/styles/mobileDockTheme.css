@@ -1,0 +1,214 @@
+/* fix192: Mobile bars redesign — seamless top bar, single gray upper tool tray with white active pill,
+   pastel-inactive → solid-active bottom category tabs. Every rule is scoped to mobile-only .m-* classes
+   (or body.mobile-ui), so the desktop PC ribbon stays 100% untouched. Loaded after mobilePaket2.css. */
+
+/* ---------- 1) Mobile Top Bar: one clean white surface, borderless buttons ---------- */
+.m-topbar .m-top-btn.m-top-box {
+  border-color: transparent;
+  background: transparent;
+}
+.m-topbar .m-top-btn:not(.m-top-save):active:not(:disabled) {
+  background: #eef2f7;
+  border-color: transparent;
+  border-radius: 10px;
+}
+.m-topbar .m-top-btn.m-top-toggle.active {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+  border-radius: 10px;
+}
+.m-topbar .m-top-btn.m-top-toggle.active:active:not(:disabled) {
+  background: #dbeafe;
+}
+.m-topbar .m-top-btn.m-top-save {
+  border-radius: 12px;
+}
+
+/* ---------- 2) Upper tool strip: single soft light-gray tray ---------- */
+.m-dock .m-tools {
+  background: #f1f5f9;
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+}
+.m-dock .m-tools .m-tool,
+.m-dock .m-tools .m-tool.primary,
+.m-dock .m-tools .m-tool.danger {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.m-dock .m-tools .m-tool { color: #1e293b; }
+.m-dock .m-tools .m-tool.danger { color: #dc2626; }
+.m-dock .m-tools .m-tool:disabled {
+  opacity: .38;
+  background: transparent;
+  box-shadow: none;
+}
+/* Active / sticky / pressed tool → crisp white rounded-rectangle pill */
+.m-dock .m-tools .m-tool.active,
+.m-dock .m-tools .m-tool.sticky,
+.m-dock .m-tools .m-tool[aria-pressed="true"],
+.m-dock .m-tools .m-tool:active:not(:disabled) {
+  background: #ffffff;
+  border-color: transparent;
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.05);
+  color: #0f172a;
+}
+.m-dock .m-tools .m-tool.danger.active,
+.m-dock .m-tools .m-tool.danger.sticky,
+.m-dock .m-tools .m-tool.danger:active:not(:disabled) {
+  color: #dc2626;
+}
+
+/* ---------- 3) Bottom category tabs: pastel inactive → rich solid active ---------- */
+.m-dock .m-tabs { gap: 6px; }
+.m-dock .m-tabs .m-tab {
+  border-radius: 12px;
+  border-color: color-mix(in srgb, var(--m-tab-color, #2563eb) 11%, transparent);
+  background: color-mix(in srgb, var(--m-tab-color, #2563eb) 7%, #ffffff);
+  color: color-mix(in srgb, var(--m-tab-color, #2563eb) 82%, #0f172a);
+}
+.m-dock .m-tabs .m-tab.active,
+.m-dock .m-tabs .m-tab:active {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--m-tab-color, #2563eb) 93%, #ffffff), color-mix(in srgb, var(--m-tab-color, #2563eb) 93%, #000000));
+  border-color: color-mix(in srgb, var(--m-tab-color, #2563eb) 92%, #000000);
+  color: #ffffff;
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--m-tab-color, #2563eb) 30%, transparent), 0 0 0 1px color-mix(in srgb, var(--m-tab-color, #2563eb) 12%, transparent);
+}
+.m-dock .m-tabs .m-tab.active .m-tab-ic,
+.m-dock .m-tabs .m-tab:active .m-tab-ic,
+.m-dock .m-tabs .m-tab.active .m-tab-lbl,
+.m-dock .m-tabs .m-tab:active .m-tab-lbl {
+  color: #ffffff;
+}
+@media (hover: hover) {
+  .m-dock .m-tabs .m-tab:hover {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--m-tab-color, #2563eb) 93%, #ffffff), color-mix(in srgb, var(--m-tab-color, #2563eb) 93%, #000000));
+    border-color: color-mix(in srgb, var(--m-tab-color, #2563eb) 92%, #000000);
+    color: #ffffff;
+    box-shadow: 0 3px 10px color-mix(in srgb, var(--m-tab-color, #2563eb) 30%, transparent), 0 0 0 1px color-mix(in srgb, var(--m-tab-color, #2563eb) 12%, transparent);
+  }
+  .m-dock .m-tabs .m-tab:hover .m-tab-ic,
+  .m-dock .m-tabs .m-tab:hover .m-tab-lbl { color: #ffffff; }
+}
+/* Narrow phones (iPhone SE 320–375px): keep labels legible */
+@media (max-width: 360px) {
+  .m-dock .m-tabs { gap: 4px; padding-left: 4px; padding-right: 4px; }
+  .m-dock .m-tabs .m-tab .m-tab-lbl { font-size: 9px; }
+}
+
+/* ---------- fix196b: bottom category icons +2.5px (16 → 18.5) ---------- */
+.m-dock .m-tabs .m-tab .m-tab-ic { width: 24px; height: 24px; }
+.m-dock .m-tabs .m-tab .m-tab-ic .icon.icon-sm { width: 18.5px; height: 18.5px; }
+
+/* ---------- fix196c: active continuous tool expands inline in the upper tray (no floating pill) ---------- */
+.m-pills .m-pill.m-pill-tool { display: none !important; }
+.m-dock .m-tools .m-tool-capsule {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 48px;
+  padding: 0 5px 0 0;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid rgba(37, 99, 235, 0.22);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.04);
+  box-sizing: border-box;
+}
+.m-dock .m-tools .m-tool-capsule > .m-tool {
+  height: 46px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: #1d4ed8;
+  font-weight: 650;
+}
+.m-dock .m-tools .m-tool-capsule > .m-tool-capsule-lbl { cursor: default; padding: 4px 10px; }
+.m-dock .m-tools .m-tool-capsule-div {
+  width: 1px;
+  height: 26px;
+  background: #e2e8f0;
+  flex: none;
+}
+.m-dock .m-tools .m-tool-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 9px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  flex: none;
+}
+.m-dock .m-tools .m-tool-seg-btn {
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #64748b;
+  font: 600 11.5px/1 var(--font);
+  padding: 7px 9px;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: background .14s, color .14s, box-shadow .14s;
+}
+.m-dock .m-tools .m-tool-seg-btn.active {
+  background: #ffffff;
+  color: #1d4ed8;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(37, 99, 235, 0.18);
+}
+.m-dock .m-tools .m-tool-capsule-cancel {
+  flex: none;
+  border: 1px solid #fecdd3;
+  border-radius: 9px;
+  background: #fff1f2;
+  color: #e11d48;
+  font: 600 11.5px/1 var(--font);
+  padding: 8px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.m-dock .m-tools .m-tool-capsule-cancel:active { background: #ffe4e6; }
+
+/* fix198: mobile-only "Geri Dön" button at the very top of the left "Sayfalar" drawer (desktop untouched) */
+.sb-back-home { display: none; }
+body.mobile-ui .sidebar .sb-back-home {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: calc(100% - 16px);
+  min-height: 42px;
+  margin: 8px 8px 6px;
+  padding: 0 10px;
+  border: 1px solid #c7d5ff;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #f3f6ff 0%, #e7edff 100%);
+  color: #2b3f8f;
+  font: 700 13px/1.2 var(--font);
+  letter-spacing: .1px;
+  box-shadow: 0 1px 2px rgba(43, 63, 143, .08), inset 0 1px 0 rgba(255, 255, 255, .9);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .12s ease, background .12s ease, border-color .12s ease;
+}
+body.mobile-ui .sidebar .sb-back-home .sb-back-icon { width: 17px; height: 17px; flex: none; stroke-width: 2.2; }
+body.mobile-ui .sidebar .sb-back-home:active {
+  transform: scale(.98);
+  background: linear-gradient(180deg, #e7edff 0%, #dbe4ff 100%);
+  border-color: #a9bcff;
+}
+body.mobile-ui .sidebar .sb-back-home[hidden] { display: none !important; }
+
+/* fix200 (t427u): two-line centered "Ana Sayfaya / Geri Dön" label */
+body.mobile-ui .sidebar .sb-back-home .sb-back-label {
+  white-space: pre-line;
+  text-align: center;
+  line-height: 1.2;
+}
+body.mobile-ui .sidebar .sb-back-home { padding: 6px 8px; }

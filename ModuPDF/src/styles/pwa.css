@@ -1,0 +1,168 @@
+/* Paket 3: Standalone PWA safe-area insets (Android/iOS Home Screen) + ilyasowari.com branding */
+
+/* Standalone-only safe-area padding: never alters normal browser spacing */
+@supports (padding-top: env(safe-area-inset-top)) {
+  @media (display-mode: standalone) {
+    body.mobile-ui .m-topbar {
+      padding-top: max(6px, env(safe-area-inset-top));
+      min-height: calc(48px + env(safe-area-inset-top));
+    }
+    body.mobile-ui .m-dock {
+      padding-bottom: max(6px, env(safe-area-inset-bottom));
+    }
+    body.mobile-ui .m-sheet-panel,
+    body.mobile-ui .m-depot-tray,
+    body.mobile-ui .ae-mobile-bar,
+    body.mobile-ui .m-ae-img-bar {
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+    body.mobile-ui .welcome {
+      padding-top: max(16px, env(safe-area-inset-top));
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
+    }
+    body:not(.mobile-ui) .ribbon {
+      padding-top: env(safe-area-inset-top);
+    }
+    body:not(.mobile-ui) .statusbar {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+  }
+
+  /* iOS Safari navigator.standalone fallback class */
+  body.pwa-standalone.mobile-ui .m-topbar {
+    padding-top: max(6px, env(safe-area-inset-top));
+    min-height: calc(48px + env(safe-area-inset-top));
+  }
+  body.pwa-standalone.mobile-ui .m-dock {
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+  }
+  body.pwa-standalone.mobile-ui .m-sheet-panel,
+  body.pwa-standalone.mobile-ui .m-depot-tray,
+  body.pwa-standalone.mobile-ui .ae-mobile-bar,
+  body.pwa-standalone.mobile-ui .m-ae-img-bar {
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  body.pwa-standalone.mobile-ui .welcome {
+    padding-top: max(16px, env(safe-area-inset-top));
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+}
+
+/* Welcome screen ilyasowari.com signature link — fix196: subtle pastel pill above the language switch */
+.welcome-site-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #3b5998;
+  text-decoration: none;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #eef4ff;
+  border: 1px solid #d6e4ff;
+  box-shadow: 0 1px 2px rgba(37, 99, 235, .06);
+  transition: color .15s, border-color .15s, background .15s, transform .15s;
+}
+.welcome-site-link:hover {
+  color: #1d4ed8;
+  border-color: #bcd3ff;
+  background: #e0ecff;
+  transform: translateY(-1px);
+}
+.welcome-site-link:focus-visible {
+  outline: 2px solid #93b4f5;
+  outline-offset: 2px;
+}
+.welcome-site-link .wsl-dot {
+  opacity: .5;
+}
+
+/* Settings modal ilyasowari.com attribution row */
+.settings-site-row {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border, #e2e8f0);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--ink-2, #475569);
+}
+.settings-site-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #2563eb;
+  font-weight: 600;
+  text-decoration: none;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(37, 99, 235, .08);
+  transition: background .15s, color .15s;
+}
+.settings-site-link:hover {
+  background: rgba(37, 99, 235, .15);
+  color: #1d4ed8;
+}
+
+/* Desktop-only subtle corner badge (hidden on mobile-ui) */
+.desktop-site-badge {
+  position: fixed;
+  right: 52px;
+  bottom: 3px;
+  z-index: 6;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink-3, #64748b);
+  text-decoration: none;
+  opacity: .72;
+  padding: 1px 6px;
+  border-radius: 6px;
+  transition: opacity .15s, color .15s, background .15s;
+}
+.desktop-site-badge:hover {
+  opacity: 1;
+  color: #1d4ed8;
+  background: rgba(37, 99, 235, .08);
+}
+body.mobile-ui .desktop-site-badge {
+  display: none !important;
+}
+.rb-brand {
+  text-decoration: none;
+}
+
+/* Multi-page mobile gallery share modal */
+.gallery-share-body {
+  width: min(380px, 86vw);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.gallery-share-lead {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink, #1e293b);
+}
+.gallery-share-hint {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-2, #475569);
+}
+.gallery-share-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+.gallery-share-actions .btn {
+  width: 100%;
+  justify-content: center;
+  min-height: 42px;
+  font-size: 14px;
+}

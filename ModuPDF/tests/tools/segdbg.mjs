@@ -1,0 +1,13 @@
+import { readFileSync } from 'node:fs';
+import { loadPdfLib } from '../../src/engines/pdf/pdfLoader.js';
+import { loadStd14 } from '../../src/engines/pdf/std14.js';
+import { analyzePage } from '../../src/engines/pdf/analyze.js';
+import { FontCache } from '../../src/engines/pdf/fonts.js';
+const [file, pg, y0, y1] = process.argv.slice(2);
+const { doc } = await loadPdfLib(new Uint8Array(readFileSync(file)));
+const fc = new FontCache(doc.context, await loadStd14());
+if (process.env.SEGDBG) globalThis.__SEGDBG = 1;
+const origLog = console.log; const Y0 = +y0, Y1 = +y1;
+console.log = (...a) => { if (a[0] === 'SEG') { const arr = JSON.parse(a[2]).filter((b) => b[1] < Y1 && b[1] + b[3] > Y0); origLog('SEG', a[1], JSON.stringify(arr)); } else origLog(...a); };
+const an = analyzePage(doc, +pg - 1, fc);
+for (const b of an.seg.blocks) if (b.y < Y1 && b.y + b.bh > Y0) origLog(b.kind, Math.round(b.x), Math.round(b.y), Math.round(b.bw), Math.round(b.bh), b.parts.map((p) => p.kind).join(','));

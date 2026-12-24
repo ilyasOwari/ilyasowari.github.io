@@ -1,0 +1,734 @@
+﻿/* Mobile / Tablet Modal, Dialog, and Find-Bar Ergonomics (strictly under body.mobile-ui).
+   Desktop PC dialogs remain 100% untouched. */
+
+/* ---------- Base Mobile Modals (Ayarlar, Sayfa Yapısı, Sayfa Numarası, Tablo Ekle...) ---------- */
+body.mobile-ui .modal-back {
+  padding: 10px 8px;
+  align-items: center;
+}
+body.mobile-ui .modal:not(.ae) {
+  width: min(500px, calc(100vw - 16px)) !important;
+  max-width: calc(100vw - 16px) !important;
+  max-height: calc(100dvh - 20px) !important;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+body.mobile-ui .modal:not(.ae) .modal-head {
+  flex: none;
+  padding: 12px 14px;
+}
+body.mobile-ui .modal:not(.ae) .modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  width: auto !important;
+  max-width: 100% !important;
+  padding: 12px 14px;
+}
+body.mobile-ui .modal:not(.ae) .modal-foot {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+}
+body.mobile-ui .modal:not(.ae) .modal-foot .btn {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+
+/* Touch-friendly form controls inside mobile modals */
+body.mobile-ui .modal:not(.ae) select,
+body.mobile-ui .modal:not(.ae) input[type="text"],
+body.mobile-ui .modal:not(.ae) input[type="number"],
+body.mobile-ui .modal:not(.ae) input[type="password"] {
+  min-height: 40px;
+  font-size: 16px;
+  border-radius: 10px;
+}
+body.mobile-ui .modal:not(.ae) .switch {
+  display: flex !important;
+  width: 100% !important;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  line-height: 1.35;
+}
+body.mobile-ui .modal:not(.ae) .switch input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+/* Sayfa Yapısı: full-width 50/50 Dikey | Yatay segmented buttons */
+body.mobile-ui .modal:not(.ae) .ps-seg {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+}
+body.mobile-ui .modal:not(.ae) .ps-seg button {
+  min-height: 40px;
+  justify-content: center;
+  font-size: 14px;
+}
+
+/* ---------- Sıkıştırılmış PDF (normal 3-preset AND Story Mode Maksimum Sıkıştırma) ---------- */
+body.mobile-ui .cmp-presets-row {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+body.mobile-ui .cmp-max-card {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: auto !important;
+  padding: 11px 13px !important;
+}
+body.mobile-ui .cmp-std-group {
+  width: 100% !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 6px !important;
+}
+@media (max-width: 539px) {
+  body.mobile-ui .cmp-std-group {
+    grid-template-columns: 1fr !important;
+  }
+  body.mobile-ui .cmp-std-card {
+    padding: 10px 12px !important;
+  }
+}
+body.mobile-ui .cmp-slider {
+  height: 28px;
+}
+body.mobile-ui .cmp-safe-note {
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+body.mobile-ui .modal-foot.cmp-foot {
+  display: grid !important;
+  grid-template-columns: 1fr 1.4fr;
+}
+body.mobile-ui .modal-foot.cmp-foot .grow { display: none !important; }
+body.mobile-ui .modal-foot.cmp-foot .btn { width: 100%; justify-content: center; }
+
+/* ---------- Boş Sayfalara Yerleştir (depotPackModal) ---------- */
+body.mobile-ui .modal.dp-pack-modal {
+  width: calc(100vw - 12px) !important;
+  max-width: 540px !important;
+  max-height: calc(100dvh - 16px) !important;
+  border-radius: 18px !important;
+}
+body.mobile-ui .modal.dp-pack-modal > .modal-head {
+  padding: 14px 14px 10px !important;
+}
+body.mobile-ui .modal.dp-pack-modal > .modal-head .rb-icon {
+  width: 36px;
+  height: 36px;
+}
+body.mobile-ui .dp-head-main { font-size: 15px; }
+body.mobile-ui .dp-head-sub { font-size: 12px; }
+body.mobile-ui .dp-modal-body {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+  padding: 10px 12px 14px !important;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+body.mobile-ui .dp-modal-body::-webkit-scrollbar { display: none; }
+body.mobile-ui .dp-card-sec {
+  padding: 12px !important;
+  gap: 10px !important;
+  border-radius: 14px !important;
+}
+body.mobile-ui .dp-card-head { font-size: 13.5px; }
+body.mobile-ui .dp-sec-lab { font-size: 12px; }
+body.mobile-ui .dp-c1-grid,
+body.mobile-ui .dp-mid-grid,
+body.mobile-ui .dp-c2r-grid,
+body.mobile-ui .dp-c3-grid {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 10px !important;
+}
+body.mobile-ui .dp-pill-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 7px !important;
+}
+body.mobile-ui .dp-ori-row {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+}
+body.mobile-ui .dp-pill {
+  min-height: 38px !important;
+  padding: 6px 12px !important;
+  font-size: 13px !important;
+}
+body.mobile-ui .dp-replace-pill {
+  min-height: 42px !important;
+  padding: 8px 12px !important;
+  font-size: 13px !important;
+  line-height: 1.25 !important;
+  border-radius: 12px !important;
+}
+body.mobile-ui .dp-margins-custom:not([hidden]) {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 8px 10px !important;
+  padding: 10px !important;
+}
+body.mobile-ui .dp-cm-field {
+  font-size: 12.5px;
+  gap: 6px;
+}
+body.mobile-ui .dp-cm-box {
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 9px;
+}
+body.mobile-ui .dp-cm-inp {
+  min-height: 0 !important;
+  height: 32px !important;
+  width: 42px !important;
+  font-size: 15px !important;
+  border-radius: 0 !important;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+body.mobile-ui .dp-cm-inp::-webkit-outer-spin-button,
+body.mobile-ui .dp-cm-inp::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+body.mobile-ui .dp-chk-row {
+  min-height: 36px;
+  font-size: 13px;
+  gap: 8px;
+}
+body.mobile-ui .dp-chk-row input { width: 18px; height: 18px; flex: none; }
+body.mobile-ui .dp-title-inp {
+  min-height: 40px !important;
+  font-size: 16px !important;
+  border-radius: 10px !important;
+}
+body.mobile-ui .dp-autonum-opts:not([hidden]) {
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px;
+}
+body.mobile-ui .modal:has(.dp-modal-body) .modal-foot {
+  display: grid !important;
+  grid-template-columns: 1fr 1.45fr;
+  gap: 8px;
+  padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+}
+body.mobile-ui .modal:has(.dp-modal-body) .dp-sum-pill {
+  grid-column: 1 / -1;
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+  font-size: 12.5px;
+  padding: 7px 12px;
+}
+body.mobile-ui .modal:has(.dp-modal-body) .modal-foot .grow { display: none !important; }
+body.mobile-ui .modal:has(.dp-modal-body) .modal-foot .btn {
+  width: 100%;
+  min-height: 44px;
+  height: 44px;
+  font-size: 14px;
+  justify-content: center;
+}
+
+/* ---------- Tablo Ekle Modal (replaces 7x6 mouse-hover grid on mobile) ---------- */
+body.mobile-ui .it-body {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+}
+body.mobile-ui .it-size-card {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 10px !important;
+}
+body.mobile-ui .it-size-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+body.mobile-ui .it-num-inp {
+  width: 100% !important;
+  min-height: 40px;
+  font-size: 16px;
+}
+body.mobile-ui .it-swatch-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 8px !important;
+}
+
+/* ---------- Ara / Bul ve Değiştir (full-width under mobile top bar) ---------- */
+body.mobile-ui .pf-find-bar {
+  position: fixed !important;
+  top: 56px !important;
+  left: 8px !important;
+  right: 8px !important;
+  width: auto !important;
+  max-width: none !important;
+  border-radius: 14px !important;
+  padding: 8px 10px !important;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, .20) !important;
+  z-index: 85 !important;
+}
+body.mobile-ui .pf-find-inp {
+  min-height: 38px !important;
+  font-size: 16px !important;
+}
+body.mobile-ui .pf-find-btn {
+  min-width: 36px !important;
+  min-height: 36px !important;
+}
+body.mobile-ui .pf-find-tab {
+  min-height: 36px !important;
+  padding: 0 13px !important;
+  font-size: 13.5px !important;
+}
+body.mobile-ui .pf-rep-acts {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+body.mobile-ui .pf-rep-acts .btn {
+  flex: 1 1 auto;
+  min-height: 36px;
+}
+
+/* ---------- Phase 2: Canvas Toolbars (Böl · Kırp · Görsel Modu) ---------- */
+body.mobile-ui .sc-fixed-wrap {
+  top: calc(env(safe-area-inset-top, 0px) + 56px) !important;
+  max-width: calc(100vw - 12px);
+  z-index: 78;
+}
+body.mobile-ui .sc-bar-fixed {
+  max-width: calc(100vw - 12px);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 5px 7px;
+  gap: 4px;
+}
+body.mobile-ui .sc-bar-fixed::-webkit-scrollbar { display: none; }
+body.mobile-ui .sc-bar-fixed > * { flex: 0 0 auto; }
+body.mobile-ui .sc-mode-btn {
+  min-height: 40px;
+  height: 40px;
+  padding: 0 14px;
+  font-size: 13.5px;
+}
+body.mobile-ui .sc-group-lbl { font-size: 11.5px; }
+body.mobile-ui .sc-sub-hint {
+  white-space: normal;
+  text-align: center;
+  max-width: calc(100vw - 24px);
+  font-size: 12px;
+  padding: 5px 12px;
+  border-radius: 12px;
+}
+/* Lock browser pan/scroll while drawing with a finger in active cut/crop/cover/erase tools */
+body.mobile-ui .page.tool-split,
+body.mobile-ui .page.tool-lassoCrop,
+body.mobile-ui .page.tool-cover,
+body.mobile-ui .page.tool-erase,
+body.mobile-ui .page.paint-draw-touch,
+body.mobile-ui .crop-frame,
+body.mobile-ui .fsc-frame {
+  touch-action: none;
+}
+body.mobile-ui .tool-hint {
+  top: calc(env(safe-area-inset-top, 0px) + 56px) !important;
+  max-width: calc(100vw - 20px);
+  white-space: normal;
+  text-align: center;
+}
+
+/* ---------- Phase 2: Finger-Friendly Resize, Shape-Point & Crop Handles ---------- */
+body.mobile-ui .block .handle,
+body.mobile-ui .multi-bounds .handle {
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  touch-action: none;
+}
+body.mobile-ui .block .handle::after,
+body.mobile-ui .multi-bounds .handle::after,
+body.mobile-ui .crop-h::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+}
+body.mobile-ui .shape-pt-handle {
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  touch-action: none;
+}
+body.mobile-ui .shape-pt-handle::after { inset: -12px; }
+body.mobile-ui .crop-h {
+  width: 14px;
+  height: 14px;
+  touch-action: none;
+}
+body.mobile-ui .crop-bar .btn {
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: 13.5px;
+  border-radius: 10px;
+}
+
+/* ---------- Phase 2: Freehand / Shape Crop Confirm Bar (.fsc-bar) ---------- */
+body.mobile-ui .fsc-bar {
+  position: fixed !important;
+  left: 50% !important;
+  top: auto !important;
+  bottom: calc(124px + env(safe-area-inset-bottom, 0px)) !important;
+  transform: translateX(-50%);
+  width: min(360px, calc(100vw - 16px));
+  min-width: 0;
+  max-height: 44dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  z-index: 84;
+  border-radius: 14px;
+  padding: 10px 12px;
+  gap: 9px;
+}
+body.mobile-ui .fsc-sh-btn { width: 40px; height: 40px; border-radius: 10px; }
+body.mobile-ui .fsc-style-row { font-size: 13px; gap: 10px; }
+body.mobile-ui .fsc-ctl input[type="range"] { width: 92px; height: 30px; }
+body.mobile-ui .fsc-color { width: 36px; height: 36px; border-radius: 8px; }
+body.mobile-ui .fsc-sel { height: 38px; font-size: 13.5px; padding: 0 8px; border-radius: 8px; }
+body.mobile-ui .fsc-act-row .btn {
+  flex: 1 1 auto;
+  height: 38px;
+  font-size: 13.5px;
+  justify-content: center;
+  border-radius: 10px;
+}
+
+/* ---------- Phase 2: Serbest Döndür (.tilt-bar) ---------- */
+body.mobile-ui .tilt-bar {
+  padding: 5px 10px;
+  gap: 8px;
+  z-index: 88;
+}
+body.mobile-ui .tilt-knob {
+  width: 38px;
+  height: 38px;
+  touch-action: none;
+}
+body.mobile-ui .tilt-knob .icon,
+body.mobile-ui .tilt-reset .icon { width: 17px; height: 17px; }
+body.mobile-ui .tilt-deg { font-size: 13.5px; min-width: 40px; }
+body.mobile-ui .tilt-reset {
+  height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+/* ---------- Phase 2: Paint Cutout Bar (.scan-fill-bar) & Cover Picker (.cover-color-pop) ---------- */
+body.mobile-ui .scan-fill-bar {
+  position: fixed !important;
+  left: 50% !important;
+  top: auto !important;
+  bottom: calc(124px + env(safe-area-inset-bottom, 0px)) !important;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 16px);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  z-index: 84;
+  padding: 7px 10px;
+  gap: 8px;
+  border-radius: 14px;
+}
+body.mobile-ui .scan-fill-bar::-webkit-scrollbar { display: none; }
+body.mobile-ui .sfb-swatch,
+body.mobile-ui .sfb-custom { width: 38px; height: 38px; font-size: 18px; }
+body.mobile-ui .sfb-ok { height: 38px; padding: 0 15px; font-size: 14px; border-radius: 10px; }
+
+body.mobile-ui .cover-color-pop {
+  position: fixed !important;
+  left: 50% !important;
+  top: auto !important;
+  bottom: calc(124px + env(safe-area-inset-bottom, 0px)) !important;
+  transform: translateX(-50%);
+  width: min(320px, calc(100vw - 16px)) !important;
+  max-width: calc(100vw - 16px);
+  border-radius: 14px;
+  padding: 12px 14px;
+  gap: 10px;
+  z-index: 96;
+}
+body.mobile-ui .ccp-title { font-size: 13.5px; }
+body.mobile-ui .ccp-swatch { width: 38px; height: 38px; border-radius: 9px; }
+body.mobile-ui .ccp-custom,
+body.mobile-ui .ccp-cancel { height: 38px; padding: 0 14px; font-size: 13.5px; border-radius: 9px; }
+
+/* ---------- Phase 2: Shape Picker (.is-pop) & Shape Properties Bar (.spb) ---------- */
+body.mobile-ui .is-pop {
+  width: min(368px, calc(100vw - 16px)) !important;
+  padding: 12px;
+  border-radius: 16px;
+  z-index: 95;
+}
+body.mobile-ui .is-grid { gap: 8px; }
+body.mobile-ui .is-cell {
+  min-height: 60px;
+  padding: 10px 4px;
+  font-size: 11.5px;
+  border-radius: 10px;
+}
+body.mobile-ui .ftb:has(> .spb:not([hidden])) {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 8px 12px;
+  border-radius: 16px;
+}
+body.mobile-ui .ftb:has(> .spb:not([hidden]))::-webkit-scrollbar { display: none; }
+body.mobile-ui .spb { gap: 14px; }
+body.mobile-ui .spb-row { height: 40px; gap: 9px; }
+body.mobile-ui .spb .spb-dot,
+body.mobile-ui .spb .spb-wheel { width: 34px; height: 34px; }
+body.mobile-ui .spb-stepper { height: 40px; border-radius: 10px; padding: 0 3px; }
+body.mobile-ui .spb .spb-step { width: 38px; height: 36px; font-size: 19px; border-radius: 8px; }
+body.mobile-ui .spb-wval { min-width: 50px; width: 50px; font-size: 14px; }
+body.mobile-ui .spb .spb-ico { width: 36px; height: 36px; }
+body.mobile-ui .spb-op { height: 38px; padding: 0 11px 0 9px; }
+body.mobile-ui .spb-opval { font-size: 14px; min-width: 44px; }
+body.mobile-ui .spb-opinput { width: 50px; height: 34px; font-size: 16px; }
+body.mobile-ui .spb .spb-bendbtn { height: 38px; padding: 0 14px; font-size: 13.5px; }
+
+/* ---------- Phase 3: Welcome / Açılış Ekranı ---------- */
+body.mobile-ui .welcome {
+  padding: max(16px, env(safe-area-inset-top, 0px)) 12px max(20px, env(safe-area-inset-bottom, 0px));
+  align-items: flex-start;
+}
+body.mobile-ui .welcome-card {
+  width: 100%;
+  max-width: 520px;
+  margin: auto 0;
+}
+body.mobile-ui .welcome-brand { gap: 10px; margin-bottom: 14px; }
+body.mobile-ui .welcome-brand img { width: 40px; height: 40px; }
+body.mobile-ui .welcome-title { font-size: 23px; }
+body.mobile-ui .welcome-shell { padding: 14px; border-radius: 18px; gap: 12px; }
+body.mobile-ui .dropzone { padding: 20px 14px 18px; border-radius: 14px; }
+body.mobile-ui .dropzone .big-icon.welcome-illus { width: 92px; height: 76px; }
+body.mobile-ui .dropzone .add-btn { width: 100%; justify-content: center; height: 48px; font-size: 16px; }
+body.mobile-ui .resume-card { padding: 12px; min-height: 52px; }
+body.mobile-ui .resume-meta { flex-direction: column; gap: 2px; align-items: flex-start; }
+body.mobile-ui .welcome-foot { margin-top: 14px; gap: 10px; }
+body.mobile-ui .welcome .lang button { padding: 6px 12px; font-size: 13px; }
+body.mobile-ui .welcome-pills { gap: 6px; }
+body.mobile-ui .welcome-pill { font-size: 11px; padding: 5px 10px; }
+
+/* ---------- Phase 3: PDF Ekle — Sayfa Seçici (.pp-modal) ---------- */
+body.mobile-ui .modal.pp-modal {
+  height: calc(100dvh - 20px) !important;
+  max-height: calc(100dvh - 20px) !important;
+}
+body.mobile-ui .pp-body { padding: 10px 12px; gap: 8px; }
+body.mobile-ui .pp-top { padding: 10px; gap: 8px; }
+body.mobile-ui .pp-radio { font-size: 13.5px; min-height: 32px; }
+body.mobile-ui .pp-radio-range { flex: 1 1 100%; }
+body.mobile-ui .pp-range-inp { flex: 1 1 120px; width: auto; min-height: 38px; font-size: 16px; }
+body.mobile-ui .pp-mini-btn { margin-left: 0; min-height: 36px; padding: 0 12px; font-size: 13px; }
+@media (max-width: 539px) {
+  body.mobile-ui .pp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px;
+  }
+}
+body.mobile-ui .pp-chk { width: 24px; height: 24px; font-size: 13px; }
+body.mobile-ui .pp-num { font-size: 12.5px; }
+body.mobile-ui .modal-foot.pp-foot {
+  display: grid !important;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 8px;
+}
+body.mobile-ui .modal-foot.pp-foot .grow { display: none !important; }
+body.mobile-ui .modal-foot.pp-foot .pp-pos-wrap,
+body.mobile-ui .modal-foot.pp-foot .pp-pos-fixed {
+  grid-column: 1 / -1;
+  width: 100%;
+  justify-content: space-between;
+}
+body.mobile-ui .pp-pos-sel { flex: 1; min-height: 38px; font-size: 14px; }
+body.mobile-ui .modal-foot.pp-foot .btn { width: 100%; justify-content: center; }
+
+/* ---------- Phase 3: Büyük PDF (.huge-modal) & Çıktı Boyutu (.exp-size-modal) ---------- */
+body.mobile-ui .huge-choice-card { padding: 13px 14px; border-radius: 12px; gap: 6px; }
+body.mobile-ui .huge-choice-title { font-size: 14.5px; }
+body.mobile-ui .huge-choice-desc,
+body.mobile-ui .huge-desc { font-size: 13px; line-height: 1.45; }
+body.mobile-ui .modal.huge-modal .modal-foot,
+body.mobile-ui .modal.exp-size-modal .modal-foot {
+  display: grid !important;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 8px;
+}
+body.mobile-ui .modal.huge-modal .modal-foot .btn,
+body.mobile-ui .modal.exp-size-modal .modal-foot .btn { width: 100%; justify-content: center; }
+@media (max-width: 539px) {
+  body.mobile-ui .exp-size-grid { grid-template-columns: 1fr !important; gap: 8px; }
+}
+body.mobile-ui .exp-size-card { padding: 13px 14px; border-radius: 12px; }
+body.mobile-ui .exp-size-name { font-size: 15px; }
+body.mobile-ui .exp-size-desc,
+body.mobile-ui .exp-size-note { font-size: 12.5px; }
+
+/* ---------- Phase 3: Experimental OCR Verify Panel (.ocr-vpanel) ---------- */
+body.mobile-ui .ocr-vpanel {
+  position: fixed !important;
+  left: 8px !important;
+  right: 8px !important;
+  top: auto !important;
+  bottom: calc(124px + env(safe-area-inset-bottom, 0px)) !important;
+  width: auto !important;
+  max-width: none !important;
+  max-height: 52dvh !important;
+  border-radius: 16px !important;
+  z-index: 86 !important;
+}
+body.mobile-ui .ocr-vp-inp { min-height: 38px; font-size: 16px; }
+body.mobile-ui .ocr-vp-del { width: 36px; height: 36px; font-size: 18px; }
+body.mobile-ui .ocr-vp-foot .btn { min-height: 40px; font-size: 13.5px; flex: 1 1 auto; justify-content: center; }
+
+/* ---------- Phase 3: Confirm / Password Dialogs, Loading & Toasts ---------- */
+body.mobile-ui .modal:not(.ae):not(.pp-modal):not(.huge-modal):not(.exp-size-modal) .modal-foot .grow {
+  display: none !important;
+}
+body.mobile-ui .modal:not(.ae):not(.pp-modal):not(.huge-modal):not(.exp-size-modal) .modal-foot .btn {
+  flex: 1 1 0;
+  justify-content: center;
+}
+body.mobile-ui .modal.pf-confirm .modal-head { padding: 20px 16px 8px; }
+body.mobile-ui .modal.pf-confirm .modal-body { padding: 4px 16px 16px; }
+body.mobile-ui .modal.pf-confirm .modal-foot { padding: 12px 14px calc(14px + env(safe-area-inset-bottom, 0px)); }
+body.mobile-ui .modal.pf-confirm .modal-foot .btn { min-height: 44px; font-size: 14px; }
+body.mobile-ui .toast {
+  max-width: calc(100vw - 24px);
+  text-align: center;
+  font-size: 13.5px;
+  padding: 10px 16px;
+  border-radius: 12px;
+}
+body.mobile-ui .loading .box {
+  max-width: calc(100vw - 32px);
+  padding: 16px 18px;
+  border-radius: 14px;
+}
+
+/* ---------- Mobile Paint Pre-Cutout Adjustment Overlay (8-Handle Rect & Smooth Spline Lasso) ---------- */
+.mpa-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 42;
+  background: rgba(15, 23, 42, .42);
+  pointer-events: none;
+}
+.mpa-rect {
+  position: absolute;
+  z-index: 43;
+  border: 2px dashed #2563eb;
+  background: rgba(37, 99, 235, .07);
+  box-sizing: border-box;
+  cursor: move;
+  touch-action: none;
+}
+.mpa-svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 42;
+  pointer-events: none;
+  overflow: visible;
+}
+.mpa-svg .mpa-hit {
+  pointer-events: auto;
+  cursor: move;
+  touch-action: none;
+}
+.mpa-dots {
+  position: absolute;
+  inset: 0;
+  z-index: 44;
+  pointer-events: none;
+}
+.mpa-dot {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  margin: -7.5px 0 0 -7.5px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2.5px solid #2563eb;
+  background: #fff;
+  box-shadow: 0 2px 7px rgba(15, 23, 42, .32);
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.mpa-dot::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+}
+.mpa-dot.dragging {
+  transform: scale(1.25);
+  background: #dbeafe;
+  border-color: #1d4ed8;
+  cursor: grabbing;
+}
+.mpa-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(124px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 86;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  background: rgba(255, 255, 255, .98);
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, .22);
+}
+.mpa-bar .btn {
+  min-width: 92px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 650;
+  justify-content: center;
+}
+
+/* fix196: mobile modal footers keep clean side + bottom padding in every dialog */
+body.mobile-ui .modal > .modal-foot,
+body.mobile-ui .modal:not(.ae) > .modal-foot,
+body.mobile-ui .modal.pf-confirm > .modal-foot {
+  padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+  gap: 10px;
+  box-sizing: border-box;
+}
