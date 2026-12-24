@@ -1,6 +1,7 @@
 // Mobile "Düzenle" Bottom Bar (Phase 1 — In-Place Row 1 Drawer Swap + Enlarged Touch Controls).
 // Only mounted when app.isMobileUi() is true and editable text sections exist; desktop Düzenle is untouched.
 import { fitMobileAeViewport } from './mobileAeViewport.js';
+import { setupMobileAeKbTopBar } from './mobileAeKbTopBar.js'; // fix210
 import { h } from '../common/dom.js';
 import { t } from '../../i18n/i18n.js';
 import { toast } from '../common/toast.js';
@@ -375,6 +376,7 @@ export function setupMobileAeBar({
   );
   row2.addEventListener('pointerdown', (e) => e.stopPropagation());
 
+  let kbTop = null; // fix210
   function setTab(next) {
     if (activeTab === 'space' && next !== 'space' && m.closeSpacingInline) {
       m.closeSpacingInline();
@@ -385,6 +387,7 @@ export function setupMobileAeBar({
       d.hidden = k !== activeTab;
       if (tabBtns[k]) tabBtns[k].classList.toggle('active', k === activeTab);
     }
+    if (kbTop) kbTop.onTabChange(); // fix210
     if (activeTab === 'para' && m.syncAlignPop) m.syncAlignPop();
     else if (activeTab === 'space') {
       if (m.openSpacingInline) m.openSpacingInline();
@@ -492,6 +495,18 @@ export function setupMobileAeBar({
   body.addEventListener('pointerdown', onBodyPaperTouch, true);
   body.addEventListener('focusin', onBodyPaperTouch, true);
   applyPaperInputMode(autoKb ? 'text' : 'none');
+  // fix206: while the keyboard is locked, never leave focus on an inputmode="none" editable:
+  // iOS Safari then shows its ^ v ✓ accessory bar at the bottom with no keyboard.
+  const lockedNow = () => !kbUnlocked && !autoKb && !modalEl.classList.contains('ae-kb-open');
+  const blurIfLocked = () => {
+    if (!lockedNow()) return;
+    const ae = document.activeElement;
+    if (ae && ae !== document.body && modalEl.contains(ae) && typeof ae.blur === 'function' && ae.closest && ae.closest('.te-paper, [contenteditable="true"], input, textarea')) ae.blur();
+  };
+  const onLockedFocusIn = () => { if (lockedNow()) setTimeout(blurIfLocked, 0); };
+  body.addEventListener('focusin', onLockedFocusIn, true);
+  const lockBlurTimers = [60, 250, 600].map((ms) => setTimeout(blurIfLocked, ms));
+  cleanups.push(() => { body.removeEventListener('focusin', onLockedFocusIn, true); lockBlurTimers.forEach(clearTimeout); });
   cleanups.push(() => {
     body.removeEventListener('pointerdown', onBodyPaperTouch, true);
     body.removeEventListener('focusin', onBodyPaperTouch, true);
@@ -520,6 +535,10 @@ export function setupMobileAeBar({
   });
   const updateLockBtn = () => {
     kbAutoToggleBtn.classList.toggle('active', autoKb);
+    // fix210: kilit açık (otomatik klavye) = açıkça "tıklı" görünüm
+    kbAutoToggleBtn.classList.toggle('is-active', autoKb);
+    kbAutoToggleBtn.classList.toggle('unlocked', autoKb);
+    kbAutoToggleBtn.classList.toggle('locked', !autoKb);
     kbAutoToggleBtn.setAttribute('aria-pressed', autoKb ? 'true' : 'false');
     kbAutoToggleBtn.innerHTML = autoKb ? SVG_UNLOCK : SVG_LOCK;
   };
@@ -540,6 +559,12 @@ export function setupMobileAeBar({
   if (toolbarShell) toolbarShell.hidden = true;
   const dock = h('div', { class: 'm-ae-dock', 'data-testid': 'm-ae-dock' }, row1Slot, row2, kbBar);
   body.append(dock);
+
+  // fix210: keyboard open -> single top drill-in strip under the header; bottom dock hidden.
+  kbTop = setupMobileAeKbTopBar({
+    modalEl, h, t, row1Main, kbCloseBtn, drawers, tabBtns,
+    getActiveTab: () => activeTab, setTab, onCloseKeyboard: () => lockKeyboard(true), cleanups,
+  });
 
   cleanups.push(fitMobileAeViewport(modalEl)); // fix202: fit visible viewport + safe areas
 
@@ -569,6 +594,7 @@ export function setupMobileAeBar({
     if (!vv || !baseH) return;
     const kbOpen = vv.height < baseH * 0.78 && (baseH - vv.height) > 120;
     modalEl.classList.toggle('ae-kb-open', kbOpen);
+    if (typeof modalEl._mAeVvApply === 'function') setTimeout(modalEl._mAeVvApply, 0); // fix206
     if (kbOpen) {
       wasKbOpen = true;
       kbUnlocked = true;

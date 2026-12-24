@@ -274,7 +274,7 @@ export async function prepareFonts(model) {
 }
 
 // Returns { edit, dh, warnings }
-export async function applyTextEdit({ an, part, model, paras, avail, canGrow, canGrowX, canGrowLeft }) {
+export async function applyTextEdit({ an, part, model, paras, avail, canGrow, canGrowX, canGrowLeft, wrapCell = false }) {
   const fonts = await prepareFonts(model);
   const warnings = [];
   const styledGlyphs = model.charGlyph.concat(model.origCharGlyph || []).some((g) => g && g.g && (glyphIsBold(g.g) || glyphIsItalic(g.g)));
@@ -286,7 +286,7 @@ export async function applyTextEdit({ an, part, model, paras, avail, canGrow, ca
   }
   // `model` text/charGlyph are the CURRENT text; geometry always from the original
   const baseModel = { ...model };
-  const res = computeEdit(baseModel, paras, { avail, ...fonts, canGrow, canGrowX, canGrowLeft, isLast: model.isLast, warnings, an });
+  const res = computeEdit(baseModel, paras, { avail, ...fonts, canGrow, canGrowX, canGrowLeft, wrapCell, isLast: model.isLast, warnings, an });
   const edit = { ...res, clusterKey: model.clusterKey };
   const dh = part.src.h + (edit.delta || 0);
   const dw = part.src.w + (edit.deltaX || 0);

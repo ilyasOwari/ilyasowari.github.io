@@ -78,6 +78,65 @@
             window.addEventListener('error', function (e) { if (!window.__pfReady) window.__pfFail(e.error || e.message || 'error'); });
       window.addEventListener('unhandledrejection', function (e) { if (!window.__pfReady) window.__pfFail(e.reason || 'error'); });
       setTimeout(function () { if (!window.__pfReady) window.__pfFail('başlatma zaman aşımı'); }, 12000);
+      // fix206: blank-screen recovery (iOS Safari). If neither the welcome screen nor an open
+      // document is visible although no dialog is open, redraw Welcome instead of staying gray.
+      var blankSince = 0, blankTries = 0;
+      function pfBlank() {
+        var w = document.getElementById('welcome'), appEl = document.getElementById('app');
+        if (!w || !appEl) return true;
+        var ov = document.getElementById('overlay-root');
+        if (ov && ov.children.length) return false;
+        if (document.getElementById('pf-fail')) return false;
+        var ld = document.querySelector('.loading');
+        if (ld && ld.isConnected && !ld.hidden) return false;
+        var wr = w.hidden ? null : w.getBoundingClientRect();
+        if (wr && wr.width > 0 && wr.height > 0 && w.querySelector('.dropzone')) return false;
+        var app = window.pdfFlow;
+        if (app && app.session) {
+          var pg = document.querySelector('#workspace .page');
+          return !(pg && pg.getBoundingClientRect().height > 0);
+        }
+        return true;
+      }
+      function pfRecover() {
+        if (document.visibilityState === 'hidden') return;
+        if (!pfBlank()) { blankSince = 0; return; }
+        var now = Date.now();
+        if (!blankSince) { blankSince = now; return; }
+        if (now - blankSince < 1500) return;
+        blankSince = 0;
+        var app = window.pdfFlow;
+        try {
+          if (app && app.session && app.workspace) {
+            app.workspace.sync();
+            if (app.mobileShell) app.mobileShell.sync();
+            var vs = app.workspace.views; if (vs) vs.forEach(function (v) { if (v && v.visible && v.render) v.render(true); });
+            return;
+          }
+          if (app && typeof app.showWelcome === 'function' && ++blankTries <= 2) { app.showWelcome(null); window.__pfReady = true; return; }
+        } catch (e) {}
+        if (blankTries > 2 && window.__pfFail) { window.__pfReady = false; window.__pfFail('boş ekran'); }
+      }
+      setInterval(pfRecover, 1000);
+      window.addEventListener('pageshow', function () { blankSince = 0; setTimeout(pfRecover, 300); setTimeout(pfRecover, 2000); });
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { blankSince = 0; setTimeout(pfRecover, 400); setTimeout(pfRecover, 2200); } });
+      // fix206: iOS browser-level pinch zoom guard (Safari + Chrome). Only the PDF pinch handler zooms.
+      var coarse = function () { try { return (document.body && document.body.classList.contains('mobile-ui')) || (window.matchMedia && matchMedia('(pointer: coarse)').matches); } catch (e) { return false; } };
+      var stopGesture = function (e) { if (coarse()) e.preventDefault(); };
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, stopGesture, { passive: false, capture: true }); });
+      var stopMulti = function (e) { if (coarse() && e.touches && e.touches.length >= 2) e.preventDefault(); };
+      document.addEventListener('touchstart', stopMulti, { passive: false, capture: true });
+      document.addEventListener('touchmove', stopMulti, { passive: false, capture: true });
+      var resetBrowserZoom = function () {
+        var vv = window.visualViewport;
+        if (!coarse() || !vv || !(vv.scale > 1.01)) return;
+        var m = document.querySelector('meta[name=viewport]');
+        if (!m) return;
+        var c = m.getAttribute('content');
+        m.setAttribute('content', c + ', maximum-scale=1.0');
+        setTimeout(function () { m.setAttribute('content', c); }, 60);
+      };
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { setTimeout(resetBrowserZoom, 80); });
     })();
   </script>
   <script type="module" src="src/main.js" onerror="window.__pfFail && window.__pfFail('src/main.js yüklenemedi')"></script>

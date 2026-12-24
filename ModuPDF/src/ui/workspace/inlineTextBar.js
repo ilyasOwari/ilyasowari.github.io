@@ -3,16 +3,11 @@
 // Includes Android Chrome & iPhone Safari compatible keyboard lock / open toggle.
 import { h } from '../common/dom.js';
 import { t } from '../../i18n/i18n.js';
-import { toast } from '../common/toast.js';
 import { icon } from '../../../assets/icons/icons.js';
 import { customSwatch } from '../common/colorPick.js';
 import { setFontCss } from '../modals/richText.js';
 import { registerLibraryFaces } from '../modals/richToolbar.js';
-import { getMobileAutoKbPref, setMobileAutoKbPref } from '../mobile/mobileMode.js';
 
-const SVG_KB = '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M6.5 9.5h.01M10 9.5h.01M13.5 9.5h.01M17 9.5h.01M6.5 12.8h.01M10 12.8h.01M13.5 12.8h.01M17 12.8h.01M8 16h8"/></svg>';
-const SVG_LOCK = '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
-const SVG_UNLOCK = '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-1.9"/></svg>';
 
 export function createInlineTextBar({ ed, fonts, man, isMobile, onApply, onCancel, onMutate }) {
   if (man) registerLibraryFaces(man);
@@ -119,154 +114,58 @@ export function createInlineTextBar({ ed, fonts, man, isMobile, onApply, onCance
 
   const cleanups = [];
 
-  // Mobile Keyboard Lock / Open controller (mirrors mobileAeBar.js Android + iOS Safari pattern)
+  // fix206: page inline editing is independent of the Düzenle keyboard lock. No lock / "Klavyeyi Aç"
+  // row here: the native keyboard is always allowed (never inputmode="none").
   let kbCtrl = null;
   if (isMobile) {
-    let autoKb = getMobileAutoKbPref();
-    let kbUnlocked = autoKb;
-    let wasKbOpen = false;
-    let pendingRange = null;
-
-    const setPaperMode = (mode) => {
-      if (mode) paper.setAttribute('inputmode', mode);
-      else paper.removeAttribute('inputmode');
-    };
-    const captureRange = () => {
-      const s = typeof getSelection === 'function' ? getSelection() : null;
-      if (s && s.rangeCount && paper.contains(s.getRangeAt(0).commonAncestorContainer)) {
-        return s.getRangeAt(0).cloneRange();
-      }
-      return null;
-    };
-    const lockKeyboard = (shouldBlur = false) => {
-      kbUnlocked = autoKb;
-      wasKbOpen = false;
-      pendingRange = null;
-      barEl.classList.remove('ite-kb-unlocked', 'ite-kb-open');
-      setPaperMode(autoKb ? 'text' : 'none');
-      barEl.style.bottom = '';
-      if (shouldBlur && document.activeElement === paper && typeof paper.blur === 'function') paper.blur();
-    };
-    const prepareKeyboardOpen = (e) => {
-      e.stopPropagation();
-      // Do NOT preventDefault on pointerdown: iOS Safari needs blur before click so
-      // the subsequent focus inside click triggers the virtual keyboard on tap 1.
-      pendingRange = captureRange();
-      setPaperMode('text');
-      if (document.activeElement === paper && typeof paper.blur === 'function') paper.blur();
-    };
-    const openKeyboardAtCaret = () => {
-      const savedRange = pendingRange || captureRange();
-      const sel = typeof getSelection === 'function' ? getSelection() : null;
-      kbUnlocked = true;
-      barEl.classList.add('ite-kb-unlocked');
-      setPaperMode('text');
-      if (document.activeElement === paper && typeof paper.blur === 'function') paper.blur();
-      if (typeof paper.focus === 'function') {
-        try { paper.focus({ preventScroll: true }); } catch { paper.focus(); }
-      }
-      if (sel) {
-        try {
-          sel.removeAllRanges();
-          if (savedRange) sel.addRange(savedRange);
-          else {
-            const lastPara = paper.lastElementChild || paper;
-            const r = document.createRange();
-            r.selectNodeContents(lastPara);
-            r.collapse(false);
-            sel.addRange(r);
-          }
-        } catch { /* ignore */ }
-      }
-      pendingRange = null;
-    };
-
-    const onPaperTouch = () => {
-      if (!kbUnlocked && !autoKb) setPaperMode('none');
-      else setPaperMode('text');
-    };
-    paper.addEventListener('pointerdown', onPaperTouch, true);
-    paper.addEventListener('focusin', onPaperTouch, true);
-    setPaperMode(autoKb ? 'text' : 'none');
-    barEl.classList.toggle('ite-kb-auto', autoKb);
+    const nativeKb = () => { if (paper.getAttribute('inputmode') !== 'text') paper.setAttribute('inputmode', 'text'); };
+    nativeKb();
+    paper.addEventListener('pointerdown', nativeKb, true);
+    paper.addEventListener('focusin', nativeKb, true);
     cleanups.push(() => {
-      paper.removeEventListener('pointerdown', onPaperTouch, true);
-      paper.removeEventListener('focusin', onPaperTouch, true);
-      setPaperMode(null);
+      paper.removeEventListener('pointerdown', nativeKb, true);
+      paper.removeEventListener('focusin', nativeKb, true);
     });
-
-    const lockBtn = h('button', {
-      type: 'button',
-      class: 'ite-kb-lock',
-      'data-testid': 'ite-kb-auto-toggle',
-      'aria-label': t('mAeAutoKbLockTip'),
-      title: t('mAeAutoKbLockTip'),
-      onpointerdown: keep,
-      onclick: (e) => {
-        e.stopPropagation();
-        autoKb = setMobileAutoKbPref(!autoKb);
-        kbUnlocked = autoKb;
-        barEl.classList.toggle('ite-kb-auto', autoKb);
-        setPaperMode(autoKb ? 'text' : 'none');
-        updateLockBtn();
-        toast(t(autoKb ? 'mAeAutoKbOn' : 'mAeAutoKbOff'));
-      },
-    });
-    const updateLockBtn = () => {
-      lockBtn.classList.toggle('active', autoKb);
-      lockBtn.setAttribute('aria-pressed', autoKb ? 'true' : 'false');
-      lockBtn.innerHTML = autoKb ? SVG_UNLOCK : SVG_LOCK;
-    };
-    updateLockBtn();
-
-    const openKbBtn = h('button', {
-      type: 'button',
-      class: 'ite-open-kb',
-      'data-testid': 'ite-open-kb',
-      onpointerdown: prepareKeyboardOpen,
-      onclick: (e) => { e.stopPropagation(); openKeyboardAtCaret(); },
-      html: SVG_KB + '<span>' + t('mAeOpenKb') + '</span>',
-    });
-
-    const kbRow = h('div', { class: 'ite-kb-row', 'data-testid': 'ite-kb-bar' }, lockBtn, openKbBtn);
-    barEl.append(kbRow);
-
-    const baseH = Math.max(window.innerHeight || 0, (window.visualViewport && window.visualViewport.height) || 0);
-    const syncKb = () => {
-      const vv = window.visualViewport;
-      if (!vv || !baseH) return;
-      const kbOpen = vv.height < baseH * 0.78 && (baseH - vv.height) > 120;
-      barEl.classList.toggle('ite-kb-open', kbOpen);
-      if (kbOpen) {
-        wasKbOpen = true;
-        kbUnlocked = true;
-        barEl.classList.add('ite-kb-unlocked');
-        setPaperMode('text');
-        const offsetBottom = Math.max(0, Math.round(window.innerHeight - vv.height - (vv.offsetTop || 0)));
-        barEl.style.bottom = (offsetBottom + 8) + 'px';
-      } else {
-        barEl.style.bottom = '';
-        if (wasKbOpen) lockKeyboard(false);
-      }
-    };
+    const onVv = () => { if (typeof barEl._iteReposition === 'function') barEl._iteReposition(); };
     if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', syncKb);
-      cleanups.push(() => window.visualViewport.removeEventListener('resize', syncKb));
+      window.visualViewport.addEventListener('resize', onVv);
+      window.visualViewport.addEventListener('scroll', onVv);
+      cleanups.push(() => { window.visualViewport.removeEventListener('resize', onVv); window.visualViewport.removeEventListener('scroll', onVv); });
     }
-    const unlockForDoubleTap = () => { kbUnlocked = true; barEl.classList.add('ite-kb-unlocked'); setPaperMode('text'); }; // fix197
-    kbCtrl = { autoKb: () => autoKb, lockKeyboard, openKeyboardAtCaret, unlockForDoubleTap };
+    kbCtrl = { autoKb: () => true, lockKeyboard() {}, openKeyboardAtCaret() { nativeKb(); try { paper.focus({ preventScroll: true }); } catch { /* ignore */ } }, unlockForDoubleTap: nativeKb };
   }
 
+  // fix206: B I U always sits clearly ABOVE the edited box (gap 12px) on PC and mobile;
+  // only when there is no room above does it go below the box (gap 12px). Never covers the text.
   function positionForBox(rectPx) {
-    if (isMobile) return;
+    if (!rectPx) return;
+    barEl._iteRect = rectPx;
+    const vv = window.visualViewport;
+    const vL = vv ? vv.offsetLeft || 0 : 0, vT = vv ? vv.offsetTop || 0 : 0;
+    const vW = vv && vv.width ? vv.width : window.innerWidth, vH = vv && vv.height ? vv.height : window.innerHeight;
     const w = barEl.offsetWidth || 360;
     const hgt = barEl.offsetHeight || 40;
-    const left = Math.max(8, Math.min(window.innerWidth - w - 8, (rectPx.left + rectPx.right - w) * 0.5));
-    let top = rectPx.top - hgt - 10;
-    if (top < 8) top = Math.min(window.innerHeight - hgt - 8, rectPx.bottom + 10);
-    barEl.style.left = Math.round(left) + 'px';
-    barEl.style.top = Math.round(top) + 'px';
+    const gap = 12;
+    let topSafe = vT + 8;
+    if (isMobile) {
+      const tb = document.getElementById('mobile-topbar');
+      const tr = tb && !tb.hidden ? tb.getBoundingClientRect() : null;
+      if (tr && tr.height > 0) topSafe = Math.max(topSafe, tr.bottom + 6);
+    }
+    const left = Math.max(vL + 6, Math.min(vL + vW - w - 6, (rectPx.left + rectPx.right - w) * 0.5));
+    let top = rectPx.top - hgt - gap;
+    let below = false;
+    if (top < topSafe) { top = rectPx.bottom + gap; below = true; }
+    if (below && top + hgt > vT + vH - 6) top = Math.max(topSafe, Math.min(top, vT + vH - hgt - 6));
+    const set = (k, v) => barEl.style.setProperty(k, v, 'important');
+    set('left', Math.round(left) + 'px');
+    set('top', Math.round(top) + 'px');
+    set('bottom', 'auto');
+    set('right', 'auto');
+    set('transform', 'none');
+    barEl.classList.toggle('ite-below', below);
   }
+  barEl._iteReposition = () => { if (barEl._iteRect && barEl.isConnected) positionForBox(barEl._iteRect); };
 
   function sync() {
     const rng = activeRange();

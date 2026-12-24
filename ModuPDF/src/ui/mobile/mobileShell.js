@@ -3,6 +3,7 @@
 // + Floating Status Pills (Active Tool / Multi-Select / Paste)
 // + Two-Tier Bottom Dock (Contextual Selection or Category Tools + 6 Color Tabs).
 import { h, clear } from '../common/dom.js';
+import { initMobileKbDock } from './mobileKbDock.js';
 import { t } from '../../i18n/i18n.js';
 import { toast } from '../common/toast.js';
 import { icon } from '../../../assets/icons/icons.js';
@@ -71,6 +72,7 @@ export class MobileShell {
     else appEl.prepend(this.topEl);
     appEl.append(this.edgeDepotEl, this.pillsEl, this.dockEl);
     this.renderStatic();
+    try { initMobileKbDock(); } catch { /* ignore */ } // fix209: hide dock while keyboard / inline edit
   }
 
   setUiModePref(mode) {

@@ -742,5 +742,6 @@ export default {
   mAeAutoKbOn: 'Auto-keyboard on — tapping text opens the keyboard immediately',
   mAeAutoKbOff: 'Manual keyboard lock on — keyboard opens only via "Open keyboard"',
   mAeAutoKbLockTip: 'Keyboard lock: toggle manual / automatic',
+  mAeTopBack: 'Back to categories',
   opening: 'Opening…',
 };

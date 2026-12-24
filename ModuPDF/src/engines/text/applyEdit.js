@@ -112,7 +112,7 @@ export function computeEdit(model, newParas, ctx) {
       if (growX) one = measure(1);
     }
     const totalAvail = avail + Math.max(0, growX) + growLeft;
-    if (one.width > totalAvail + 0.3 && !model.badge && !model.cell && ctx.isLast) {
+    if (one.width > totalAvail + 0.3 && !model.badge && (!model.cell || ctx.wrapCell) && ctx.isLast) { // fix208: inline cell edit wraps
       const probeMax = (fn, cap) => {
         if (!fn) return 0;
         if (fn(cap)) return cap;
@@ -137,7 +137,7 @@ export function computeEdit(model, newParas, ctx) {
           }
         }
       }
-      if (wL.lines.length > 1 && wL.lines.length <= 2) {
+      if (wL.lines.length > 1 && (wL.lines.length <= 2 || ctx.wrapCell)) {
         const need = lastOf(wL) - A.lastBaseline;
         if (need <= 0.6 || (ctx.canGrow && ctx.canGrow(need))) {
           L = wL; k = 1; grow = Math.max(0, need); wrappedCell = true;

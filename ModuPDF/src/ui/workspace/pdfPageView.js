@@ -28,9 +28,7 @@ import { storyFootClearsFor, clearStoryFootprints } from '../../model/deletedFoo
 import { shouldDropBlankCanvas, dropIfBlank, isWipedStoryPage, paintWipedStoryBase, snapshotPageView, isPendingStoryPage, runOrDebouncePreview, rescalePageVisuals, canSkipZoomRepaint, ensureViewVisibleIfOnScreen, cleanBaseRasterMode, isHiddenWatermarkBlock, makeHiddenGlyphTest, pageViewBudget as _pvBudget, isPristinePage } from './pageViewHelpers.js';
 import { resolvePendingRasterPad } from '../../engines/pdf/autoPadFill.js';
 import { canResizeTextWidth } from './textWidthResize.js';
-
 export { shouldDropBlankCanvas };
-
 const HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
 const previewCache = new Map();
 const lastPreviewByPart = new WeakMap();
@@ -81,7 +79,6 @@ export function cachePreview(k, v) {
   }
 }
 export function _previewCacheSizeForTest() { return previewCache.size; }
-
 export class PageView {
   constructor(app, page) {
     this.app = app; this.page = page;
@@ -295,14 +292,14 @@ export class PageView {
   drawOrig(orig) {
     this.orig = orig && orig.width && orig.height ? orig : null;
   }
-  holes() {
+  holes(keepParts = false) {
     const p = this.page, out = [];
     if (p._pageMode === 'safePatch') {
       for (const d of p.deleted) out.push({ ...d, mode: d.mode || 'natural' });
       for (const e of p.erase) if (!e.storyBaseWipe) out.push({ ...e });
       return out;
     }
-    for (const b of p.blocks) {
+    for (const b of keepParts ? [] : p.blocks) {
       if (isForeign(b)) continue;
       for (const part of b.parts) if (part.src && !part.addedText && !part.addedTable) out.push({ ...part.src, mode: 'natural' });
     }
@@ -325,7 +322,7 @@ export class PageView {
     const nat = this.page.whiteBg ? 'rgb(255,255,255)' : rgbCss(this.natural());
     const rawHoles = clean
       ? (this.page.erase || []).filter((r) => !(r.baked && !r.fill))
-      : this.holes();
+      : this.holes(isMobileDevice() && isPristinePage(this.page)); // fix206: mobile pristine page keeps part graphics on the base (their canvases are dropped)
     // clean === true: seamless background already kept by renderCleanPage; only raster orphanInk needs a hole.
     const orphanHoles = [];
     if (clean) for (const b of this.page.blocks || []) if (b._orphanInk && !isForeign(b)) {

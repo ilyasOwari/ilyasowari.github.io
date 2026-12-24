@@ -461,6 +461,9 @@ body.mobile-ui .modal.ae.m-ae-mobile.ae-kb-open .modal-head { display: flex !imp
   word-break: normal;
 }
 
+/* fix206: clearly visible caret in the on-page inline editor */
+.ite-host .te-paper, .ite-host .te-para, .ite-host [contenteditable] { caret-color: #2563eb; }
+
 /* fix204 (t466u/t467u): mobile inline format bar hugs its content - same button sizes,
    only the gaps, divider spacing and outer padding are tightened; centred, not full width. */
 body.mobile-ui .ite-bar-mobile {

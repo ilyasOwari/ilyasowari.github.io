@@ -19,6 +19,8 @@ import { blockContainsText } from '../mobile/mobileMode.js';
 import { createInlineTextBar } from './inlineTextBar.js';
 import { registerLibraryFaces } from '../modals/richToolbar.js';
 import { primeMobileKeyboard } from './mobileKbPrime.js';
+import { fitInlineForMobile, placeCaretNearPoint } from './inlineMobileFit.js';
+import { isRealTable, pickTextObjectAt, pickTableCellAt, inlineBoxForText, inlineBoxForCell, relayoutTableRows, hideGlyphsInRect, protectBlockArtwork, clearInlineKeepRole } from './inlineTargetPicker.js';
 
 const parasSig = (ps) => JSON.stringify((ps || []).map((p) => [p.text, !!p.marker, p.st || [], p.align || '', p.cb || null]));
 
@@ -88,7 +90,6 @@ export function inlineWrapGrowsForLongWord(model, obj = null, block = null) {
 export function canInlineEditBlock(page, block) {
   if (!page || !block) return false;
   if (block._ghostBg || block._cleanBg || block.bgLocked || block._storyVisual) return false;
-  if (block.table) return false;
   if (block.inserted) {
     if (block.inserted.type !== 'text') return false;
     return true;
@@ -184,6 +185,8 @@ export async function openInlineTextEdit({ view, app, page, blockId, point = nul
   if (!canInlineEditBlock(page, origBlock)) return false;
   const kbPrime = primeMobileKeyboard(app); // fix197: focus inside the double-tap gesture, before any await
   if (app._inlineEditor) await app._inlineEditor.commit();
+  // fix209: inline editing active -> mobile bottom dock hides (keyboard must not push it over the text)
+  if (kbPrime && typeof document !== 'undefined' && document.body) { document.body._iteOpening = true; document.body.classList.add('ite-active'); }
 
   app._openingInlineEditor = true;
   let ctx = null, man = null, fonts = null;
@@ -199,12 +202,24 @@ export async function openInlineTextEdit({ view, app, page, blockId, point = nul
     const activeObjs = (ctx.objects || []).filter((o) => !o.deleted);
     const textObjs = activeObjs.filter((o) => o.type === 'text');
     const hasVisualOrTable = activeObjs.some((o) => o.type === 'photo' || o.type === 'img' || (o.cell && o.cell.col != null));
-    if (textObjs.length !== 1 || hasVisualOrTable) {
-      if (kbPrime) kbPrime.drop();
-      app.editArea(page, [blockId], { point });
-      return false;
+    // fix208: boxed multi-text blocks and real tables edit only the tapped text / cell inline
+    let sub = null; // { kind: 'text' | 'cell', pick? }
+    let o;
+    const fallback = () => { if (kbPrime) kbPrime.drop(); app.editArea(page, [blockId], { point }); return false; };
+    if (textObjs.length === 1 && !hasVisualOrTable) {
+      o = textObjs[0];
+    } else {
+      if (origBlock.rot || !point) return fallback();
+      if (isRealTable(origBlock, activeObjs)) {
+        const pick = pickTableCellAt(origBlock, activeObjs, point);
+        if (!pick) return fallback();
+        o = pick.obj; sub = { kind: 'cell', pick };
+      } else {
+        const hit = pickTextObjectAt(activeObjs, point);
+        if (!hit) return fallback();
+        o = hit; sub = { kind: 'text' };
+      }
     }
-    const o = textObjs[0];
     const origPart = buildOrigPartFromObj(o);
     const prevDl = (o.edit && o.edit.deltaLeft > 0.01) ? o.edit.deltaLeft : 0;
     const sc0 = o.w / (o.nine ? o.nine.w : o.dw);
@@ -219,7 +234,8 @@ export async function openInlineTextEdit({ view, app, page, blockId, point = nul
       origPart.dw = baseDw;
     }
     const models = openAllModels(ctx.an, origPart);
-    if (!models || models.length !== 1 || models[0].cell || models[0].badge) {
+    const cellOk = !!(sub && models && models.length === 1 && !models[0].badge);
+    if (!models || models.length !== 1 || (models[0].cell && !cellOk) || models[0].badge) {
       if (kbPrime) kbPrime.drop();
       app.editArea(page, [blockId], { point });
       return false;
@@ -236,13 +252,14 @@ export async function openInlineTextEdit({ view, app, page, blockId, point = nul
     const isMobile = !!(app.isMobileUi && app.isMobileUi());
     let dirty = false;
     let closed = false;
+    const onVvFit = () => { if (!closed) reposition(); }; // fix206
 
     app.hideFloating();
     const rec = view.blockEls && view.blockEls.get(blockId);
     const blockDomEl = rec && rec.el ? rec.el : null;
     // fix187: the original block stays visible until the inline box is fitted (zero-flash reveal).
 
-    const rect = blockRect(origBlock);
+    const rect = !sub ? blockRect(origBlock) : (sub.kind === 'cell' ? inlineBoxForCell(sub.pick) : inlineBoxForText(o));
     const z = view.z || 1;
     // fix185: spans get their font-family (data-rs f) from the font-css resolver when
     // rendered; register it BEFORE the editor renders, otherwise styled spans keep
@@ -277,13 +294,13 @@ export async function openInlineTextEdit({ view, app, page, blockId, point = nul
     // fix200 (t421u): Canva/PowerPoint balance - single-line boxes type freely rightwards;
     // multi-line paragraphs, boxes whose width the user set with the '|' handles, table
     // cells and speech bubbles wrap inside their own width.
-    const wrapW = inlineWrapsInsideWidth(model, o, origBlock);
+    const wrapW = sub && sub.kind === 'cell' ? true : inlineWrapsInsideWidth(model, o, origBlock);
     if (!wrapW) host.classList.add('ite-free-w');
     else {
       host.classList.add('ite-wrap-w');
       host.style.width = targetW + 'px';
       // fix205: inner text area at least the block width (host padding 2px per side, border-box)
-      if (inlineWrapGrowsForLongWord(model, o, origBlock)) {
+      if (!(sub && sub.kind === 'cell') && inlineWrapGrowsForLongWord(model, o, origBlock)) {
         host.classList.add('ite-wrap-grow');
         host.style.width = (targetW + 4) + 'px';
         host.style.left = (rect.x * z - 2) + 'px';
@@ -299,6 +316,7 @@ export async function openInlineTextEdit({ view, app, page, blockId, point = nul
     // fix186: the editing box draws with the matched font (Google twin or bundled
     // library font). fix187: the inline bar has no font picker any more.
     let revealed = false;
+    let restoreGlyphs = null;
     const applyMatched = async (r) => {
       r = await r;
       if (closed || revealed || !r) return;
@@ -375,6 +393,8 @@ export async function openInlineTextEdit({ view, app, page, blockId, point = nul
     if (wsEl) wsEl.addEventListener('scroll', reposition, { passive: true });
 
     function cleanup() {
+      if (typeof document !== 'undefined' && document.body) { document.body._iteOpening = false; document.body.classList.remove('ite-active'); } // fix209
+      if (isMobile && window.visualViewport) window.visualViewport.removeEventListener('resize', onVvFit);
       ed.paper.removeEventListener('keydown', onKeyDown, true);
       window.removeEventListener('pointerdown', onOutsideDown, true);
       window.removeEventListener('resize', reposition);
@@ -382,6 +402,7 @@ export async function openInlineTextEdit({ view, app, page, blockId, point = nul
       bar.destroy();
       host.remove();
       if (blockDomEl) blockDomEl.classList.remove('ite-source-hidden');
+      if (restoreGlyphs) { restoreGlyphs(); restoreGlyphs = null; }
       if (app._inlineEditor && app._inlineEditor.host === host) app._inlineEditor = null;
     }
 
@@ -397,7 +418,7 @@ export async function openInlineTextEdit({ view, app, page, blockId, point = nul
       }
       try {
         const allEmpty = !paras.length || paras.every((p) => !(p.text || '').replace(/\u00a0/g, ' ').trim());
-        if (allEmpty) {
+        if (allEmpty && !(sub && sub.kind === 'cell')) {
           o.deleted = true;
           o.h = 0;
         } else {
@@ -409,7 +430,8 @@ export async function openInlineTextEdit({ view, app, page, blockId, point = nul
             paras,
             avail: app.controller.s.avail,
             canGrow: () => true,
-            canGrowX: wrapW ? () => false : (dx) => dx <= Math.max(pageRightRoom, 240) + 0.1,
+            canGrowX: wrapW || (sub && sub.kind === 'cell') ? () => false : (dx) => dx <= Math.max(pageRightRoom, 240) + 0.1,
+            wrapCell: !!(sub && sub.kind === 'cell'), // fix208: cell text wraps at the fixed column width
             canGrowLeft: () => false,
           });
           const e = res.edit;
@@ -427,7 +449,7 @@ export async function openInlineTextEdit({ view, app, page, blockId, point = nul
           const hasTrailEmpty = !!(o.addedText && paras.length > 1 && !(paras[paras.length - 1].text || '').trim());
           const boxDims = computeEditedTextBox({
             origPart, runs, marks: o.edit.marks, delta, deltaX, deltaLeft,
-            addedText: !!o.addedText, badge: false, cell: false,
+            addedText: !!o.addedText, badge: false, cell: !!(sub && sub.kind === 'cell' && o.cell),
             baseW: o.baseW || 0, fontSize: o.fontSize || 10, hasTrailEmpty,
           });
           const { dw, dh } = boxDims;
@@ -440,12 +462,14 @@ export async function openInlineTextEdit({ view, app, page, blockId, point = nul
         }
 
         const objs = ctx.objects;
+        if (sub && sub.kind === 'cell') { try { relayoutTableRows(origBlock, objs); } catch (e) { console.warn('table row layout', e); } }
         const singleInsOrig = !!(origBlock.inserted && origBlock.inserted.type === 'text'
           && objs.filter((x) => !x.deleted).length <= 1);
         const singleClone = singleInsOrig ? JSON.parse(JSON.stringify(origBlock)) : null;
         const mate = singleClone && origBlock._link ? (page.blocks || []).find((b) => b !== origBlock && b._link === origBlock._link) : null;
         const preparedInsRes = singleClone ? await applySingleInsertedEdit(singleClone, objs, origBlock.inserted.box || null, linkedInnerArea(origBlock, mate), page.w || 0) : null;
         let commitRes = null;
+        const unprotect = sub ? protectBlockArtwork(objs) : null; // fix208: keep box / table frame
         app.controller.commit(page, 'layout', (p) => {
           if (singleInsOrig && preparedInsRes) {
             const blk = findBlock(p, origBlock.id);
@@ -460,8 +484,10 @@ export async function openInlineTextEdit({ view, app, page, blockId, point = nul
             return true;
           }
           commitRes = applyObjects(p, ctx, objs);
+          if (unprotect) { unprotect(); if (commitRes && commitRes.id) clearInlineKeepRole(findBlock(p, commitRes.id)); }
           return true;
         });
+        if (unprotect) unprotect();
         if (commitRes && commitRes.id) app.select(page, [commitRes.id]);
         else app.select(page, []);
         if (!isMobile && app.floating) app.floating.show();
@@ -507,30 +533,42 @@ export async function openInlineTextEdit({ view, app, page, blockId, point = nul
     } catch { /* keep measured ratio */ }
     keepGrownCentre();
     revealed = true;
-    if (blockDomEl) blockDomEl.classList.add('ite-source-hidden');
+    // fix208: in boxed / table blocks only the edited text is hidden; box, borders, other texts stay
+    if (sub) restoreGlyphs = hideGlyphsInRect(view.el, { x: o.x, y: o.y, w: o.w, h: o.h });
+    else if (blockDomEl) blockDomEl.classList.add('ite-source-hidden');
     host.style.visibility = '';
     bar.el.style.visibility = '';
     // Focus paper: on PC immediately place caret at end. fix197: a mobile double-tap always
     // opens the keyboard (the Düzenle keyboard setting only applies inside the modal).
-    if (!isMobile || kbPrime || (bar.kbCtrl && bar.kbCtrl.autoKb())) {
+    if (isMobile) { try { ed.paper.setAttribute('inputmode', 'text'); } catch { /* ignore */ } } // fix206
+    if (true) { // fix206: always focus + caret at end, independent of the Düzenle keyboard lock
       try { ed.paper.focus({ preventScroll: true }); } catch { ed.paper.focus(); }
       const sel = typeof getSelection === 'function' ? getSelection() : null;
       if (sel) {
-        try {
-          const lastP = ed.paper.lastElementChild || ed.paper;
-          const r = document.createRange();
-          r.selectNodeContents(lastP);
-          r.collapse(false);
-          sel.removeAllRanges();
-          sel.addRange(r);
-        } catch { /* ignore */ }
+        // fix206 (t493u): caret near the tapped point; end of text only as fallback
+        if (!placeCaretNearPoint(view, ed.paper, point)) {
+          try {
+            const lastP = ed.paper.lastElementChild || ed.paper;
+            const r = document.createRange();
+            r.selectNodeContents(lastP);
+            r.collapse(false);
+            sel.removeAllRanges();
+            sel.addRange(r);
+          } catch { /* ignore */ }
+        }
       }
     }
     if (kbPrime) { if (isMobile) { if (bar.kbCtrl) bar.kbCtrl.unlockForDoubleTap(); kbPrime.transfer(ed.paper); } else kbPrime.drop(); }
+    if (isMobile) fitInlineForMobile(app, host);
     reposition();
+    if (isMobile && window.visualViewport) {
+      window.visualViewport.addEventListener('resize', onVvFit);
+    }
     return true;
   } finally {
     if (kbPrime) kbPrime.drop();
     app._openingInlineEditor = false;
+    // fix209: opening failed / fell back to Düzenle -> never leave the dock hidden
+    if (kbPrime && typeof document !== 'undefined' && document.body) { document.body._iteOpening = false; if (!app._inlineEditor) document.body.classList.remove('ite-active'); }
   }
 }

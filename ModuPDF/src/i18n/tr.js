@@ -742,5 +742,6 @@ export default {
   mAeAutoKbOn: 'Otomatik klavye açıldı — metne dokununca klavye doğrudan açılır',
   mAeAutoKbOff: 'Manuel klavye kilidi açıldı — klavye yalnızca "Klavyeyi aç" ile açılır',
   mAeAutoKbLockTip: 'Klavye kilidi: manuel / otomatik geçiş',
+  mAeTopBack: 'Kategorilere dön',
   opening: 'Açılıyor…',
 };
