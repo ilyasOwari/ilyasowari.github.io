@@ -1,5 +1,5 @@
 // ModuPDF Service Worker — Network-First (no-store) shell with offline fallback + safe COOP/COEP (iOS PWA safe).
-const APP_VERSION = 'v1.0';
+const APP_VERSION = 'v1.02';
 const CACHE_NAME = 'modupdf-shell-' + APP_VERSION;
 let coepCredentialless = true;
 
