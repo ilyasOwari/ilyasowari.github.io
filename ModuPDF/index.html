@@ -10,13 +10,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="ModuPDF" />
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
-  <!-- Cross-origin isolation for multi-threaded OCR (onnxruntime-web) on hosts
-       that cannot send COOP/COEP headers (GitHub Pages). Must run first. When the
-       server already sends the headers (launch.mjs), it does nothing. -->
+  <!-- Service worker caching + COOP/COEP isolation are unified in sw.js (registered by pwaInit.js). -->
     <script>
     // fix211: version-gated automatic full cache clear (preserves IndexedDB autosave & localStorage prefs)
     (function () {
-      var VER = 'v1.07';
+      var VER = 'v1.08';
       window.__MODUPDF_VERSION__ = VER;
       try {
         var prev = localStorage.getItem('pdfflow.appVersion');
@@ -46,10 +44,9 @@
       } catch (e) {}
     })();
   </script>
-  <script src="coi-serviceworker.js"></script>
   <title>ModuPDF</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="app.min.css?v=1.07" />
+  <link rel="stylesheet" href="app.min.css?v=1.08" />
 </head>
 <body>
   <div id="app" class="app">
@@ -77,11 +74,14 @@
         d.id = 'pf-fail'; d.setAttribute('data-testid', 'pf-fail');
         d.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#f4f6fb;z-index:99999;font-family:Segoe UI,system-ui,sans-serif;color:#1f2937';
         var detail = err ? esc((err && (err.message || err.reason || err)) || '') : '';
+        var isLocal = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
         var body = fileMode
           ? '<p style="margin:0 0 10px">Program bu şekilde açılamaz. Lütfen klasördeki <b>“ModuPDF by Owari.bat”</b> dosyasına çift tıklayarak açın.</p>'
           : '<p style="margin:0 0 10px">Program açılırken bir sorun oluştu. Lütfen önce <b>Yeniden dene</b>’ye basın.</p>' +
-            '<p style="margin:0 0 14px;color:#4b5563">Düzelmezse siyah pencereyi kapatıp <b>“ModuPDF by Owari.bat”</b> dosyasını yeniden çalıştırın. ' +
-            'Yine olmazsa <b>Kayıtlı ayarları temizle</b>’yi deneyin (PDF dosyalarınız silinmez).</p>' +
+            (isLocal
+              ? '<p style="margin:0 0 14px;color:#4b5563">Düzelmezse siyah pencereyi kapatıp <b>“ModuPDF by Owari.bat”</b> dosyasını yeniden çalıştırın. ' +
+                'Yine olmazsa <b>Kayıtlı ayarları temizle</b>’yi deneyin (PDF dosyalarınız silinmez).</p>'
+              : '<p style="margin:0 0 14px;color:#4b5563">Düzelmezse sayfayı yenileyin veya <b>Kayıtlı ayarları temizle</b>’yi deneyin (PDF dosyalarınız silinmez).</p>') +
             '<button id="pf-retry" style="font:inherit;padding:8px 16px;border-radius:8px;border:0;background:#2563eb;color:#fff;cursor:pointer;margin-right:8px">Yeniden dene</button>' +
             '<button id="pf-reset" style="font:inherit;padding:8px 16px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;cursor:pointer">Kayıtlı ayarları temizle</button>';
         d.innerHTML = '<div style="max-width:520px;background:#fff;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.12);padding:26px 28px;font-size:15px;line-height:1.5">' +
@@ -108,10 +108,10 @@
         if (document.getElementById('pf-fail')) return false;
         var ld = document.querySelector('.loading');
         if (ld && ld.isConnected && !ld.hidden) return false;
-        var wr = w.hidden ? null : w.getBoundingClientRect();
-        if (wr && wr.width > 0 && wr.height > 0 && w.querySelector('.dropzone')) return false;
+        if (!w.hidden && w.querySelector('.dropzone')) return false;
         var app = window.pdfFlow;
         if (app && app.session) {
+          if (app.workspace && app.workspace.views && app.workspace.views.size > 0) return false;
           var pg = document.querySelector('#workspace .page');
           return !(pg && pg.getBoundingClientRect().height > 0);
         }
@@ -136,7 +136,8 @@
         } catch (e) {}
         if (blankTries > 2 && window.__pfFail) { window.__pfReady = false; window.__pfFail('boş ekran'); }
       }
-      setInterval(pfRecover, 1000);
+      setTimeout(pfRecover, 3000);
+      setInterval(pfRecover, 5000);
       window.addEventListener('pageshow', function () { blankSince = 0; setTimeout(pfRecover, 300); setTimeout(pfRecover, 2000); });
       document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { blankSince = 0; setTimeout(pfRecover, 400); setTimeout(pfRecover, 2200); } });
       // fix206: iOS browser-level pinch zoom guard (Safari + Chrome). Only the PDF pinch handler zooms.
@@ -159,6 +160,6 @@
     })();
   </script>
   <script src="saas-config.js"></script>
-  <script type="module" src="app.min.js?v=1.07" onerror="window.__pfFail && window.__pfFail('app.min.js yüklenemedi')"></script>
+  <script type="module" src="app.min.js?v=1.08" onerror="window.__pfFail && window.__pfFail('app.min.js yüklenemedi')"></script>
 </body>
 </html>
