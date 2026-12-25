@@ -21,7 +21,7 @@
         target = '/apps/ModuPDF/';
       } else if (host === 'ilyasowari.com' || host === 'www.ilyasowari.com') {
         target = '/ModuPDF/';
-      } else if (segs.length >= 2 && !isUuid(segs[0])) {
+      } else if (host.endsWith('.github.io') && segs.length >= 2 && !isUuid(segs[0])) {
         target = '/' + segs[0] + '/';
       }
       window.location.replace(target);

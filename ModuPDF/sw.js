@@ -1,5 +1,5 @@
 // ModuPDF Service Worker — Network-First (no-store) shell with offline fallback + safe COOP/COEP (iOS PWA safe).
-const APP_VERSION = 'v1.08';
+const APP_VERSION = 'v1.10';
 const CACHE_NAME = 'modupdf-shell-' + APP_VERSION;
 let coepCredentialless = true;
 
@@ -8,8 +8,9 @@ function shouldSkip(req, url) {
   if (req.cache === 'only-if-cached' && req.mode !== 'same-origin') return true;
   if (url.origin !== self.location.origin) return true;
   if (url.pathname.includes('/__pdfflow')) return true;
-  // Never intercept PDFs or heavy binary models — avoids iOS WebKit PWA stream aborts.
+  // Never intercept PDFs, heavy binary models, or pdf.js module worker — avoids iOS WebKit SW ReadableStream module-worker failures.
   if (/\.(?:pdf|wasm|onnx|bin)$/i.test(url.pathname)) return true;
+  if (/\/pdf\.worker(?:\.min)?\.m?js$/i.test(url.pathname)) return true;
   return false;
 }
 
@@ -25,6 +26,7 @@ function needsIsolationHeaders(req) {
 function withIsolationHeaders(req, response) {
   if (!needsIsolationHeaders(req)) return response;
   if (!response || response.status === 0 || response.type === 'opaque') return response;
+  if (response.headers.has('Cross-Origin-Opener-Policy') && response.headers.has('Cross-Origin-Embedder-Policy')) return response;
   try {
     const headers = new Headers(response.headers);
     if (!headers.has('Cross-Origin-Opener-Policy')) {
@@ -54,7 +56,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+        keys.filter((k) => k !== CACHE_NAME && k !== 'modupdf-fonts-v1').map((k) => caches.delete(k))
       ))
       .then(() => self.clients.claim())
   );
@@ -89,8 +91,12 @@ self.addEventListener('fetch', (event) => {
         netRes = await fetch(req);
       }
       if (cacheable && netRes && netRes.ok && netRes.type === 'basic') {
-        const clone = netRes.clone();
-        caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});
+        const ct = (netRes.headers.get('content-type') || '').toLowerCase();
+        const isCodeAsset = /\.(?:js|mjs|css|json)$/i.test(url.pathname);
+        if (!(isCodeAsset && ct.includes('text/html'))) {
+          const clone = netRes.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});
+        }
       }
       return withIsolationHeaders(req, netRes);
     } catch {

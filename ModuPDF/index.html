@@ -9,12 +9,20 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="ModuPDF" />
+  <meta name="description" content="ModuPDF - Tarayıcıda doğrudan çalışan ücretsiz, hızlı ve modüler PDF düzenleyici. Dosyalarınız sunucuya yüklenmez, %100 cihazınızda işlenir." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="ModuPDF - Hızlı ve Modüler PDF Düzenleyici" />
+  <meta property="og:description" content="PDF metinlerini, görsellerini ve tablolarını saniyeler içinde blok blok düzenleyin. Ücretsiz ve tamamen cihazınızda çalışır." />
+  <meta property="og:image" content="assets/icons/icon-512.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="ModuPDF - Hızlı ve Modüler PDF Düzenleyici" />
+  <meta name="twitter:description" content="PDF metinlerini, görsellerini ve tablolarını doğrudan tarayıcıda düzenleyin. Dosyalarınız sunucuya yüklenmez." />
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
   <!-- Service worker caching + COOP/COEP isolation are unified in sw.js (registered by pwaInit.js). -->
     <script>
     // fix211: version-gated automatic full cache clear (preserves IndexedDB autosave & localStorage prefs)
     (function () {
-      var VER = 'v1.08';
+      var VER = 'v1.10';
       window.__MODUPDF_VERSION__ = VER;
       try {
         var prev = localStorage.getItem('pdfflow.appVersion');
@@ -25,10 +33,11 @@
         var hadOldCache = false;
         if (typeof caches !== 'undefined' && caches && typeof caches.keys === 'function') {
           jobs.push(caches.keys().then(function (ks) {
-            for (var i = 0; i < ks.length; i++) {
-              if (ks[i] !== 'modupdf-shell-' + VER) hadOldCache = true;
+            var stale = ks.filter(function (k) { return k !== 'modupdf-fonts-v1'; });
+            for (var i = 0; i < stale.length; i++) {
+              if (stale[i] !== 'modupdf-shell-' + VER) hadOldCache = true;
             }
-            return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+            return Promise.all(stale.map(function (k) { return caches.delete(k); }));
           }).catch(function () {}));
         }
         if (navigator.serviceWorker && typeof navigator.serviceWorker.getRegistrations === 'function') {
@@ -46,7 +55,7 @@
   </script>
   <title>ModuPDF</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="app.min.css?v=1.08" />
+  <link rel="stylesheet" href="app.min.css?v=1.10" />
 </head>
 <body>
   <div id="app" class="app">
@@ -159,7 +168,7 @@
       if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { setTimeout(resetBrowserZoom, 80); });
     })();
   </script>
-  <script src="saas-config.js"></script>
-  <script type="module" src="app.min.js?v=1.08" onerror="window.__pfFail && window.__pfFail('app.min.js yüklenemedi')"></script>
+  <script src="saas-config.js?v=1.10"></script>
+  <script type="module" src="app.min.js?v=1.10" onerror="window.__pfFail && window.__pfFail('app.min.js yüklenemedi')"></script>
 </body>
 </html>
