@@ -48,7 +48,7 @@
         localStorage.setItem('pdfflow.appVersion', VER);
         sessionStorage.setItem('pdfflow.reloadedForVersion', VER);
         Promise.all(jobs).then(function () {
-          if (isUpgrade || hadOldCache) location.reload();
+          if (isUpgrade || hadOldCache) { window.__pfReloading = true; location.reload(); }
         });
       } catch (e) {}
     })();
@@ -77,7 +77,7 @@
       var shown = false;
       function esc(x) { return String(x).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
       window.__pfFail = function (err, fileMode) {
-        if (shown || window.__pfReady) return; shown = true;
+        if (shown || window.__pfReady || window.__pfReloading) return; shown = true;
         if (location.protocol === 'file:') fileMode = true;
         var d = document.createElement('div');
         d.id = 'pf-fail'; d.setAttribute('data-testid', 'pf-fail');
@@ -103,9 +103,55 @@
           try { var q = indexedDB.deleteDatabase('pdfflow'); q.onsuccess = q.onerror = q.onblocked = function () { location.reload(); }; } catch (e) { location.reload(); }
         };
       };
-            window.addEventListener('error', function (e) { if (!window.__pfReady) window.__pfFail(e.error || e.message || 'error'); });
-      window.addEventListener('unhandledrejection', function (e) { if (!window.__pfReady) window.__pfFail(e.reason || 'error'); });
-      setTimeout(function () { if (!window.__pfReady) window.__pfFail('başlatma zaman aşımı'); }, 30000);
+      var entryRetries = 0, entryRetrying = false, pendingEntry = null, bootWatch = 0;
+      function injectEntry(src, label, bypassSw) {
+        if (window.__pfReady || window.__pfReloading) return;
+        entryRetrying = true;
+        var s = document.createElement('script');
+        s.type = 'module';
+        s.src = bypassSw ? (src + (src.indexOf('?') >= 0 ? '&' : '?') + '_nocache=' + Date.now()) : src;
+        s.onerror = function () { window.__pfEntryError(src, label); };
+        (document.body || document.documentElement).appendChild(s);
+      }
+      window.__pfEntryError = function (src, label) {
+        if (window.__pfReady || window.__pfReloading) return;
+        if (document.visibilityState === 'hidden') {
+          pendingEntry = { src: src, label: label };
+          return;
+        }
+        if (entryRetries < 3) {
+          entryRetries++;
+          entryRetrying = true;
+          var bypass = entryRetries >= 2;
+          var delay = entryRetries === 1 ? 350 : (entryRetries === 2 ? 1000 : 1800);
+          setTimeout(function () { injectEntry(src, label, bypass); }, delay);
+          return;
+        }
+        entryRetrying = false;
+        pendingEntry = { src: src, label: label };
+        window.__pfFail(label);
+      };
+      function resumePendingEntry() {
+        if (window.__pfReady || window.__pfReloading || !pendingEntry) return;
+        if (document.visibilityState === 'hidden') return;
+        var p = pendingEntry; pendingEntry = null;
+        var failEl = document.getElementById('pf-fail');
+        if (failEl) { failEl.remove(); shown = false; }
+        entryRetries = Math.min(entryRetries, 1);
+        injectEntry(p.src, p.label, true);
+      }
+      function armBootTimeout() {
+        clearTimeout(bootWatch);
+        bootWatch = setTimeout(function () {
+          if (window.__pfReady || window.__pfReloading) return;
+          if (document.visibilityState === 'hidden' || entryRetrying) { armBootTimeout(); return; }
+          window.__pfFail('başlatma zaman aşımı');
+        }, 30000);
+      }
+      armBootTimeout();
+      window.addEventListener('error', function (e) { if (!window.__pfReady && !window.__pfReloading && !entryRetrying) window.__pfFail(e.error || e.message || 'error'); });
+      window.addEventListener('unhandledrejection', function (e) { if (!window.__pfReady && !window.__pfReloading && !entryRetrying) window.__pfFail(e.reason || 'error'); });
+      window.addEventListener('online', resumePendingEntry);
       // fix206: blank-screen recovery (iOS Safari). If neither the welcome screen nor an open
       // document is visible although no dialog is open, redraw Welcome instead of staying gray.
       var blankSince = 0, blankTries = 0;
@@ -147,8 +193,8 @@
       }
       setTimeout(pfRecover, 3000);
       setInterval(pfRecover, 5000);
-      window.addEventListener('pageshow', function () { blankSince = 0; setTimeout(pfRecover, 300); setTimeout(pfRecover, 2000); });
-      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { blankSince = 0; setTimeout(pfRecover, 400); setTimeout(pfRecover, 2200); } });
+      window.addEventListener('pageshow', function () { blankSince = 0; resumePendingEntry(); setTimeout(pfRecover, 300); setTimeout(pfRecover, 2000); });
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { blankSince = 0; resumePendingEntry(); setTimeout(pfRecover, 400); setTimeout(pfRecover, 2200); } });
       // fix206: iOS browser-level pinch zoom guard (Safari + Chrome). Only the PDF pinch handler zooms.
       var coarse = function () { try { return (document.body && document.body.classList.contains('mobile-ui')) || (window.matchMedia && matchMedia('(pointer: coarse)').matches); } catch (e) { return false; } };
       var stopGesture = function (e) { if (coarse()) e.preventDefault(); };
@@ -169,6 +215,6 @@
     })();
   </script>
   <script src="saas-config.js?v=1.10"></script>
-  <script type="module" src="app.min.js?v=1.10" onerror="window.__pfFail && window.__pfFail('app.min.js yüklenemedi')"></script>
+  <script type="module" src="app.min.js?v=1.10" onerror="window.__pfEntryError && window.__pfEntryError('app.min.js?v=1.10','app.min.js yüklenemedi')"></script>
 </body>
 </html>
