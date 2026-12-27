@@ -12,6 +12,7 @@ const PRECACHE_URLS = [
   './favicon.svg',
   `./app.min.css?v=${ASSET_V}`,
   `./app.min.js?v=${ASSET_V}`,
+  './storyPixelWorker.min.js',
   `./saas-config.js?v=${ASSET_V}`,
   './assets/fonts/manifest.json',
   './assets/fonts/Carlito-Regular.ttf',

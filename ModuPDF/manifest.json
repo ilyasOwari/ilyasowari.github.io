@@ -1,7 +1,7 @@
 {
   "name": "ModuPDF",
   "short_name": "ModuPDF",
-  "description": "Modüler PDF düzenleyici — sayfaları parçalara ayır, düzenle ve dışa aktar.",
+  "description": "Modüler PDF Düzenleyici - sayfaları parçala, birleştir ve düzenle",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
