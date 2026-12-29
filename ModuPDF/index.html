@@ -22,7 +22,7 @@
     <script>
     // fix211: version-gated automatic full cache clear (preserves IndexedDB autosave & localStorage prefs)
     (function () {
-      var VER = 'v1.10';
+      var VER = 'v1.11';
       window.__MODUPDF_VERSION__ = VER;
       try {
         var prev = localStorage.getItem('pdfflow.appVersion');
@@ -33,7 +33,7 @@
         var hadOldCache = false;
         if (typeof caches !== 'undefined' && caches && typeof caches.keys === 'function') {
           jobs.push(caches.keys().then(function (ks) {
-            var stale = ks.filter(function (k) { return k !== 'modupdf-fonts-v1'; });
+            var stale = ks.slice();
             for (var i = 0; i < stale.length; i++) {
               if (stale[i] !== 'modupdf-shell-' + VER) hadOldCache = true;
             }
@@ -55,7 +55,7 @@
   </script>
   <title>ModuPDF</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="stylesheet" href="app.min.css?v=1.10" />
+  <link rel="stylesheet" href="app.min.css?v=1.11" />
 </head>
 <body>
   <div id="app" class="app">
@@ -214,7 +214,7 @@
       if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { setTimeout(resetBrowserZoom, 80); });
     })();
   </script>
-  <script src="saas-config.js?v=1.10"></script>
-  <script type="module" src="app.min.js?v=1.10" onerror="window.__pfEntryError && window.__pfEntryError('app.min.js?v=1.10','app.min.js yüklenemedi')"></script>
+  <script src="saas-config.js?v=1.11"></script>
+  <script type="module" src="app.min.js?v=1.11" onerror="window.__pfEntryError && window.__pfEntryError('app.min.js?v=1.11','app.min.js yüklenemedi')"></script>
 </body>
 </html>

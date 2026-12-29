@@ -1,6 +1,6 @@
 // ModuPDF Service Worker — Resilient Shell (Network-First HTML + Cache-First versioned assets on prod,
 // Network-First on localhost) + precache + safe COOP/COEP + iOS WebKit PWA wake-up hardening.
-const APP_VERSION = 'v1.10';
+const APP_VERSION = 'v1.11';
 const ASSET_V = APP_VERSION.replace(/^v/, '');
 const CACHE_NAME = 'modupdf-shell-' + APP_VERSION;
 const IS_LOCALHOST = /^(?:localhost|127\.0\.0\.1|\[::1\])$/i.test(self.location.hostname || '');
